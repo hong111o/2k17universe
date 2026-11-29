@@ -233,7 +233,7 @@ function renderPag(id, total, perPage, cur, cb) {
 // =====================================================================
 // MODE TOGGLES (avg/total)
 // =====================================================================
-const modes = {players: 'avg', top20: 'total', pos: 'avg'};
+const modes = {players: 'avg', top20: 'avg', pos: 'avg'};
 const TABLE_RENDERERS = { players: () => renderPlayers(), top20: () => renderTop20(), pos: () => renderPos(), hist: () => renderHistory() };
 const expanded = {players: false, top20: false, pos: false};
 function toggleMode(key) {
