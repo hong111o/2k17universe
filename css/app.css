@@ -1300,3 +1300,5 @@ button.bd-chip:focus-visible{outline:2px solid var(--link);outline-offset:2px;}
 .fb-code{line-height:1;}
 .fb-champ .fb-code{top:var(--fbct,-.2em);} .fb-ru .fb-code{bottom:var(--fbcb,-.1em);}
 @media (max-width:640px){.fb-champ .fb-code{top:var(--fbct,-.2em);} .fb-ru .fb-code{bottom:var(--fbcb,-.1em);}}
+/* One divider for every Finals: the faint thin white line on the diagonal */
+.fb-edge,.fb-alike .fb-edge{width:calc(58% + 3px);background:rgba(255,255,255,.55);}
