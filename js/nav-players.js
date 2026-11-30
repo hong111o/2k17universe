@@ -4,7 +4,7 @@
 // =====================================================================
 // SECTION NAVIGATION
 // =====================================================================
-const SECTIONS = ['overview','players','top20','bypos','current','draft','compare','badges','player','legacy','settings','teams','team','awards','finals','ring','season','history','statleaders','allnba','decades','records','leaders'];
+const SECTIONS = ['overview','players','top20','bypos','current','draft','compare','badges','hof','player','legacy','settings','teams','team','awards','finals','ring','season','history','statleaders','allnba','decades','records','leaders'];
 function showSection(id) {
   queueBalance();
   if (!SECTIONS.includes(id)) id = 'overview';
@@ -39,6 +39,7 @@ function showSection(id) {
   if (id === 'ring') renderRing();
   if (id === 'badges') renderBadges();
   if (id === 'legacy') renderLegacy();
+  if (id === 'hof') renderHof();
   if (id === 'settings') { renderSettings(); markDataProblemsSeen(); }
   if (id !== 'player' && id !== 'team') { try { localStorage.setItem('nba2k17-tab', id); } catch(e) {} }
 }

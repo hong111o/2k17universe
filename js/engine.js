@@ -458,3 +458,68 @@ function legendsHtml(team) {
     <p class="muted" style="font-size:12px;margin:6px 0 0">Ranked by what each player did here: titles (4 as the franchise player, 2 co-star, 1 second star or role player), Finals lost 1, MVP 3, Finals MVP 2, DPOY 1, ROTY 1, stat title 0.5, number retired here 6, one-team career 2.</p>
     ${list.length > 8 ? `<details class="more-legends"><summary>All ${list.length} players who played here</summary>${list.slice(8).map((l, i) => row(l, i + 8)).join('')}</details>` : ''}</div>`;
 }
+
+// =====================================================================
+// HALL OF FAME
+// Retired players are in with a Legacy score of 700 or more, or automatically with an MVP,
+// a Finals MVP or 10+ All-Star selections. Class = the season after their last one.
+// Active players: already qualified = 100%; otherwise a chance from their projected Legacy:
+// current score + (score per season so far × seasons left to 16) × 0.6 for the decline,
+// chance = (projected ÷ 700)³, at most 95%.
+// =====================================================================
+const HOF_BAR = 700, HOF_CAREER = 16;
+function hofSeasons(p) { const sp = careerSpan(p.Season); return Number(p.Exp) || (sp ? Math.max(1, Math.min(sp[1], DB.latestSeason || sp[1]) - sp[0] + 1) : 1); }
+function hofStatus(p) {
+  return cached('hof|' + p.Player, () => {
+    const n = k => { const v = getNum(p[k]); return v === -Infinity ? 0 : v; }, score = legacy(p).total;
+    const why = score >= HOF_BAR ? 'Legacy' : n('MVP') ? 'MVP' : n('FMVP') ? 'Finals MVP' : n('All Stars') >= 10 ? '10+ All-Stars' : null;
+    if (!isActive(p)) { const sp = careerSpan(p.Season); return why ? { in: true, why, cls: sp && sp[1] !== Infinity ? sp[1] + 1 : null, score } : { in: false, score }; }
+    if (why) return { active: true, lock: true, chance: 100, why, score };
+    const s = hofSeasons(p), proj = score + score / s * Math.max(0, HOF_CAREER - s) * 0.6;
+    return { active: true, chance: Math.min(95, Math.round(100 * Math.pow(Math.min(1, proj / HOF_BAR), 3))), proj, score };
+  });
+}
+const hofState = { tab: 'in', q: '', cls: null };
+function setHofTab(t) { hofState.tab = t; renderHof(); }
+function setHofClass(y) { hofState.cls = Number(y); renderHof(); }
+// One plaque: the player's main-team colour, faded logo, honors, and either the class or the chance
+function hofPlaque(p, showClass) {
+  const h = hofStatus(p), team = mainTeam(p).team, c = team && TEAM_COLORS[team], n = k => { const v = getNum(p[k]); return v === -Infinity ? 0 : v; };
+  const sp = careerSpan(p.Season), yrs = sp ? `${sp[0] - 1}–${isActive(p) || sp[1] === Infinity ? 'now' : sp[1]}` : '';
+  const honors = [[n('Champions'), n('Champions') === 1 ? 'Title' : 'Titles'], [n('MVP'), 'MVP'], [n('FMVP'), 'FMVP'], [n('All Stars'), 'All-Star']].filter(([v]) => v > 0).slice(0, 3);
+  return `<button type="button" class="hof-plaque" style="${c ? `--tc:${c}` : ''}" onclick="openPlayer(resolvePlayer('${jsArg(p.Player)}'))">
+    ${team ? `<span class="hp-logo${TEAM_LOGO_WHITE.has(team) ? ' tm-logo-white' : ''}" aria-hidden="true">${teamLogo(team, '', true)}</span>` : ''}
+    <span class="hp-kicker">${p.Position || ''}${yrs ? ` · ${yrs}` : ''}</span>
+    <span class="hp-name">${p.Player}</span>
+    <span class="hp-honors">${honors.length ? honors.map(([v, l]) => `<span><b>${v}</b> ${l}</span>`).join('') : '<span>&nbsp;</span>'}</span>
+    ${h.active ? `<span class="hp-chance"><span class="hp-bar"><i style="width:${h.chance}%"></i></span><b>${h.chance}%</b></span>`
+      : `<span class="hp-foot">${showClass && h.cls ? `Class of ${h.cls} · ` : ''}#${legacyRankOf(p) || '—'} Legacy${h.why && h.why !== 'Legacy' ? ` · in by ${h.why}` : ''}</span>`}</button>`;
+}
+function renderHof() {
+  const el = document.getElementById('hofContent'); if (!el) return;
+  const all = legacyRanking(), q = normName(hofState.q || '');
+  const match = r => !q || normName(r.p.Player).includes(q);
+  const inn = all.filter(r => hofStatus(r.p).in), act = all.filter(r => isActive(r.p) && hofStatus(r.p).chance >= 10);
+  const classes = {}; inn.forEach(r => { const c = hofStatus(r.p).cls || 0; (classes[c] = classes[c] || []).push(r); });
+  const yrs = Object.keys(classes).map(Number).sort((a, b) => b - a);
+  if (!yrs.includes(hofState.cls)) hofState.cls = yrs[0];
+  const i = yrs.indexOf(hofState.cls), y = hofState.cls;
+  const grid = list => list.length ? `<div class="hof-grid">${list}</div>` : '<p class="muted hof-empty">No player matches.</p>';
+  // Inducted: one class at a time, with older / newer and a picker; a search looks through every class
+  const nav = `<div class="season-nav hof-nav">
+      <button class="icon-btn" onclick="setHofClass(${yrs[i + 1]})" ${i >= yrs.length - 1 ? 'disabled' : ''}>← Older</button>
+      <select aria-label="Class" onchange="setHofClass(this.value)">${yrs.map(c => `<option value="${c}"${c === y ? ' selected' : ''}>${c ? `Class of ${c}` : 'Class unknown'}</option>`).join('')}</select>
+      <button class="icon-btn" onclick="setHofClass(${yrs[i - 1]})" ${i <= 0 ? 'disabled' : ''}>Newer →</button></div>`;
+  const body = hofState.tab === 'in'
+    ? (q ? grid(inn.filter(match).map(r => hofPlaque(r.p, true)).join('')) : `<h3 class="hof-cls-h">${y ? `Class of ${y}` : 'Class unknown'}</h3>${grid(classes[y].map(r => hofPlaque(r.p)).join(''))}`)
+    : grid(act.filter(match).sort((a, b) => hofStatus(b.p).chance - hofStatus(a.p).chance || b.score - a.score).map(r => hofPlaque(r.p)).join(''));
+  const pos = document.activeElement && document.activeElement.id === 'hofSearch';
+  el.innerHTML = `<div class="hof-hero"><div class="hh-main"><span class="hh-k">${icon('medal')} Hall of Fame</span><b>${inn.length}</b><span class="hh-s">players inducted</span></div>
+      <div class="seg hof-tabs">${[['in', 'Inducted'], ['act', 'Active Players']].map(([k, l]) => `<button class="${hofState.tab === k ? 'active' : ''}" onclick="setHofTab('${k}')">${l}</button>`).join('')}</div></div>
+    <div class="hof-tools">${hofState.tab === 'in' && !q ? nav : '<span></span>'}
+      <div class="search-wrap"><span class="icon"><svg class="ic"><use href="#i-search"/></svg></span><input type="text" id="hofSearch" placeholder="Search players..." value="${(hofState.q || '').replace(/"/g, '&quot;')}" oninput="hofState.q=this.value;renderHof()"></div></div>
+    ${body}
+    <p class="muted hof-how">${hofState.tab === 'in' ? `Inducted: a Legacy score of ${HOF_BAR}+, or an MVP, a Finals MVP or 10+ All-Star selections. Class = the season after the last one.`
+      : `Chance: points per season so far, carried to a ${HOF_CAREER}-season career at 60%, compared with the ${HOF_BAR} bar. 100% = already qualifies. Players under 10% are not listed.`}</p>`;
+  if (pos) { const s = document.getElementById('hofSearch'); s.focus(); s.setSelectionRange(s.value.length, s.value.length); }
+}
