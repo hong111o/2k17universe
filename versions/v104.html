@@ -978,7 +978,7 @@ label.check input{width:16px;height:16px;accent-color:var(--link);}
 .th-face-name{font-family:var(--font-display);font-size:26px;font-weight:800;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;}
 .th-face-sub{font-size:13px;margin-top:6px;}
 .th-tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
-.th-tiles > div{background:var(--surface-2);border-radius:8px;padding:10px 12px;}
+.th-tiles > div:not(.fill-x),.th-tiles > .fill-x > div{background:var(--surface-2);border-radius:8px;padding:10px 12px;}
 .th-tiles b{display:block;font-family:var(--font-display);font-size:24px;font-weight:800;line-height:1.1;}
 @media (max-width:640px){.th-strip{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;} .th-strip > div{padding:8px 8px;} .th-strip span{font-size:9.5px;letter-spacing:.04em;} .th-strip b{font-size:17px;} .th-strip small{display:none;} .th-five{grid-template-columns:1fr 1fr;} .th-bars{height:120px;gap:4px;}}
 
@@ -1132,6 +1132,228 @@ button.bd-chip:focus-visible{outline:2px solid var(--link);outline-offset:2px;}
 @media (max-width:640px){.pl-hero .pl-statrow span{letter-spacing:.03em;} .pl-hero .pl-statrow span b{font-size:27px;}}
 @media (max-width:380px){.pl-hero .pl-statrow span b{font-size:23px;}}
 .pl-hero .pl-statrow span{padding-right:6px;}
+/* Eras */
+.pl-era{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:-6px;font-weight:700;font-size:16px;color:#ffe08a;}
+.pl-era span{font-weight:500;color:rgba(255,255,255,.75);}
+.pl-era .ic{width:18px;height:18px;}
+.season-era{display:inline-flex;align-items:center;gap:6px;margin:2px 0 4px;font-family:var(--font-display);font-weight:700;font-size:18px;color:var(--champ-ink);}
+.season-era .ic{width:18px;height:18px;color:var(--champ);}
+.season-era .player-link,.season-era .name-link{color:inherit;}
+.bd-leg{color:var(--champ-ink);font-weight:700;}
+.tm-era{margin:2px 0 8px;display:flex;flex-direction:column;gap:4px;} .tm-era .pl-era{margin-top:0;font-size:14px;flex-wrap:nowrap;white-space:nowrap;gap:6px;} .tm-era .ic{width:16px;height:16px;} .tm-era b{font-weight:700;} .tm-era .player-link{color:inherit;text-decoration:underline;text-underline-offset:3px;}
+/* Home hero in the champion's colours */
+.hm-hero .player-link,.hm-hero .team-link,.hm-hero .season-link,.hm-hero .name-plain{color:#fff;}
+.hm-aw b .team-link .tlogo{width:20px;height:20px;background:none;padding:0;}
+.hm-kicker{display:flex;align-items:center;gap:8px;font-weight:600;} .hm-kicker i{font-style:normal;opacity:.5;} .hm-kicker .ic{width:18px;height:18px;color:#ffe08a;}
+.hm-team{cursor:pointer;}
+.hm-sub{font-size:15px;color:rgba(255,255,255,.85);margin:0 0 8px;} .hm-sub .season-link{text-decoration:underline;text-underline-offset:3px;}
+.hm-awards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 20px;padding:14px 0 4px;}
+.hm-aw{display:flex;flex-direction:column;min-width:0;} .hm-aw .tm-k{font-size:13px;}
+.hm-aw b{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px;}
+.hm-aw b .tlogo{width:20px;height:20px;flex:none;background:none;padding:0;}
+.hm-x{font-size:13px;color:rgba(255,255,255,.7);}
+.hm-leads{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:10px;}
+.hm-lead{display:flex;flex-direction:column;border-left:3px solid var(--line);padding-left:10px;min-width:0;}
+.hm-lead .hl-u{font-size:12px;font-weight:700;color:var(--ink-3);} .hm-lead b{font-family:var(--font-display);font-size:26px;line-height:1.1;}
+.hm-lead .hl-n{display:flex;align-items:center;gap:5px;font-size:13px;white-space:nowrap;overflow:hidden;} .hm-lead .hl-n .tlogo{width:16px;height:16px;flex:none;}
+@media (max-width:640px){.hm-awards{grid-template-columns:1fr 1fr;gap:10px 12px;} .hm-aw b{font-size:15px;}
+  .hm-leads{grid-template-columns:1fr;gap:0;} .hm-lead{display:grid;grid-template-columns:3em 3.2em minmax(0,1fr);align-items:baseline;border-left:none;padding:7px 0;border-bottom:1px solid var(--line);} .hm-lead b{font-size:20px;}}
+/* Compare: one team-colour header per player, side by side */
+.cmp-heads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px;} .cmp-heads.cmp-h3{grid-template-columns:repeat(3,minmax(0,1fr));}
+.cmp-hero{--tc:var(--hero);position:relative;overflow:hidden;background:var(--tc);color:#fff;border-radius:12px;padding:14px 16px 0;min-width:0;display:flex;flex-direction:column;}
+.cmp-hero .player-link{color:#fff;}
+.ch-logo{position:absolute;right:-14px;top:-10px;opacity:.28;pointer-events:none;} .ch-logo .tlogo{width:110px;height:110px;background:none;padding:0;}
+.ch-kicker{font-size:13px;color:rgba(255,255,255,.85);position:relative;} .ch-kicker i{font-style:normal;opacity:.5;margin:0 6px;}
+.ch-name{font-family:var(--font-display);font-weight:800;font-size:26px;line-height:1.02;margin:4px 0 6px;position:relative;text-wrap:balance;}
+.ch-era{font-size:13px;color:#ffe08a;display:flex;align-items:center;gap:5px;min-height:18px;} .ch-era .ic{width:14px;height:14px;flex:none;}
+.ch-chips{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:rgba(255,255,255,.8);margin:8px 0 10px;} .ch-chips b{color:#fff;font-size:15px;}
+.ch-score{margin:auto -16px 0;padding:8px 16px;background:rgba(0,0,0,.22);border-top:4px solid var(--sw);font-size:13px;color:rgba(255,255,255,.85);}
+.ch-score b{font-family:var(--font-display);font-size:24px;color:#fff;margin-right:4px;vertical-align:-2px;}
+.cmp-hero.lead{box-shadow:0 0 0 3px var(--champ,#e0b23c);}
+@media (max-width:640px){.cmp-heads{gap:8px;} .cmp-hero{padding:12px 12px 0;border-radius:10px;} .ch-name{font-size:21px;} .ch-logo .tlogo{width:84px;height:84px;}
+  .ch-kicker,.ch-era,.ch-chips{font-size:12px;} .ch-chips{gap:2px 8px;} .ch-score{margin:auto -12px 0;padding:7px 12px;} .cmp-heads.cmp-h3 .ch-name{font-size:17px;}}
+/* Home: short hero, awards in one row; season page: the full hero */
+.hm-awrow{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:12px 0 2px;border-top:1px solid rgba(255,255,255,.22);margin-top:6px;font-size:15px;font-weight:600;}
+.hm-awrow em{font-style:normal;font-weight:500;color:rgba(255,255,255,.7);margin-right:2px;} .hm-awrow i{font-style:normal;opacity:.4;}
+.hm-hero:not(.hm-full) .tm-top{border-bottom:none;padding-bottom:4px;}
+.season-head.has-hero{justify-content:flex-end;} .season-head.has-hero > div:first-child{display:none;}
+.hm-note{font-size:12px;margin:8px 0 0;} .hm-note .ic{width:12px;height:12px;}
+.ms-list{display:flex;flex-direction:column;}
+.ms-row{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr);gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px;align-items:baseline;}
+.ms-row:last-child{border-bottom:none;} .ms-name{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .ms-txt{color:var(--ink-2);}
+@media (max-width:640px){.hm-awrow{font-size:14px;} .ms-row{grid-template-columns:1fr;gap:2px;}}
+/* Home as a hub: search, recent shortcuts, a slim season strip */
+.hm-top{margin-bottom:12px;}
+.hm-search{width:100%;display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font:inherit;font-size:16px;color:var(--ink-3);cursor:text;text-align:left;box-shadow:0 1px 2px rgba(0,0,0,.04);}
+.hm-search .ic{width:20px;height:20px;flex:none;} .hm-search span{flex:1;}
+.hm-search kbd{font:600 12px var(--font-body);border:1px solid var(--line);border-radius:5px;padding:1px 7px;color:var(--ink-3);}
+.hm-search:hover{border-color:var(--ink-3);}
+.hm-recent{display:flex;align-items:center;gap:8px;overflow-x:auto;scrollbar-width:none;padding:10px 0 2px;font-size:13px;} .hm-recent::-webkit-scrollbar{display:none;}
+.hm-chip{flex:none;display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;}
+.hm-chip .tlogo{width:16px;height:16px;}
+.hm-banner{--tc:var(--hero);width:100%;display:flex;align-items:center;gap:14px;background:var(--tc);color:#fff;border:none;border-radius:12px;padding:12px 18px;margin-bottom:16px;font:inherit;text-align:left;cursor:pointer;}
+.hb-logo .tlogo{width:52px;height:52px;background:none;padding:0;filter:drop-shadow(0 1px 3px rgba(0,0,0,.25));} .hb-logo.tm-logo-white .tlogo{filter:brightness(0) invert(1);}
+.hb-txt{flex:1;min-width:0;display:flex;flex-direction:column;}
+.hb-k{font-size:13px;color:rgba(255,255,255,.8);} .hb-name{font-family:var(--font-display);font-weight:800;font-size:26px;line-height:1.05;text-transform:uppercase;}
+.hb-era{font-size:13px;font-weight:700;color:#ffe08a;display:flex;align-items:center;gap:5px;} .hb-era .ic{width:14px;height:14px;}
+.hb-go{flex:none;font-size:14px;font-weight:600;background:rgba(255,255,255,.18);border-radius:8px;padding:7px 12px;}
+.hm-quiet{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:14px;color:var(--ink-2);padding:12px 16px;} .hm-quiet .ic{width:16px;height:16px;color:var(--ink-3);}
+@media (max-width:640px){.hm-banner{border-radius:10px;padding:10px 14px;} .hb-logo .tlogo{width:44px;height:44px;} .hb-name{font-size:22px;}}
+/* Balanced cards (wide screens): side-by-side columns and cards end level */
+.fill-x[hidden]{display:none !important;}
+.th-tiles > .fill-x:not([hidden]){display:contents;}
+.player-grid{align-items:stretch;}
+.player-grid > div{display:flex;flex-direction:column;}
+.player-grid > div > .chart-card:last-child{flex:1 0 auto;display:flex;flex-direction:column;}
+.player-grid > div > .chart-card:last-child > .th-tiles{flex:1;align-content:stretch;} .th-tiles > div,.th-tiles > .fill-x > div{display:flex;flex-direction:column;justify-content:center;}
+.home-grid{align-items:stretch;}
+.bal-measure{align-items:start !important;} .bal-measure > *{align-self:start !important;}
+.bal-measure > div > .chart-card:last-child{flex:none !important;}
+/* Decade cards: the summary boxes sit at the bottom of every card in a row */
+.decade-card{display:flex;flex-direction:column;} .decade-card .decade-info{margin-top:auto;}
+.decade-card .decade-info{padding-top:12px;} .decade-card > *:nth-last-child(2){margin-bottom:14px;}
+/* Wide random cards use their width: two columns inside */
+@media (min-width:900px){
+  #spotlightCard .spot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px;align-items:start;}
+  #spotlightCard .spot > .spot-name,#spotlightCard .spot > .spot-sub,#spotlightCard .spot > .spot-stats{grid-column:1;}
+  #spotlightCard .spot > .spot-honors,#spotlightCard .spot > .rank-badges,#spotlightCard .spot > .spot-teams{grid-column:2;}
+  #spotlightCard .spot > .spot-honors{grid-row:1;} #spotlightCard .spot > .rank-badges{grid-row:2;} #spotlightCard .spot > .spot-teams{grid-row:3;}
+  #archiveCard .arch-rows{display:grid;grid-template-columns:1fr 1fr;column-gap:32px;}
+}
+.th-bench{margin-top:10px;font-size:14px;} .th-bench .lu-pos{margin-right:8px;}
+.dc-glory-list{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;} .dc-glory-list b{color:var(--ink-3);font-weight:700;margin-right:2px;} .dc-glory-list em{font-style:normal;color:var(--ink-3);}
+.decade-grid{align-items:stretch;}
+.dc-glory{margin-top:10px;} .dc-glory-list{line-height:1.5;} .dc-glory-k{font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--ink-3);}
+/* Long list + sidebar (Ring of Honor, Finals): no stretching; the sidebar stays in view while the list scrolls */
+.list-side{align-items:start;} .list-side > div:last-child{position:sticky;top:72px;}
+.list-side > div > .chart-card:last-child{flex:none;}
+/* Awards: the winners table (it scrolls inside) is as tall as the sidebar beside it */
+.aw-grid > div:first-child{display:flex;flex-direction:column;} .aw-grid > div:first-child > .table-wrap{flex:1 1 0;min-height:420px;max-height:none;margin-bottom:16px;}
+.rb-grid{align-items:stretch;}
+@media (max-width:900px){.list-side > div:last-child{position:static;} .aw-grid > div:first-child > .table-wrap{flex:none;max-height:70vh;}}
+.rb-grid > .rb-wide{grid-column:1/-1;} .rb-cols{columns:3 300px;column-gap:32px;} .rb-cols .rb-row{break-inside:avoid;}
+/* Player header: the main team's logo, faded behind the top right (as on Compare); no rainbow frame */
+.pl-bglogo{position:absolute;right:-40px;top:-30px;opacity:.15;pointer-events:none;z-index:0;}
+.pl-bglogo .tlogo{width:340px;height:340px;background:none !important;padding:0 !important;object-fit:contain;}
+.pl-hero > *:not(.pl-bglogo){position:relative;z-index:1;}
+.pl-stopbox.is-main::before{content:none;}
+
+@media (max-width:640px){.pl-bglogo{right:-30px;top:-10px;} .pl-bglogo .tlogo{width:210px;height:210px;}}
+/* Main Teams: close calls are tagged so they stand out */
+.mt-close{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.02em;background:#fff1c2;color:#7a5200;vertical-align:1px;}
+.mt-row.is-close{border-color:#e9c46a;}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .mt-close{background:#4a3a10;color:#ffd98a;} :root:not([data-theme="light"]) .mt-row.is-close{border-color:#8a6d1f;}}
+:root[data-theme="dark"] .mt-close{background:#4a3a10;color:#ffd98a;} :root[data-theme="dark"] .mt-row.is-close{border-color:#8a6d1f;}
+/* Season page: Finals split banner (champion left, runner-up right, series score between) */
+.fb{position:relative;height:230px;margin:-18px -24px 16px;border-radius:12px 12px 0 0;overflow:hidden;background:var(--hero);}
+.fb-side{position:absolute;top:0;bottom:0;background:var(--c);overflow:hidden;display:flex;align-items:center;}
+.fb-champ{left:0;width:56%;justify-content:center;padding-right:8%;}
+.fb-ru{right:0;width:58%;clip-path:polygon(24% 0,100% 0,100% 100%,0 100%);justify-content:center;padding-left:16%;}
+.fb-side::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(0,0,0,.12));pointer-events:none;}
+.fb-code{position:absolute;font-family:var(--font-display);font-weight:800;font-size:150px;line-height:.8;letter-spacing:-.02em;color:rgba(255,255,255,.13);pointer-events:none;white-space:nowrap;}
+.fb-champ .fb-code{top:-6px;left:-6px;} .fb-ru .fb-code{bottom:-14px;right:-8px;}
+.fb-team{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:none;color:#fff;cursor:pointer;font:inherit;padding:0;}
+.fb-logo{width:110px;height:110px;object-fit:contain;background:none !important;padding:0 !important;filter:drop-shadow(0 3px 8px rgba(0,0,0,.3));}
+.fb-team.tm-logo-white .fb-logo{filter:brightness(0) invert(1) drop-shadow(0 3px 8px rgba(0,0,0,.3));}
+.fb-name{font-family:var(--font-display);font-weight:800;font-size:22px;line-height:1;text-transform:uppercase;margin-top:6px;}
+.fb-role{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:rgba(255,255,255,.8);} .fb-role .ic{width:13px;height:13px;color:#ffe08a;}
+.fb-score{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;width:88px;height:88px;border-radius:50%;background:rgba(10,16,30,.55);border:2px solid rgba(255,255,255,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);}
+.fb-score small{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;opacity:.8;}
+.fb-score b{font-family:var(--font-display);font-size:28px;font-weight:800;line-height:1;}
+.has-fb .tm-name,.has-fb .hm-sub,.has-fb .tm-logo{display:none;}
+.has-fb .tm-top{padding-bottom:10px;}
+@media (max-width:640px){.fb{height:190px;margin:-14px -16px 14px;border-radius:0;}
+  .fb-code{font-size:110px;} .fb-logo{width:80px;height:80px;} .fb-name{font-size:17px;}
+  .fb-score{width:70px;height:70px;} .fb-score b{font-size:22px;}}
+.fb-city{font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:rgba(255,255,255,.85);margin-top:8px;line-height:1.1;}
+.fb-city:empty{display:none;} .fb-city + .fb-name{margin-top:0;}
+.fb-team{max-width:100%;text-align:center;} .fb-name{overflow-wrap:anywhere;}
+/* Below the Finals banner: a plain card, so only the two team colours stand out */
+.tm-hero.has-fb{background:var(--surface);color:var(--ink);border:1px solid var(--line);box-shadow:var(--shadow);}
+.has-fb .tm-kicker,.has-fb .hm-kicker{color:var(--ink-2);} .has-fb .hm-kicker i{color:var(--ink-3);}
+.has-fb .hm-kicker .ic{color:var(--champ,#c99212);}
+.has-fb .tm-era .pl-era{color:var(--champ-ink);} .has-fb .tm-era .pl-era span{color:var(--ink-3);}
+.has-fb .tm-top{border-bottom-color:var(--line);}
+.has-fb .tm-k,.has-fb .hm-x{color:var(--ink-3);}
+.has-fb .player-link,.has-fb .team-link,.has-fb .season-link,.has-fb .name-plain{color:var(--ink);}
+.has-fb .player-link:hover,.has-fb .team-link:hover{color:var(--link,#1a5fd0);}
+@media (max-width:640px){.tm-hero.has-fb{border-left:none;border-right:none;box-shadow:none;} .fb-city{font-size:11px;}}
+/* Season page stat leaders: two per row on phones */
+@media (max-width:640px){.sl-grid{grid-template-columns:1fr 1fr !important;gap:8px;}
+  .sl-grid .stat-card{padding:10px 12px;min-width:0;} .sl-grid .value.value-name{font-size:17px;line-height:1.2;}
+  .sl-grid .label{font-size:11px;} .sl-grid .sub{font-size:12px;}}
+/* The runner-up's background is a little darker (its logo and name stay as they are), so the winner reads first */
+.fb-ru{background:linear-gradient(rgba(0,0,0,.2),rgba(0,0,0,.2)),var(--c);}
+/* A thin white edge along the diagonal; stronger when the two colours are alike */
+.fb-edge{position:absolute;top:0;bottom:0;right:0;width:calc(58% + 3px);clip-path:polygon(24% 0,100% 0,100% 100%,0 100%);background:rgba(255,255,255,.55);}
+.fb-alike .fb-edge{width:calc(58% + 6px);background:#fff;}
+.fb-alike .fb-ru{background:linear-gradient(rgba(0,0,0,.36),rgba(0,0,0,.36)),var(--c);}
+/* Stat leaders: three rows in every box: name, team, number */
+.sl-card{display:flex;flex-direction:column;}
+.sl-card .value.value-name{line-height:1.2;}
+.sl-team{display:flex;align-items:center;gap:6px;font-size:14px;margin-top:4px;min-height:22px;} .sl-team .tlogo{width:18px;height:18px;}
+.sl-num{display:flex;align-items:baseline;gap:6px;margin-top:auto;padding-top:8px;}
+.sl-num b{font-family:var(--font-display);font-weight:800;font-size:32px;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.01em;}
+.sl-num span{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--ink-3);}
+@media (max-width:640px){.sl-team{font-size:13px;} .sl-num b{font-size:26px;}}
+/* Season not decided yet: conference leaders, nobody dimmed, "TBD" between */
+.fb-open .fb-ru{background:var(--c);}
+.fb-seed{font-size:12px;font-weight:600;color:rgba(255,255,255,.85);margin-top:4px;letter-spacing:.02em;}
+.fb-tbd b{font-size:22px;letter-spacing:.04em;}
+@media (max-width:640px){.fb-tbd b{font-size:18px;} .fb-seed{font-size:11px;}}
+.sl-card .value.value-name{line-height:28px;} @media (max-width:640px){.sl-card .value.value-name{line-height:22px;}}
+/* Finals banner: both sides line up from the top (logo, city, name, record on the same rows),
+   names stay on one line at a shared size, logos share one height */
+.fb-side{align-items:flex-start;}
+.fb-team{padding-top:34px;}
+.fb-logo{height:100px;width:auto;max-width:150px;}
+.fb-city{white-space:nowrap;font-size:calc(13px * var(--fbc,1));}
+.fb-name{white-space:nowrap;font-size:calc(22px * var(--fbn,1));}
+.fb-seed{white-space:nowrap;}
+@media (max-width:640px){.fb-team{padding-top:30px;} .fb-logo{height:76px;max-width:118px;}
+  .fb-city{font-size:calc(11px * var(--fbc,1));} .fb-name{font-size:calc(17px * var(--fbn,1));}}
+.fb-logo{height:calc(100px * var(--fbr,1));max-width:none;margin:calc((100px - 100px * var(--fbr,1)) / 2) 0;}
+@media (max-width:640px){.fb-logo{height:calc(76px * var(--fbr,1));margin:calc((76px - 76px * var(--fbr,1)) / 2) 0;}}
+/* Faded team codes sit fully inside the banner (no letters cut off at the edges) */
+.fb-code{font-size:128px;line-height:.78;}
+.fb-champ .fb-code{top:12px;left:14px;} .fb-ru .fb-code{bottom:12px;right:14px;top:auto;}
+@media (max-width:640px){.fb-code{font-size:92px;} .fb-champ .fb-code{top:10px;left:10px;} .fb-ru .fb-code{bottom:10px;right:10px;}}
+/* Team codes touch the banner's top (left side) and bottom (right side) edges, letters in full */
+.fb-code{line-height:1;}
+.fb-champ .fb-code{top:var(--fbct,-.2em);} .fb-ru .fb-code{bottom:var(--fbcb,-.1em);}
+@media (max-width:640px){.fb-champ .fb-code{top:var(--fbct,-.2em);} .fb-ru .fb-code{bottom:var(--fbcb,-.1em);}}
+/* One divider for every Finals: the faint thin white line on the diagonal */
+.fb-edge,.fb-alike .fb-edge{width:calc(58% + 3px);background:rgba(255,255,255,.55);}
+/* Hall of Fame */
+.hof-hero{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:linear-gradient(120deg,#2b2006,#6b4f0e 55%,#b8860b);color:#fff;border-radius:12px;padding:16px 22px;margin-bottom:14px;}
+.hh-main{display:grid;grid-template-columns:auto auto;column-gap:14px;align-items:end;}
+.hh-k{grid-column:1/-1;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#ffe08a;} .hh-k .ic{width:16px;height:16px;}
+.hh-main b{font-family:var(--font-display);font-size:48px;line-height:1;margin-top:4px;} .hh-s{font-size:14px;color:rgba(255,255,255,.85);padding-bottom:6px;}
+.hof-tabs{background:rgba(255,255,255,.14);border-color:transparent;} .hof-tabs button{color:#fff;} .hof-tabs button.active{background:#fff;color:#2b2006;}
+.hof-tools{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;} .hof-tools .search-wrap{flex:0 1 300px;}
+.hof-nav select{min-width:190px;}
+.hof-cls-h{font-family:var(--font-display);font-size:22px;margin:0 0 10px;display:flex;align-items:baseline;gap:10px;} .hof-cls-h span{font-size:14px;color:var(--ink-3);font-family:var(--font-body);}
+.hof-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;}
+.hof-plaque{--tc:var(--hero);position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:4px;background:var(--tc);color:#fff;border:none;border-radius:12px;padding:14px 16px;min-height:150px;cursor:pointer;font:inherit;}
+.hof-plaque::before{content:"";position:absolute;inset:0;border:1.5px solid rgba(255,224,138,.55);border-radius:12px;pointer-events:none;}
+.hof-plaque:hover{filter:brightness(1.08);}
+.hp-logo{position:absolute;right:-20px;top:-16px;opacity:.16;pointer-events:none;} .hp-logo .tlogo{width:130px;height:130px;background:none!important;padding:0!important;}
+.hp-kicker{font-size:12px;color:rgba(255,255,255,.75);position:relative;}
+.hp-name{font-family:var(--font-display);font-weight:800;font-size:22px;line-height:1.05;position:relative;text-wrap:balance;}
+.hp-honors{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:12px;color:rgba(255,255,255,.8);margin-top:auto;position:relative;} .hp-honors b{color:#fff;font-size:15px;}
+.hp-foot{font-size:12px;color:#ffe08a;font-weight:600;position:relative;}
+.hp-chance{display:flex;align-items:center;gap:8px;width:100%;position:relative;} .hp-chance b{font-family:var(--font-display);font-size:18px;color:#ffe08a;}
+.hp-bar{flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden;} .hp-bar i{display:block;height:100%;background:#ffe08a;}
+.hof-how{font-size:12px;margin-top:10px;} .hof-empty{padding:16px 0;}
+@media (max-width:640px){.hof-hero{flex-direction:column;align-items:stretch;padding:14px 16px;} .hof-tabs{display:flex;} .hof-tabs button{flex:1;}
+  .hof-tools{flex-direction:column;align-items:stretch;} .hof-tools .search-wrap{flex:1 1 auto;} .hof-tools > span:empty{display:none;}
+  .hof-nav{display:grid;grid-template-columns:auto 1fr auto;} .hof-nav select{min-width:0;}
+  .hof-grid{grid-template-columns:1fr 1fr;gap:8px;} .hof-plaque{min-height:118px;padding:10px 11px;} .hp-name{font-size:16px;} .hp-logo .tlogo{width:88px;height:88px;}}
+.pl-hof{margin-top:2px;}
+@media (max-width:640px){.hof-top{grid-template-columns:1fr;} .hof-tools{justify-content:stretch;} .hof-tools .search-wrap{flex:1 1 100%;}
+  .hof-grid{grid-template-columns:1fr 1fr;gap:8px;} .hof-plaque{min-height:112px;padding:10px 11px;} .hp-name{font-size:16px;} .hp-logo .tlogo{width:84px;height:84px;}}
+.hof-tabs{border:1px solid rgba(255,255,255,.35);} .hof-tabs button{background:transparent;color:#fff;font-size:14px;padding:8px 16px;} .hof-tabs button.active{background:#fff;color:#2b2006;}
+.hh-main{grid-template-columns:auto 1fr;justify-items:start;}
 </style>
 </head>
 <body>
@@ -1211,6 +1433,7 @@ button.bd-chip:focus-visible{outline:2px solid var(--link);outline-offset:2px;}
     <button data-sec="draft" data-group="players" onclick="showSection('draft')">Draft</button>
     <button data-sec="compare" data-group="players" onclick="showSection('compare')">Compare</button>
     <button data-sec="badges" data-group="players" onclick="showSection('badges')">Badges</button>
+    <button data-sec="hof" data-group="players" onclick="showSection('hof')">Hall of Fame</button>
     <button data-sec="player" data-group="players" class="nav-ghost" tabindex="-1" aria-hidden="true">Player</button>
     <button data-sec="teams" data-group="teams" onclick="showSection('teams')">Franchises</button>
     <button data-sec="ring" data-group="teams" onclick="showSection('ring')">Ring of Honor</button>
@@ -1250,6 +1473,12 @@ button.bd-chip:focus-visible{outline:2px solid var(--link);outline-offset:2px;}
     <div class="atr-tabs" id="statTabs"></div>
     <div id="statContent"></div>
   </div>
+</div>
+
+<!-- HALL OF FAME -->
+<div id="sec-hof" class="section">
+  <div class="section-title">Hall of Fame</div>
+    <div id="hofContent"></div>
 </div>
 
 <!-- RING OF HONOR -->
@@ -1334,7 +1563,7 @@ button.bd-chip:focus-visible{outline:2px solid var(--link);outline-offset:2px;}
       <option value="1st Team:1">All-NBA 1st Team</option><option value="ROY">Rookie of the Year</option></select>
     <button class="icon-btn" id="playersModeBtn" onclick="toggleMode('players')">AVERAGES</button>
     <button class="icon-btn" id="playersExpandBtn" onclick="toggleExpand('players')">+ MORE COLS</button>
-    <select class="m-sort" aria-label="Sort by" onchange="mobileSort('players', this.value)"><option value="">Sort: default</option><option value="Legacy">Legacy score</option><option value="PTS">Points</option><option value="REB">Rebounds</option><option value="AST">Assists</option><option value="STL">Steals</option><option value="BLK">Blocks</option><option value="GP">Games</option><option value="Champions">Titles</option><option value="MVP">MVPs</option><option value="FMVP">Finals MVPs</option><option value="DPOY">DPOY</option><option value="All Stars">All-Stars</option><option value="All NBA Team">All-NBA</option></select>
+    <select class="m-sort" aria-label="Sort by" onchange="mobileSort('players', this.value)"><option value="">Sort: default</option><option value="Legacy">Legacy score</option><option value="Badges">Badges (Legendary first)</option><option value="PTS">Points</option><option value="REB">Rebounds</option><option value="AST">Assists</option><option value="STL">Steals</option><option value="BLK">Blocks</option><option value="GP">Games</option><option value="Champions">Titles</option><option value="MVP">MVPs</option><option value="FMVP">Finals MVPs</option><option value="DPOY">DPOY</option><option value="All Stars">All-Stars</option><option value="All NBA Team">All-NBA</option></select>
     <button class="icon-btn m-sort m-dir" id="playersSortDir" type="button" onclick="flipSortDir('players')" aria-label="Sort direction">↓ High first</button>
     <span class="results-count" id="playerCount"></span>
   </div>
@@ -1350,9 +1579,9 @@ button.bd-chip:focus-visible{outline:2px solid var(--link);outline-offset:2px;}
   <div class="toolbar">
     <div class="search-wrap"><span class="icon"><svg class="ic"><use href="#i-search"/></svg></span><input type="text" id="top20Search" placeholder="Search players..." oninput="filterTop20()"></div>
     <select id="top20PosFilter" onchange="filterTop20()"><option value="">All Positions</option><option>PG</option><option>SG</option><option>SF</option><option>PF</option><option>C</option></select>
-    <button class="icon-btn" id="top20ModeBtn" onclick="toggleMode('top20')">TOTALS</button>
+    <button class="icon-btn" id="top20ModeBtn" onclick="toggleMode('top20')">AVERAGES</button>
     <button class="icon-btn" id="top20ExpandBtn" onclick="toggleExpand('top20')">+ MORE COLS</button>
-    <select class="m-sort" aria-label="Sort by" onchange="mobileSort('top20', this.value)"><option value="">Sort: rank</option><option value="Legacy">Legacy score</option><option value="PTS">Points</option><option value="REB">Rebounds</option><option value="AST">Assists</option><option value="STL">Steals</option><option value="BLK">Blocks</option><option value="GP">Games</option><option value="Champions">Titles</option><option value="MVP">MVPs</option><option value="FMVP">Finals MVPs</option><option value="DPOY">DPOY</option><option value="All Stars">All-Stars</option><option value="All NBA Team">All-NBA</option></select>
+    <select class="m-sort" aria-label="Sort by" onchange="mobileSort('top20', this.value)"><option value="">Sort: rank</option><option value="Legacy">Legacy score</option><option value="Badges">Badges (Legendary first)</option><option value="PTS">Points</option><option value="REB">Rebounds</option><option value="AST">Assists</option><option value="STL">Steals</option><option value="BLK">Blocks</option><option value="GP">Games</option><option value="Champions">Titles</option><option value="MVP">MVPs</option><option value="FMVP">Finals MVPs</option><option value="DPOY">DPOY</option><option value="All Stars">All-Stars</option><option value="All NBA Team">All-NBA</option></select>
     <button class="icon-btn m-sort m-dir" id="top20SortDir" type="button" onclick="flipSortDir('top20')" aria-label="Sort direction">↓ High first</button>
     <span class="results-count" id="top20Count"></span>
   </div>
@@ -1376,7 +1605,7 @@ button.bd-chip:focus-visible{outline:2px solid var(--link);outline-offset:2px;}
     <div class="search-wrap"><span class="icon"><svg class="ic"><use href="#i-search"/></svg></span><input type="text" id="posSearch" placeholder="Search players..." oninput="filterPos()"></div>
     <button class="icon-btn" id="posModeBtn" onclick="toggleMode('pos')">AVERAGES</button>
     <button class="icon-btn" id="posExpandBtn" onclick="toggleExpand('pos')">+ MORE COLS</button>
-    <select class="m-sort" aria-label="Sort by" onchange="mobileSort('pos', this.value)"><option value="">Sort: rank</option><option value="Legacy">Legacy score</option><option value="PTS">Points</option><option value="REB">Rebounds</option><option value="AST">Assists</option><option value="STL">Steals</option><option value="BLK">Blocks</option><option value="GP">Games</option><option value="Champions">Titles</option><option value="MVP">MVPs</option><option value="FMVP">Finals MVPs</option><option value="DPOY">DPOY</option><option value="All Stars">All-Stars</option><option value="All NBA Team">All-NBA</option></select>
+    <select class="m-sort" aria-label="Sort by" onchange="mobileSort('pos', this.value)"><option value="">Sort: rank</option><option value="Legacy">Legacy score</option><option value="Badges">Badges (Legendary first)</option><option value="PTS">Points</option><option value="REB">Rebounds</option><option value="AST">Assists</option><option value="STL">Steals</option><option value="BLK">Blocks</option><option value="GP">Games</option><option value="Champions">Titles</option><option value="MVP">MVPs</option><option value="FMVP">Finals MVPs</option><option value="DPOY">DPOY</option><option value="All Stars">All-Stars</option><option value="All NBA Team">All-NBA</option></select>
     <button class="icon-btn m-sort m-dir" id="posSortDir" type="button" onclick="flipSortDir('pos')" aria-label="Sort direction">↓ High first</button>
   </div>
   <div class="table-wrap"><table><thead><tr id="posHead"></tr></thead><tbody id="posBody"></tbody></table></div>
@@ -1443,6 +1672,7 @@ button.bd-chip:focus-visible{outline:2px solid var(--link);outline-offset:2px;}
   <div class="season-head">
     <div>
       <div class="section-title" id="seasonTitle">Season</div>
+      <div class="season-era" id="seasonEra" hidden></div>
       <div class="section-sub" id="seasonSub">Champion, awards, standings and leaders</div>
     </div>
     <div class="season-nav">
@@ -1485,7 +1715,7 @@ button.bd-chip:focus-visible{outline:2px solid var(--link);outline-offset:2px;}
   <div class="toolbar">
     <div class="search-wrap"><span class="icon"><svg class="ic"><use href="#i-search"/></svg></span><input type="text" id="curSearch" placeholder="Search players..." oninput="filterCurrent()"></div>
     <select id="curPosFilter" onchange="filterCurrent()"><option value="">All Positions</option><option>PG</option><option>SG</option><option>SF</option><option>PF</option><option>C</option></select>
-    <select class="m-sort" aria-label="Sort by" onchange="mobileSort('cur', this.value)"><option value="">Sort: newest</option><option value="Legacy">Legacy score</option><option value="Champions">Titles</option><option value="MVP">MVPs</option><option value="FMVP">Finals MVPs</option><option value="DPOY">DPOY</option><option value="All Stars">All-Stars</option><option value="All NBA Team">All-NBA</option><option value="Exp">Experience</option></select>
+    <select class="m-sort" aria-label="Sort by" onchange="mobileSort('cur', this.value)"><option value="">Sort: newest</option><option value="Legacy">Legacy score</option><option value="Badges">Badges (Legendary first)</option><option value="Champions">Titles</option><option value="MVP">MVPs</option><option value="FMVP">Finals MVPs</option><option value="DPOY">DPOY</option><option value="All Stars">All-Stars</option><option value="All NBA Team">All-NBA</option><option value="Exp">Experience</option></select>
     <button class="icon-btn m-sort m-dir" id="curSortDir" type="button" onclick="flipSortDir('cur')" aria-label="Sort direction">↓ High first</button>
     <span class="results-count" id="curCount"></span>
   </div>
@@ -1509,7 +1739,7 @@ button.bd-chip:focus-visible{outline:2px solid var(--link);outline-offset:2px;}
 <div id="sec-decades" class="section">
   <div class="section-title">Decade Teams</div>
   <div class="section-sub">Best Players of Each Era</div>
-  <div class="decade-grid" id="decadeGrid"></div>
+  <div class="decade-grid bal-grid" id="decadeGrid"></div>
 </div>
 
 <!-- COMPARE -->
@@ -2029,9 +2259,12 @@ function logoFail(img) {
   img.onerror = null;
   if (u) { img.src = u; img.classList.remove('nba-logo'); } else img.remove();
 }
-function teamLogo(team, cls) {
+// Versions of a logo for its own team colour (76ers: the blue "6" and stars turned white), like the
+// all-white Rockets / Raptors / Jazz logos; used where the logo sits on the team's colour
+const LOGO_ON_COLOR = { 'Philadelphia 76ers': '1610612755w' };
+function teamLogo(team, cls, onColor) {
   const full = fullTeamName(team), u = DB.logos && (DB.logos[full] || DB.logos[team]), id = NBA_TEAM_IDS[full];
-  if (id) return `<img class="tlogo nba-logo${cls ? ' ' + cls : ''}" src="${logoUrl(id)}" data-team="${full}" onerror="logoFail(this)" alt="" aria-hidden="true" decoding="async">`;
+  if (id) return `<img class="tlogo nba-logo${cls ? ' ' + cls : ''}" src="${logoUrl(onColor && LOGO_ON_COLOR[full] || id)}" data-team="${full}" onerror="logoFail(this)" alt="" aria-hidden="true" decoding="async">`;
   return u ? `<img class="tlogo${cls ? ' ' + cls : ''}" src="${u}" alt="" aria-hidden="true" decoding="async">` : '';
 }
 // Flags which of a player's team stints are in red (aligned with playerTeams)
@@ -2629,7 +2862,7 @@ function renderPag(id, total, perPage, cur, cb) {
 // =====================================================================
 // MODE TOGGLES (avg/total)
 // =====================================================================
-const modes = {players: 'avg', top20: 'total', pos: 'avg'};
+const modes = {players: 'avg', top20: 'avg', pos: 'avg'};
 const TABLE_RENDERERS = { players: () => renderPlayers(), top20: () => renderTop20(), pos: () => renderPos(), hist: () => renderHistory() };
 const expanded = {players: false, top20: false, pos: false};
 function toggleMode(key) {
@@ -2689,7 +2922,7 @@ function buildPlayerHead(tblKey, mode, extraCols) {
     ${th('DTeam','D-Team')}
     ${exp ? th('1st D Team','1st-D')+th('2nd D Team','2nd-D') : ''}
     ${th('DPOY','DPOY')}
-    ${th('Legacy','Legacy')}
+    ${th('Legacy','Legacy')} ${th('Badges','Badges')}
     <th>Retired#</th><th>Teams</th>`;
 }
 // Combined All-Defensive selections; a blank cell counts as 0
@@ -2731,6 +2964,7 @@ function buildPlayerRow(row, tblKey, mode, rank, showPos) {
     ${exp ? `<td class="num">${row['1st D Team']||0}</td><td class="num">${row['2nd D Team']||0}</td>` : ''}
     <td class="num">${row.DPOY||0}</td>
     <td class="num">${legacyCell(row)}</td>
+    <td class="num">${badgeCell(row)}</td>
     <td class="retired">${retiredNums(row).join(' · ')||'—'}</td>
     <td>${teamTags(row)}</td>
   </tr>`;
@@ -2747,6 +2981,7 @@ function sortedByMode(arr, key, mode) {
     }
     if (col === 'DTeam') return (dTeamTotal(a) - dTeamTotal(b)) * dir;
     if (col === 'Legacy') return ((legacyRow(a)?.score ?? -1) - (legacyRow(b)?.score ?? -1)) * dir;
+    if (col === 'Badges') return (badgeSortVal(a) - badgeSortVal(b)) * dir;
     // Season column: sort by the numeric year part (e.g. "2004-24" -> 2004)
     if (col === 'Season') {
       const ay = parseInt(String(a[col]||'0').split('-')[0]) || 0;
@@ -2760,6 +2995,42 @@ function onSort(key, col) {
   toggleSortState(key, col);
   TABLE_RENDERERS[key]?.();
 }
+
+// =====================================================================
+// BALANCED CARDS: cards side by side end level on wide screens. The shorter side first shows
+// more of what it has (rows or tiles marked .fill-x, hidden until there is room for them),
+// then its last card stretches by whatever is left. On phones the cards stack and nothing changes.
+// =====================================================================
+function balanceBoxes(boxes, holder) {
+  if (boxes.length < 2) return;
+  holder.classList.add('bal-measure');
+  boxes.forEach(b => b.querySelectorAll('.fill-x').forEach(x => x.hidden = true));
+  const tall = Math.max(...boxes.map(b => b.offsetHeight));
+  boxes.forEach(b => { for (const x of b.querySelectorAll('.fill-x')) { x.hidden = false; if (b.offsetHeight > tall + 1) { x.hidden = true; break; } } });
+  holder.classList.remove('bal-measure');
+  // A row revealed here no longer needs its copy in the card's "show all" list
+  boxes.forEach(b => b.querySelectorAll('[data-dupof]').forEach(d => { const shown = b.querySelector(`.fill-x[data-dup="${d.dataset.dupof}"]:not([hidden])`); d.hidden = !!shown; }));
+  boxes.forEach(b => b.querySelectorAll('details[data-dups]').forEach(det => { const left = det.querySelectorAll('[data-dupof]:not([hidden])').length;
+    det.hidden = !left; const s = det.querySelector('summary'); if (s && s.dataset.label) s.textContent = s.dataset.label.replace('{n}', left); }));
+}
+function balanceCards(root = document) {
+  // A long list beside a short sidebar: nothing to fill, so the sidebar stays in view instead
+  root.querySelectorAll('.list-side').forEach(g => { const side = g.children[1]; if (side) side.style.top = Math.min(72, innerHeight - side.offsetHeight - 16) + 'px'; });
+  root.querySelectorAll('.player-grid:not(.list-side)').forEach(g => {
+    const cols = [...g.children].filter(c => c.offsetParent !== null);
+    if (cols.length < 2 || cols[0].offsetTop !== cols[1].offsetTop) { g.querySelectorAll('.fill-x').forEach(x => x.hidden = true); return; }
+    balanceBoxes(cols, g);
+  });
+  root.querySelectorAll('.home-grid, .bal-grid, .rb-grid').forEach(g => {
+    const cards = [...g.children].filter(c => c.offsetParent !== null), rows = {};
+    g.classList.add('bal-measure'); cards.forEach(c => (rows[c.offsetTop] = rows[c.offsetTop] || []).push(c)); g.classList.remove('bal-measure');
+    Object.values(rows).forEach(r => r.length > 1 ? balanceBoxes(r, g) : r[0].querySelectorAll('.fill-x').forEach(x => x.hidden = true));
+  });
+}
+let balanceTimer = 0;
+function queueBalance() { cancelAnimationFrame(balanceTimer); balanceTimer = requestAnimationFrame(() => requestAnimationFrame(() => balanceCards())); }
+addEventListener('resize', queueBalance);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(queueBalance);
 </script>
 <script>
 // 2K17 NBA Stats Database · Section navigation, sub-tabs, Home leaders, All Players, Top 20 and By Position.
@@ -2768,8 +3039,9 @@ function onSort(key, col) {
 // =====================================================================
 // SECTION NAVIGATION
 // =====================================================================
-const SECTIONS = ['overview','players','top20','bypos','current','draft','compare','badges','player','legacy','settings','teams','team','awards','finals','ring','season','history','statleaders','allnba','decades','records','leaders'];
+const SECTIONS = ['overview','players','top20','bypos','current','draft','compare','badges','hof','player','legacy','settings','teams','team','awards','finals','ring','season','history','statleaders','allnba','decades','records','leaders'];
 function showSection(id) {
+  queueBalance();
   if (!SECTIONS.includes(id)) id = 'overview';
   if (id !== 'settings' && typeof settingsLeave === 'function') settingsLeave();
   document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
@@ -2802,6 +3074,7 @@ function showSection(id) {
   if (id === 'ring') renderRing();
   if (id === 'badges') renderBadges();
   if (id === 'legacy') renderLegacy();
+  if (id === 'hof') renderHof();
   if (id === 'settings') { renderSettings(); markDataProblemsSeen(); }
   if (id !== 'player' && id !== 'team') { try { localStorage.setItem('nba2k17-tab', id); } catch(e) {} }
 }
@@ -3136,6 +3409,7 @@ let teamState = { t: null, tab: 'home' };
 function openTeamModal(teamName, fromHistory) {
   const t = DB.teams.find(x => x.Team === teamName);
   if (!t) return;
+  noteRecent('team', teamName); queueBalance();
   closeModal();
   closeSearch();
   teamState.t = t.Team; teamState.tab = 'home';
@@ -3294,15 +3568,16 @@ function renderTeamPage() {
   // Players whose first listed team is this one
   const startedHere = everyPlayer().filter(p => playerTeams(p)[0] === teamName).sort((a, b) => legacy(b).total - legacy(a).total);
   if (startedHere.length) {
-    const row = p => {
+    const row = (p, i, attr = '') => {
       const span = careerSpan(p.Season), teams = [...new Set(playerTeams(p))];
       const stay = teams.length === 1 ? 'One-team career' : `Then ${teams.slice(1).map(x => teamLink(x)).join(', ')}`;
-      return `<div class="rb-row"><span class="rb-rank">${posBadge(p.Position)}</span><span class="rb-main">${nameLink(p.Player)}${isActive(p) ? ' <span class="muted">active</span>' : ''}</span>
+      return `<div class="rb-row"${attr}><span class="rb-rank">${posBadge(p.Position)}</span><span class="rb-main">${nameLink(p.Player)}${isActive(p) ? ' <span class="muted">active</span>' : ''}</span>
         <span class="rb-val rb-val-sm">${span ? seasonLabel(span[0]) : ''}</span><span class="rb-sub">${stay}</span></div>`;
     };
     C.started = (`<div class="chart-card rb-card"><div class="chart-title">${icon('people')} Started Here</div>
-      ${startedHere.slice(0, 8).map(row).join('')}
-      ${startedHere.length > 8 ? `<details class="more-legends"><summary>All ${startedHere.length} players who started here</summary>${startedHere.slice(8).map(row).join('')}</details>` : ''}
+      ${startedHere.slice(0, 8).map(p => row(p)).join('')}
+      ${startedHere.slice(8).map((p, i) => row(p, i, ` class="fill-x" data-dup="st${i}" hidden`).replace('<div class="rb-row" class="fill-x"', '<div class="rb-row fill-x"')).join('')}
+      ${startedHere.length > 8 ? `<details class="more-legends" data-dups><summary data-label="{n} more players who started here">${startedHere.length - 8} more players who started here</summary>${startedHere.slice(8).map((p, i) => row(p, i, ` data-dupof="st${i}"`)).join('')}</details>` : ''}
       <div class="muted" style="font-size:12px;margin-top:6px">First team on the player's row · season = their first</div></div>`);
   }
   if (activeHere.length) C.active = (`<div class="chart-card rb-card"><div class="chart-title">${icon('people')} Active Players Here</div>
@@ -3315,7 +3590,7 @@ function renderTeamPage() {
   const tabs = {
     home: C.home,
     seasons: grid([C.wins, C.sbs], [C.bw, C.runs]),
-    players: (C.lineup || '') + grid([C.legends], [C.retired, C.started, C.active]),
+    players: (C.lineup || '') + grid([C.legends, teamDecadesHtml(teamName)], [C.retired, C.started, C.active]),
     trophies: grid([C.finals, C.rivals], [C.cabinet]),
   };
   parts.push(Object.entries(tabs).map(([k, html]) => `<div class="tm-tab" data-tab="${k}"${k === teamState.tab ? '' : ' hidden'}>${html}</div>`).join(''));
@@ -3394,13 +3669,14 @@ function teamHomeHtml(t, seasonInfo, won, lost) {
   // All-Time starting five, compact
   const LU = franchiseLineup(name);
   if (LU.list.length >= 5) parts.push(`<div class="chart-card"><div class="card-head"><div class="chart-title">${icon('people')} All-Time Starting Five</div>${more('players', 'Full lineup')}</div>
-    <div class="th-five">${LU.starters.map(x => `<div><span class="lu-pos">${x.pos}</span>${x.p ? nameLink(x.p.Player) : `<span class="name-plain">${x.name}</span>`}</div>`).join('')}</div></div>`);
+    <div class="th-five">${LU.starters.map(x => `<div><span class="lu-pos">${x.pos}</span>${x.p ? nameLink(x.p.Player) : `<span class="name-plain">${x.name}</span>`}</div>`).join('')}</div>
+    ${(LU.bench || []).length ? `<div class="fill-x th-bench" hidden><span class="lu-pos">Bench</span>${LU.bench.map(x => x.p ? nameLink(x.p.Player) : `<span class="name-plain">${x.name || ''}</span>`).join(' · ')}</div>` : ''}</div>`);
   // Face of the franchise
   const face = franchiseLegends(name)[0];
   if (face) side.push(`<div class="chart-card th-face"><div class="card-head"><div class="chart-title">${icon('star')} Face of the Franchise</div>${more('players', 'Legends')}</div>
     <div class="th-face-name">${nameLink(face.p.Player)} ${posBadge(face.p.Position)}</div>
     <div class="journey-tags">${face.ret.map(r => `<em class="tag-ret">#${r.num} retired</em>`).join('')}${face.titles ? `<em class="tag-gold">${icon('trophy')} ${face.titles} here</em>` : ''}${face.oneTeam ? '<em class="tag-plain">One-team career</em>' : ''}</div>
-    <div class="muted th-face-sub">Career, all teams: ${draftCareer(face.p)}</div></div>`);
+    <div class="muted th-face-sub">Here: ${honorsHereText(face)}</div></div>`);
   // Titles at a glance
   const lastTitle = Number(t['Last Title']) || null, lastFinals = Number(t['Last Finals']) || null;
   const drought = lastTitle && DB.latestSeason ? DB.latestSeason - lastTitle : null;
@@ -3410,15 +3686,20 @@ function teamHomeHtml(t, seasonInfo, won, lost) {
       <div><b>${lastTitle || '—'}</b><span>Last title</span></div>
       <div><b>${lastFinals || '—'}</b><span>Last Finals</span></div>
       <div><b>${drought === null ? '—' : drought === 0 ? 'Champs' : drought}</b><span>${drought ? 'Seasons since' : 'Title drought'}</span></div>
+      ${(() => { const tn = x => { const v = Number(x); return isNaN(v) ? '—' : v; };
+        const bestSeason = seasonInfo.length ? seasonInfo.reduce((a, b) => (b.cw > a.cw ? b : a)) : null;
+        return `<div class="fill-x" hidden><div><b>${tn(t['Conference Titles'])}</b><span>Conf. titles</span></div><div><b>${tn(t.Playoffs)}</b><span>Playoff trips</span></div></div>
+          <div class="fill-x" hidden><div><b>${bestSeason ? `${bestSeason.w}-${bestSeason.l}` : '—'}</b><span>Best record${bestSeason ? ` · ${seasonLabel(bestSeason.yr)}` : ''}</span></div><div><b>${(() => { const d = [...won].map(Number).sort((a, b) => b - a); return d.length >= 2 ? Math.min(...d.slice(1).map((y, i) => d[i] - y)) + ' yr' : '—'; })()}</b><span>Shortest wait between titles</span></div></div>`; })()}
     </div></div>`);
   // Best active players here
-  const act = DB.currentPlayers.filter(p => { const ts = playerTeams(p); return ts[ts.length - 1] === name; }).sort((a, b) => legacy(b).total - legacy(a).total).slice(0, 3);
+  const act = DB.currentPlayers.filter(p => { const ts = playerTeams(p); return ts[ts.length - 1] === name; }).sort((a, b) => legacy(b).total - legacy(a).total).slice(0, 8);
   if (act.length) side.push(`<div class="chart-card rb-card"><div class="card-head"><div class="chart-title">${icon('people')} Top Active Players</div>${more('players', 'All')}</div>
-    ${act.map((p, i) => `<div class="rb-row"><span class="rb-rank">${i + 1}</span><span class="rb-main">${nameLink(p.Player)} ${posBadge(p.Position)}</span><span class="rb-val">${p['All Stars'] || 0}</span><span class="rb-sub">${draftCareer(p)}</span></div>`).join('')}
+    ${act.map((p, i) => `<div class="rb-row${i >= 3 ? ' fill-x' : ''}"${i >= 3 ? ' hidden' : ''}><span class="rb-rank">${i + 1}</span><span class="rb-main">${nameLink(p.Player)} ${posBadge(p.Position)}</span><span class="rb-val">${p['All Stars'] || 0}</span><span class="rb-sub">${draftCareer(p)}</span></div>`).join('')}
     <div class="muted" style="font-size:12px;margin-top:6px">Number = All-Star selections</div></div>`);
   return `<div class="player-grid"><div>${parts.join('')}</div><div>${side.join('')}</div></div>`;
 }
 function setTeamTab(tab) {
+  queueBalance();
   teamState.tab = tab;
   const tp = document.getElementById('teamPage');
   tp.querySelectorAll('.tm-tab').forEach(el => el.hidden = el.dataset.tab !== tab);
@@ -3441,6 +3722,25 @@ function teamLatest(t) {
   const mi = mostImproved(yr), best = [...st].sort((a, b) => b.raw - a.raw)[0];
   const badge = best && best.team === name ? 'Best record in the league' : mi && mi.team === name ? 'Most improved team' : '';
   return { yr, me, n: st.length, gb, result, prev, delta, badge };
+}
+// Eras whose era player has this team as his main team (as on his own page)
+function teamEras(team) {
+  return (DB.decades || []).map(d => ({ d, player: eraPlayer(d) })).filter(x => x.player && mainTeam(x.player).team === team)
+    .sort((a, b) => decadeStart(b.d) - decadeStart(a.d)).map(x => ({ name: eraName(x.d), player: x.player, decade: decadeStart(x.d) + 's' }));
+}
+// Players tab: Decade Team players who played here, newest decade first
+function teamDecadesHtml(team) {
+  const rows = [...(DB.decades || [])].sort((a, b) => decadeStart(b) - decadeStart(a)).map(d => {
+    const here = list => (list || []).map(n => resolvePlayer(n)).filter(p => p && playerTeams(p).includes(team));
+    return { d, st: here(d.starter), be: here(d.subs) };
+  }).filter(r => r.st.length || r.be.length);
+  if (!rows.length) return '';
+  const total = rows.reduce((a, r) => a + r.st.length + r.be.length, 0), starters = rows.reduce((a, r) => a + r.st.length, 0);
+  return `<div class="chart-card rb-card"><div class="chart-title">${icon('star')} All-Decade Players <span class="muted">${total}</span></div>
+    <p class="muted fx-note" style="margin-top:-4px">${starters} in a decade's starting five · players who played here at any point of their career</p>
+    ${rows.map(r => `<div class="rb-row"><span class="rb-rank"></span><span class="rb-main">${decadeStart(r.d)}s${eraName(r.d) ? ` <span class="muted">· ${eraName(r.d)} Era</span>` : ''}</span><span class="rb-val">${r.st.length + r.be.length}</span>
+      <span class="rb-sub">${[...r.st.map(p => `<b>${nameLink(p.Player)}</b>`), ...r.be.map(p => nameLink(p.Player))].join(', ')}</span></div>`).join('')}
+    <div class="muted" style="font-size:12px;margin-top:6px">Bold = starting five</div></div>`;
 }
 function teamHeroHtml(t, won, lost) {
   const name = t.Team, nick = shortTeam(name), city = name.slice(0, name.length - nick.length).trim();
@@ -3467,8 +3767,9 @@ function teamHeroHtml(t, won, lost) {
     <div class="tm-top">
       <div class="tm-id"><div class="tm-kicker${L ? ' tm-kicker-grid' : ''}">${kicker}</div>
         <h1 class="tm-name">${city ? `<span>${city}</span> ` : ''}<span>${nick}</span></h1>
+        ${(() => { const eras = teamEras(name); return eras.length ? `<div class="tm-era">${eras.map(e => `<div class="pl-era">${icon('crown')}<b>Home of the ${e.player ? nameLink(e.player.Player, { label: e.name }) : e.name} Era</b><span>· ${e.decade}</span></div>`).join('')}</div>` : ''; })()}
         ${L && L.badge ? `<span class="tm-badge">${L.badge}</span>` : ''}</div>
-      <div class="tm-logo${TEAM_LOGO_WHITE.has(name) ? ' tm-logo-white' : ''}">${teamLogo(name, 'tm-logo-img')}</div>
+      <div class="tm-logo${TEAM_LOGO_WHITE.has(name) ? ' tm-logo-white' : ''}">${teamLogo(name, 'tm-logo-img', true)}</div>
     </div>
     ${stats ? `<div class="tm-stats">${stats}</div>` : ''}
     <div class="tm-btns"></div>
@@ -3914,7 +4215,159 @@ function resultMark(isChamp, isRU, withText) {
   if (isRU) return `<span class="result-mark" title="Lost in Finals">${icon('trophy', 'ic-silver')}${withText ? ' Lost in Finals' : '<span class="sr">Lost in Finals</span>'}</span>`;
   return '';
 }
+// Recently opened players and teams, for the Home shortcuts
+const RECENT_KEY = 'nba2k17-recent';
+function noteRecent(kind, name) {
+  if (!name) return;
+  const list = (readJSON(RECENT_KEY) || []).filter(x => !(x.k === kind && x.n === name));
+  list.unshift({ k: kind, n: name }); writeJSON(RECENT_KEY, list.slice(0, 8));
+}
+function recentHtml() {
+  const list = (readJSON(RECENT_KEY) || []).filter(x => x.k === 'team' ? DB.teams.some(t => t.Team === x.n) : resolvePlayer(x.n)).slice(0, 6);
+  return list.length ? `<div class="hm-recent"><span class="muted">Recent</span>${list.map(x => x.k === 'team'
+    ? `<button class="hm-chip" onclick="openTeamModal('${jsArg(x.n)}')">${teamLogo(x.n)}${shortTeam(x.n)}</button>`
+    : `<button class="hm-chip" onclick="openPlayer(resolvePlayer('${jsArg(x.n)}'))">${x.n}</button>`).join('')}</div>` : '';
+}
+// Home: the latest season in one slim strip in the leading team's colours; tap for the season page
+function seasonBannerHtml(yr) {
+  const { champ } = finalsTeams(yr), st = seasonStandings(yr), best = [...st].sort((a, b) => b.raw - a.raw)[0];
+  const lead = champ || best?.team, row = st.find(r => r.team === lead), color = lead && TEAM_COLORS[lead], era = seasonEra(yr);
+  return `<button type="button" class="hm-banner" ${color ? `style="--tc:${color}"` : ''} onclick="openSeason(${yr})">
+    ${lead ? `<span class="hb-logo${TEAM_LOGO_WHITE.has(lead) ? ' tm-logo-white' : ''}">${teamLogo(lead, '', true)}</span>` : ''}
+    <span class="hb-txt"><span class="hb-k">${seasonLabel(yr)} · ${champ ? 'Champions' : lead ? 'Best record' : 'Latest season'}${row ? ` ${row.w}-${row.l}` : ''}</span>
+      <span class="hb-name">${lead ? shortTeam(DB.teams.find(t => t.Team === lead)?.seasonRecords?.[yr]?.label || lead) : 'Season'}</span>
+      ${era ? `<span class="hb-era">${icon('crown')} The ${era.name} Era · ${era.decade}</span>` : ''}</span>
+    <span class="hb-go">Season ›</span></button>`;
+}
+// One season's champion in his colours, laid out like the team page. Home shows the short version;
+// the season page adds every award. No champion yet: the best record leads instead.
+// Season page: the Finals as a split banner, champion on the left, runner-up on the right, series score between
+function finalsBannerHtml(yr) {
+  let { champ, ru } = finalsTeams(yr), open = false;
+  // No Finals yet: the best team in each conference, side by side, with "Finals TBD" between
+  if (!champ || !ru) {
+    const st = seasonStandings(yr), top = c => st.filter(r => r.conf === c).sort((a, b) => b.raw - a.raw)[0];
+    const e = top('EAST'), w = top('WEST'); if (!e || !w) return '';
+    [champ, ru] = e.raw >= w.raw ? [e.team, w.team] : [w.team, e.team]; open = true;
+  }
+  const stRow = t => seasonStandings(yr).find(r => r.team === t);
+  const h = DB.history.find(x => Number(x.Season) === yr) || {}, score = finalsScore(h);
+  const label = t => DB.teams.find(x => x.Team === t)?.seasonRecords?.[yr]?.label || t;
+  // Both colours are darkened if needed so the white names and codes stay readable
+  const rgbOf = h => { const m = String(h || '').match(/[0-9a-f]{6}/i); return m ? [0, 2, 4].map(i => parseInt(m[0].slice(i, i + 2), 16)) : null; };
+  // Alike: both very dark, both grey, or close in hue and brightness
+  const hsl = ([r, g, b]) => { r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+    if (!d) return [0, 0, l]; const sat = d / (1 - Math.abs(2 * l - 1)); const h = mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return [h * 60, sat, l]; };
+  const alike = (a, b) => { if (!a || !b) return false; const [h1, s1, l1] = hsl(a), [h2, s2, l2] = hsl(b), dh = Math.min(Math.abs(h1 - h2), 360 - Math.abs(h1 - h2));
+    return (l1 < 0.2 && l2 < 0.2) || (s1 < 0.15 && s2 < 0.15) || (dh < 30 && Math.abs(l1 - l2) < 0.25 && s1 >= 0.15 && s2 >= 0.15); };
+  const cRgb = rgbOf(TEAM_COLORS[champ]); let rRgb = rgbOf(TEAM_COLORS[ru]);
+  // Alike colours keep the real team colours; a white edge on the diagonal and a dimmer runner-up keep them apart
+  const same = alike(cRgb, rRgb);
+  const col = { [champ]: cRgb ? readableTeamColor(cRgb) : 'var(--hero)', [ru]: rRgb ? readableTeamColor(rRgb) : 'var(--hero)' };
+  const side = (t, cls) => `<div class="fb-side ${cls}" style="--c:${col[t]}">
+      <span class="fb-code" aria-hidden="true">${teamCode(t)}</span>
+      <button type="button" class="fb-team${TEAM_LOGO_WHITE.has(t) ? ' tm-logo-white' : ''}" onclick="openTeamModal('${jsArg(t)}')">${teamLogo(t, 'fb-logo', true)}
+        <span class="fb-city">${label(t).slice(0, label(t).length - shortTeam(label(t)).length).trim()}</span><span class="fb-name">${shortTeam(label(t))}</span>
+        ${stRow(t) ? `<span class="fb-seed">${stRow(t).conf && stRow(t).confRk ? `${confName(stRow(t).conf)} #${stRow(t).confRk} · ` : ''}${stRow(t).w}-${stRow(t).l}</span>` : ''}</button></div>`;
+  // Both names at one size, small enough for the longer one to stay on one line
+  const nameLen = Math.max(...[champ, ru].map(t => shortTeam(label(t)).length)), cityLen = Math.max(...[champ, ru].map(t => label(t).length - shortTeam(label(t)).length));
+  const fit = `--fbn:${Math.min(1, 11 / Math.max(11, nameLen)).toFixed(3)};--fbc:${Math.min(1, 12 / Math.max(12, cityLen)).toFixed(3)}`;
+  return `<div class="fb${same ? ' fb-alike' : ''}${open ? ' fb-open' : ''}" style="${fit}" aria-label="${open ? `${seasonLabel(yr)}: Finals not decided yet; ${label(champ)} and ${label(ru)} lead their conferences` : `${seasonLabel(yr)} Finals: ${label(champ)} beat ${label(ru)}${score ? ' ' + score : ''}`}">
+    ${side(champ, 'fb-champ')}<div class="fb-edge" aria-hidden="true"></div>${side(ru, 'fb-ru')}
+    ${open ? '<div class="fb-score fb-tbd"><small>Finals</small><b>TBD</b></div>' : score ? `<div class="fb-score"><small>Finals</small><b>${score}</b></div>` : ''}</div>`;
+}
+// Finals banner logos: wide logos (Lakers, Thunder) get less height, so both logos look about the same size
+function evenFbLogos(root) {
+  root.querySelectorAll('.fb-logo').forEach(img => {
+    const set = () => { if (!img.naturalWidth) return; const r = img.naturalWidth / img.naturalHeight; img.style.setProperty('--fbr', (1 / Math.sqrt(Math.max(1, r))).toFixed(3)); };
+    if (img.complete) set(); else img.addEventListener('load', set, { once: true });
+  });
+}
+function seasonHeroHtml(yr, full) {
+  const h = DB.history.find(x => Number(x.Season) === yr) || {};
+  const { champ, ru } = finalsTeams(yr), st = seasonStandings(yr), champRow = st.find(r => r.team === champ);
+  const best = [...st].sort((a, b) => b.raw - a.raw)[0], score = finalsScore(h);
+  const lead = champ || best?.team, leadRow = champ ? champRow : best, color = lead && TEAM_COLORS[lead];
+  const tName = lead ? (DB.teams.find(t => t.Team === lead)?.seasonRecords?.[yr]?.label || lead) : '';
+  const nick = shortTeam(tName), city = tName.slice(0, tName.length - nick.length).trim(), era = seasonEra(yr);
+  const has = v => v && v !== '-', who = v => nameLink(v, { season: yr });
+  const aw = (label, v, extra) => v ? `<div class="hm-aw"><span class="tm-k">${label}</span><b>${v}</b>${extra ? `<span class="hm-x">${extra}</span>` : ''}</div>` : '';
+  const mi = full && mostImproved(yr);
+  const awards = full ? `<div class="hm-awards">
+      ${aw('Finals MVP', has(h.FMVP) && (h.FMVPTeam ? teamLogo(h.FMVPTeam) : '') + who(h.FMVP))}${aw('MVP', has(h.MVP) && (h.MVPTeam ? teamLogo(h.MVPTeam) : '') + who(h.MVP))}
+      ${aw('DPOY', has(h.DPOY) && (h.DPOYTeam ? teamLogo(h.DPOYTeam) : '') + who(h.DPOY))}${aw('ROTY', has(h.ROTY) && (h.ROTYTeam ? teamLogo(h.ROTYTeam) : '') + who(h.ROTY))}
+      ${best && champ ? aw('Best record', teamShortIn(best.team, yr), `${best.w}-${best.l}`) : ''}
+      ${mi ? aw('Most improved', teamShortIn(mi.team, yr), `${mi.prev.w}-${mi.prev.l} → ${mi.w}-${mi.l} · +${mi.gain} wins`) : ''}
+    </div>`
+    // Home: the awards in one short row
+    : `<div class="hm-awrow">${[['Finals MVP', h.FMVP], ['MVP', h.MVP], ['DPOY', h.DPOY], ['ROTY', h.ROTY]].filter(([, v]) => has(v)).map(([l, v]) => `<span><em>${l}</em> ${who(v)}</span>`).join('<i>|</i>')}</div>`;
+  const banner = full ? finalsBannerHtml(yr) : '';
+  return `<section class="tm-hero hm-hero${full ? ' hm-full' : ''}${banner ? ' has-fb' : ''}" ${color ? `style="--tc:${color}"` : ''}>
+    ${banner}
+    <div class="tm-top">
+      <div class="tm-id"><div class="tm-kicker hm-kicker">${icon('trophy')}${banner
+          // Under the Finals banner: Champions | team | record (the season is in the picker above)
+          ? `<span>${champ ? 'Champions' : 'Best record'}</span><i>|</i><span>${tName}</span>${leadRow ? `<i>|</i><span>${leadRow.w}-${leadRow.l}</span>` : ''}`
+          : `<span>${seasonLabel(yr)} ${champ ? 'Champions' : lead ? 'Best record' : 'Season'}</span>${leadRow ? `<i>|</i><span>${leadRow.w}-${leadRow.l}</span>` : ''}`}</div>
+        <h1 class="tm-name">${lead ? `<span class="hm-team" onclick="openTeamModal('${jsArg(lead)}')">${city ? `<span>${city}</span> ` : ''}<span>${nick}</span></span>` : 'Champion not recorded'}</h1>
+        <div class="hm-sub">${ru ? `Beat ${teamIn(ru, yr)} ${score} in the Finals` : 'Finals not recorded yet'}${full ? '' : ` · ${seasonLink(yr, 'Season recap')}`}</div>
+        ${era ? `<div class="tm-era"><div class="pl-era">${icon('crown')}<b>The ${era.player ? nameLink(era.player.Player, { label: era.name }) : era.name} Era</b><span>· ${era.decade}</span></div></div>` : ''}
+      </div>
+      ${lead ? `<div class="tm-logo${TEAM_LOGO_WHITE.has(lead) ? ' tm-logo-white' : ''}">${teamLogo(lead, 'tm-logo-img', true)}</div>` : ''}
+    </div>
+    ${awards}
+  </section>`;
+}
+// Decade leaders: the workbook's decade Glory Score (Achievement Summary (Decade) tab):
+// MVP 2 (on top of the 1st Team he is always on), All-NBA 1st 3, 2nd 2, 3rd 1
+const RACE_PTS = { MVP: 2, 1: 3, 2: 2, 3: 1 };
+function decadeRace(yr) {
+  // Decades run by the year a season ends, 2070 to 2079 (2069-70 to 2078-79), as in the workbook
+  const start = Math.floor(yr / 10) * 10, yrs = [];
+  for (let y = start; y <= Math.min(yr, start + 9); y++) yrs.push(y);
+  const pts = new Map();
+  const add = (name, y, what) => { if (!name || name === '-') return; const p = resolvePlayer(String(name).replace(/\s*\(\d+\)$/, ''), y); if (!p) return;
+    const e = pts.get(p) || { p, score: 0, items: { MVP: 0, 1: 0, 2: 0, 3: 0 } }; e.score += RACE_PTS[what]; e.items[what]++; pts.set(p, e); };
+  yrs.forEach(y => {
+    const h = DB.history.find(x => Number(x.Season) === y); if (h) add(h.MVP, y, 'MVP');
+    const an = DB.allNbaSeasons.find(x => Number(x.season) === y);
+    (an?.teams || []).filter(t => [1, 2, 3].includes(t.team)).forEach(t => t.slots.forEach(sl => add(sl.player, y, t.team)));
+  });
+  return { start, n: yrs.length, list: [...pts.values()].sort((a, b) => b.score - a.score || b.items.MVP - a.items.MVP || b.items[1] - a.items[1]).slice(0, 10) };
+}
+function decadeRaceCard(yr) {
+  const r = decadeRace(yr); if (!r.list.length) return '';
+  const era = seasonEra(yr);
+  return `<div class="chart-card span-6"><div class="card-head"><div class="chart-title">${icon('crown')} Decade Leaders · ${r.start}s</div><span class="muted">${r.n} of 10 seasons</span></div>
+    <div class="leader-list">${r.list.map((e, i) => `<div class="rb-row${i >= 5 ? ' fill-x' : ''}"${i >= 5 ? ' hidden' : ''}><span class="rb-rank">${i + 1}</span><span class="rb-main">${nameLink(e.p.Player)}${era?.player === e.p ? ` ${icon('crown', 'ic-champ')}` : ''}</span><span class="rb-val">${e.score}</span>
+      <span class="rb-sub">${e.items.MVP ? `${e.items.MVP} MVP · ` : ''}All-NBA ${e.items[1]} / ${e.items[2]} / ${e.items[3]}</span></div>`).join('')}</div>
+    <p class="muted hm-note">Glory Score: MVP 2 · All-NBA 1st 3 · 2nd 2 · 3rd 1${era ? ` · ${icon('crown', 'ic-champ')} the decade's era` : ''}</p></div>`;
+}
+// Milestones: active players one or two honours from a new all-time spot, or close behind the next Legacy rank
+function milestonesCard() {
+  const all = everyPlayer(), actives = all.filter(p => isActive(p)), n = (p, k) => { const v = getNum(p[k]); return v === -Infinity ? 0 : v; };
+  const cats = [['All Stars', 'All-Star selection'], ['MVP', 'MVP'], ['Champions', 'title'], ['FMVP', 'Finals MVP'], ['All NBA Team', 'All-NBA selection'], ['DPOY', 'DPOY']];
+  const items = [];
+  actives.forEach(p => cats.forEach(([k, word]) => {
+    const v = n(p, k); if (v <= 0) return;
+    const above = all.map(x => n(x, k)).filter(x => x > v); if (!above.length) return;
+    const nv = Math.min(...above), gap = nv - v, rk = all.filter(x => n(x, k) > nv).length + 1;
+    if (gap > 2 || rk > 20) return;
+    const holders = all.filter(x => n(x, k) === nv && x !== p).map(x => x.Player);
+    const plural = word + 's';
+    items.push({ p, k, rk, gap, html: `<b>${gap}</b> more ${gap === 1 ? word : plural} → <b>${holders.length ? 'T-' : ''}#${rk}</b> all-time${holders.length ? ` · with ${nameLink(holders[0])}${holders.length > 1 ? ` +${holders.length - 1}` : ''}` : ''}` });
+  }));
+  const lr = legacyRanking();
+  actives.forEach(p => { const i = lr.findIndex(r => r.p === p); if (i < 1 || lr[i].rank > 40) return;
+    const up = lr.slice(0, i).reverse().find(r => r.rank < lr[i].rank); if (!up) return;
+    items.push({ p, k: 'legacy', rk: up.rank, gap: 0, html: `<b>${Math.round(up.score - lr[i].score).toLocaleString()}</b> Legacy points behind ${nameLink(up.p.Player)} for <b>#${up.rank}</b>` }); });
+  const seen = {}, perCat = {}, list = items.sort((a, b) => a.rk - b.rk || a.gap - b.gap).filter(x => (seen[x.p.Player] || 0) < 2 && (perCat[x.k] || 0) < 3 && (seen[x.p.Player] = (seen[x.p.Player] || 0) + 1) && (perCat[x.k] = (perCat[x.k] || 0) + 1)).slice(0, 12);
+  if (!list.length) return '';
+  return `<div class="chart-card span-6"><div class="card-head"><div class="chart-title">${icon('star')} Milestones Ahead</div><span class="muted">Active players</span></div>
+    <div class="ms-list">${list.map((x, i) => `<div class="ms-row${i >= 5 ? ' fill-x' : ''}"${i >= 5 ? ' hidden' : ''}><span class="ms-name">${nameLink(x.p.Player)}</span><span class="ms-txt">${x.html}</span></div>`).join('')}</div></div>`;
+}
 function renderHome() {
+  queueBalance();
   const el = document.getElementById('homeContent');
   const yr = DB.latestSeason;
   if (!yr) { el.innerHTML = '<p class="muted">No seasons found in NBA History.</p>'; return; }
@@ -3927,54 +4380,16 @@ function renderHome() {
   const best = [...st].sort((a,b) => b.raw - a.raw)[0];
   const parts = [];
   const recap = recapCard();
+
+  parts.unshift(`<div class="hm-top"><button type="button" class="hm-search" onclick="openSearch()">${icon('search')}<span>Search players, teams, seasons…</span><kbd>/</kbd></button>${recentHtml()}</div>`);
+  parts.push(seasonBannerHtml(yr));
   if (recap) parts.push(`<div class="home-grid recap-wrap">${recap}</div>`);
-
-  parts.push(`<section class="home-hero">
-    <div>
-      <div class="hero-kicker">${icon('trophy')} ${seasonLabel(yr)} Champions</div>
-      <div class="hero-title">${champ ? teamLink(champ) : 'Champion not recorded'}</div>
-      <div class="hero-sub">${ru ? `Beat ${teamLink(ru)} ${score} in the Finals` : ''}${champRow ? ` · ${champRow.w}-${champRow.l} regular season` : ''} · ${seasonLink(yr, 'Season recap')}</div>
-    </div>
-    <div class="hero-awards">
-      <div class="hero-award"><div class="ha-label">Finals MVP</div><div class="ha-name">${h.FMVPTeam ? teamLogo(h.FMVPTeam) : ''}${award(h.FMVP)}</div></div>
-      <div class="hero-award"><div class="ha-label">MVP</div><div class="ha-name">${h.MVPTeam ? teamLogo(h.MVPTeam) : ''}${award(h.MVP)}</div></div>
-      <div class="hero-award"><div class="ha-label">DPOY</div><div class="ha-name">${h.DPOYTeam ? teamLogo(h.DPOYTeam) : ''}${award(h.DPOY)}</div></div>
-      ${h.ROTY && h.ROTY !== '-' ? `<div class="hero-award"><div class="ha-label">ROTY</div><div class="ha-name">${h.ROTYTeam ? teamLogo(h.ROTYTeam) : ''}${award(h.ROTY)}</div></div>` : ''}
-      ${best ? `<div class="hero-award"><div class="ha-label">Best Record</div><div class="ha-name">${teamShortIn(best.team, yr)}</div><div class="ha-rec">${best.w}-${best.l}</div></div>` : ''}
-      ${(() => { const mi = mostImproved(yr); return mi ? `<div class="hero-award"><div class="ha-label">Most Improved</div><div class="ha-name">${teamShortIn(mi.team, yr)}</div>
-        <div class="ha-rec ha-jump"><span class="ha-was">${mi.prev.w}-${mi.prev.l}</span> → ${mi.w}-${mi.l}</div><div class="ha-gain">+${mi.gain} wins on last season</div></div>` : ''; })()}
-    </div>
-  </section>`);
-
   const cards = [];
-  if (st.length) {
-    const mini = conf => {
-      const rows = st.filter(r => r.conf === conf).sort((a,b) => b.raw - a.raw).slice(0, 8);
-      const top = rows[0];
-      return `<div><div class="conf-title">${conf === 'EAST' ? 'East' : 'West'}</div>
-        <table class="standings-table mini-standings"><thead><tr><th>#</th><th>Team</th><th class="num">W-L</th><th class="num">GB</th></tr></thead>
-        <tbody>${rows.map((r, i) => `<tr><td class="st-rank">${i+1}</td><td class="st-team">${teamLink(r.team)}${r.team === champ ? ' ' + icon('trophy', 'ic-champ') : r.team === ru ? ' ' + icon('trophy', 'ic-silver') : ''}</td>
-          <td class="num ${recClass(r.w, r.l)}">${r.w}-${r.l}</td><td class="num">${i ? top.w - r.w : '—'}</td></tr>`).join('')}</tbody></table></div>`;
-    };
-    cards.push(`<div class="chart-card span-8"><div class="card-head"><div class="chart-title">Final Standings · Top 8</div>
-      <button class="card-link" onclick="openSeason(${yr})">Full standings</button></div>
-      <div class="split-standings">${mini('EAST')}${mini('WEST')}</div></div>`);
-  }
-  const active = [...DB.currentPlayers].sort((a,b) => getNum(b['All Stars']) - getNum(a['All Stars']) || getNum(b.MVP) - getNum(a.MVP)).slice(0, 8);
-  cards.push(`<div class="chart-card span-4"><div class="card-head"><div class="chart-title">Active Stars <span class="muted">All-Stars</span></div>
-    <button class="card-link" onclick="showSection('current')">All active</button></div>
-    <div class="leader-list">${active.map((p, i) => {
-      const extras = [[p.MVP,'MVP'],[p.Champions,'title'],[p.FMVP,'Finals MVP']].filter(([v]) => getNum(v) > 0).map(([v, l]) => `${v} ${l}${v > 1 && l !== 'MVP' && l !== 'Finals MVP' ? 's' : ''}`).join(' · ');
-      return `<div class="rb-row"><span class="rb-rank">${i+1}</span><span class="rb-main">${nameLink(p.Player)}</span><span class="rb-val">${p['All Stars']||0}</span>
-        <span class="rb-sub">${posBadge(p.Position)}${extras ? ' ' + extras : ''}</span></div>`;
-    }).join('')}</div></div>`);
-  cards.push(archiveCard(), spotlightCard());
-  const an = DB.allNbaSeasons.find(x => Number(x.season) === yr);
-  const first = an?.teams.find(t => t.team === 1);
-  if (first) cards.push(`<div class="chart-card span-12"><div class="card-head"><div class="chart-title">${icon('star')} All-NBA First Team · ${seasonLabel(yr)}</div>
-    <button class="card-link" onclick="showSection('allnba')">All selections</button></div>
-    <div class="first-team">${first.slots.map(sl => `<div class="ft-player"><div class="ft-pos">${{G:'GUARD',F:'FORWARD',C:'CENTER'}[sl.pos]||sl.pos}</div>
-      <div class="ft-name">${nameLink(resolvePlayer(sl.player, yr)?.Player || sl.player, {season: yr})}</div></div>`).join('')}</div></div>`);
+  // What's New leads when there is one; otherwise a quiet line to bring the last one back
+  if (!recap) { const rc = readJSON(RECAP_KEY);
+    cards.push(`<div class="chart-card span-12 hm-quiet">${icon('star')} <span>Nothing new in this workbook since the last one${rc?.at ? ` (last change ${new Date(rc.at).toLocaleDateString([], { dateStyle: 'medium' })})` : ''}.</span>${rc?.groups?.length ? ` <button class="card-link" onclick="showRecap()">Show the last update</button>` : ''}</div>`); }
+  cards.push(decadeRaceCard(yr), milestonesCard());
+  cards.push(Math.random() < 0.5 ? archiveCard() : spotlightCard());
   parts.push(`<div class="home-grid">${cards.join('')}</div>`);
   el.innerHTML = parts.join('');
 }
@@ -3991,13 +4406,14 @@ function archiveCard() {
   const { champ, ru } = finalsTeams(yr), st = seasonStandings(yr), cr = st.find(r => r.team === champ);
   const best = [...st].sort((a, b) => b.raw - a.raw)[0], ago = DB.latestSeason - yr;
   const award = (label, v) => v && v !== '-' ? `<div class="rb-row"><span class="rb-rank"></span><span class="rb-main">${nameLink(v, { season: yr })}</span><span class="rb-val"></span><span class="rb-sub">${label}</span></div>` : '';
-  return `<div class="chart-card span-6 rb-card" id="archiveCard"><div class="card-head"><div class="chart-title">${icon('calendar')} From the Archives</div>
+  return `<div class="chart-card span-12 rb-card" id="archiveCard"><div class="card-head"><div class="chart-title">${icon('calendar')} From the Archives</div>
       <button class="card-link" onclick="rerollHome('archive')">Another season</button></div>
     <div class="arch-head">${seasonLink(yr)} <span class="muted">· ${ago} season${ago === 1 ? '' : 's'} ago</span></div>
+    <div class="arch-rows">
     <div class="rb-row"><span class="rb-rank">${icon('trophy', 'ic-champ')}</span><span class="rb-main">${teamIn(champ, yr)}</span><span class="rb-val">${cr ? `${cr.w}-${cr.l}` : ''}</span>
       <span class="rb-sub">Champion${ru ? ` · beat ${teamIn(ru, yr)} ${finalsScore(h)}` : ''}</span></div>
     ${award('Finals MVP', h.FMVP)}${award('MVP', h.MVP)}${award('DPOY', h.DPOY)}${award('ROTY', h.ROTY)}
-    ${best && best.team !== champ ? `<div class="rb-row"><span class="rb-rank"></span><span class="rb-main">${teamIn(best.team, yr)}</span><span class="rb-val">${best.w}-${best.l}</span><span class="rb-sub">Best record</span></div>` : ''}
+    ${best && best.team !== champ ? `<div class="rb-row"><span class="rb-rank"></span><span class="rb-main">${teamIn(best.team, yr)}</span><span class="rb-val">${best.w}-${best.l}</span><span class="rb-sub">Best record</span></div>` : ''}</div>
   </div>`;
 }
 function spotlightCard() {
@@ -4005,7 +4421,7 @@ function spotlightCard() {
   if (!pool.length) return '';
   const { p, rank } = pickRandom(pool), span = careerSpan(p.Season), one = v => v === null ? '—' : v.toFixed(1);
   const badges = allTimeRanks(p).slice(0, 3);
-  return `<div class="chart-card span-6" id="spotlightCard"><div class="card-head"><div class="chart-title">${icon('star')} Legend Spotlight</div>
+  return `<div class="chart-card span-12" id="spotlightCard"><div class="card-head"><div class="chart-title">${icon('star')} Legend Spotlight</div>
       <button class="card-link" onclick="rerollHome('spotlight')">Another legend</button></div>
     <div class="spot">
       <div class="spot-name">${nameLink(p.Player)} ${posBadge(p.Position)}</div>
@@ -4156,6 +4572,9 @@ function renderSeason() {
   document.getElementById('seasonPrev').disabled = list.indexOf(yr) >= list.length - 1;
   document.getElementById('seasonNext').disabled = list.indexOf(yr) <= 0;
   document.getElementById('seasonTitle').textContent = `${seasonLabel(yr)} Season`;
+  document.querySelector('#sec-season .season-head').classList.add('has-hero');
+  const se = seasonEra(yr), seEl = document.getElementById('seasonEra');
+  seEl.hidden = !se; if (se) seEl.innerHTML = `${icon('crown')} ${se.player ? `The ${nameLink(se.player.Player, { label: se.name })} Era` : se.label}`;
 
   const h = DB.history.find(x => Number(x.Season) === yr);
   const { champ, ru } = finalsTeams(yr);
@@ -4167,13 +4586,7 @@ function renderSeason() {
   const finalsScore = h?.Finals ? String(h.Finals).replace(/^\S+\s+/, '').replace(/\s+\S+$/, '') : '';
   const sections = [];
 
-  sections.push(`<div class="stats-cards sh-awards">
-    ${tile(icon('trophy','ic-champ') + ' Champion', champ ? teamIn(champ, yr) : '<span class="muted">—</span>',
-      ru ? `beat ${teamIn(ru, yr)} ${finalsScore}${champRow ? ` · ${champRow.w}-${champRow.l} season` : ''}` : '')}
-    ${['FMVP', 'MVP', 'DPOY', 'ROTY'].filter(k => k !== 'ROTY' || (h?.ROTY && h.ROTY !== '-')).map(k => tile(k === 'FMVP' ? 'Finals MVP' : k, award(h?.[k]), h?.[k + 'Team'] && h[k] && h[k] !== '-' ? teamShortIn(h[k + 'Team'], yr) : '')).join('')}
-    ${best ? tile('Best Record', teamIn(best.team, yr), `${best.w}-${best.l}`) : ''}
-    ${(() => { const mi = mostImproved(yr); return mi ? tile('Most Improved', teamIn(mi.team, yr), `${mi.prev.w}-${mi.prev.l} → ${mi.w}-${mi.l} (+${mi.gain} wins)`) : ''; })()}
-  </div>`);
+  sections.push(seasonHeroHtml(yr, true));
 
   // Champion and runner-up stars, each with the role the legacy score gives them
   const starCard = (title, list, roleMap, team) => {
@@ -4191,8 +4604,11 @@ function renderSeason() {
   const leaders = [['Points','PtsLeader','PtsTeam','PPG'],['Rebounds','RebLeader','RebTeam','RPG'],['Assists','AstLeader','AstTeam','APG'],
                    ['Steals','StlLeader','StlTeam','SPG'],['Blocks','BlkLeader','BlkTeam','BPG'],['Minutes','MinLeader','MinTeam','MPG']];
   sections.push(`<div class="chart-card"><div class="chart-title">${icon('chart')} Stat Leaders</div>${sl && statRowEntered(sl)
-    ? `<div class="stats-cards" style="margin-bottom:0">${leaders.filter(([, k]) => sl[k]).map(([label, k, tk, unit]) =>
-        tile(label, nameLink(sl[k], {season: yr}), `${sl[unit]} ${unit}${sl[tk] ? ' · ' + teamLink(sl[tk]) : ''}`)).join('')}</div>`
+    // Phones: two leaders per row; the team is shown by its nickname so each box stays narrow
+    ? `<div class="stats-cards sl-grid" style="margin-bottom:0">${leaders.filter(([, k]) => sl[k]).map(([label, k, tk, unit]) =>
+        `<div class="stat-card sl-card"><div class="label">${label}</div><div class="value value-name">${nameLink(sl[k], {season: yr})}</div>
+          <div class="sl-team">${sl[tk] ? teamLink(sl[tk], shortTeam(fullTeamName(sl[tk]))) : '<span class="muted">—</span>'}</div>
+          <div class="sl-num"><b>${sl[unit] === undefined || sl[unit] === '' || isNaN(Number(sl[unit])) ? (sl[unit] ?? '') : Number(sl[unit]).toFixed(1)}</b><span>${unit}</span></div></div>`).join('')}</div>`
     : '<p class="muted">Not entered yet in Season Stat Leader.</p>'}</div>`);
 
   const split = splitStandingsHtml(yr);
@@ -4205,6 +4621,7 @@ function renderSeason() {
     : '<p class="muted">No All-NBA teams recorded for this season.</p>'}</div>`);
 
   document.getElementById('seasonContent').innerHTML = sections.join('');
+  evenFbLogos(document.getElementById('seasonContent'));
 }
 
 // =====================================================================
@@ -4217,13 +4634,16 @@ function withRanks(items, valueOf) {
   return items.map((it, i) => ({ ...it, rank: i && valueOf(items[i-1]) === valueOf(it) ? null : i + 1 }))
     .map((it, i, arr) => ({ ...it, rank: it.rank ?? arr.slice(0, i).reverse().find(x => x.rank)?.rank }));
 }
-function recordCard(title, rows, note, empty) {
-  const body = rows.length ? rows.map(r => `<div class="rb-row">
+// show: rows after this many are extras, shown only when the card has room beside a taller one
+function recordCard(title, rows, note, empty, show = Infinity) {
+  const body = rows.length ? rows.map((r, i) => `<div class="rb-row${i >= show ? ' fill-x' : ''}"${i >= show ? ' hidden' : ''}>
       <span class="rb-rank">${r.rank ?? ''}</span>
       <span class="rb-main">${r.main}</span>
       <span class="rb-val">${r.val}</span>
       ${r.sub ? `<span class="rb-sub">${r.sub}</span>` : ''}
     </div>`).join('') : `<p class="muted">${empty || 'Nothing recorded yet.'}</p>`;
+  // A long list takes the whole row and splits into columns instead of leaving the row empty beside it
+  if (rows.length > 30 && show === Infinity) return `<div class="chart-card rb-card rb-wide"><div class="chart-title">${title}</div><div class="rb-cols">${body}</div></div>`;
   return `<div class="chart-card rb-card"><div class="chart-title">${title}</div>${body}</div>`;
 }
 // Runs of the same value over consecutive seasons: [{key, start, end, len}]
@@ -4262,15 +4682,15 @@ function renderRecords() {
   if (yrs.length) {
     const all = yrs.flatMap(yr => seasonStandings(yr).map(r => ({ ...r, yr })));
     const teamRow = r => ({ main: teamIn(r.team, r.yr), val: `${r.w}-${r.l}`, sub: seasonLink(r.yr) + resultIcon(r.team, r.yr) });
-    const top = (list, n, dir) => withRanks([...list].sort((a,b) => dir * (b.raw - a.raw)).slice(0, n), r => r.w).map(r => ({ ...teamRow(r), rank: r.rank }));
+    const top = (list, n, dir) => withRanks([...list].sort((a,b) => dir * (b.raw - a.raw)).slice(0, n + 10), r => r.w).map(r => ({ ...teamRow(r), rank: r.rank }));
     const champs = all.filter(r => finals.some(f => f.yr === r.yr && f.champ === r.team));
     section('Team Seasons', `From Team Record, ${teamSpan}`, [
-      recordCard('Best Records', top(all, 10, 1)),
-      recordCard('Worst Records', top(all, 10, -1)),
-      recordCard('Most Wins by a Champion', top(champs, 5, 1)),
-      recordCard('Fewest Wins by a Champion', top(champs, 5, -1)),
-      recordCard('Best Teams to Miss the Playoffs', top(all.filter(r => r.playoffs === false), 5, 1), 'Playoffs = top 8 in conference'),
-      recordCard('Worst Playoff Teams', top(all.filter(r => r.playoffs === true), 5, -1), 'Playoffs = top 8 in conference'),
+      recordCard('Best Records', top(all, 10, 1), '', '', 10),
+      recordCard('Worst Records', top(all, 10, -1), '', '', 10),
+      recordCard('Most Wins by a Champion', top(champs, 5, 1), '', '', 5),
+      recordCard('Fewest Wins by a Champion', top(champs, 5, -1), '', '', 5),
+      recordCard('Best Teams to Miss the Playoffs', top(all.filter(r => r.playoffs === false), 5, 1), 'Playoffs = top 8 in conference', '', 5),
+      recordCard('Worst Playoff Teams', top(all.filter(r => r.playoffs === true), 5, -1), 'Playoffs = top 8 in conference', '', 5),
     ]);
   }
 
@@ -4280,8 +4700,8 @@ function renderRecords() {
     const swings = yrs.slice(1).flatMap(yr => { const prev = Object.fromEntries(seasonStandings(yr - 1).map(r => [r.team, r]));
       return seasonStandings(yr).filter(r => prev[r.team]).map(r => ({ ...r, yr, prev: prev[r.team], gain: Math.round((pct(r) - pct(prev[r.team])) * 82) })); });
     const swingRow = r => ({ main: teamIn(r.team, r.yr), val: `${r.gain > 0 ? '+' : ''}${r.gain}`, sub: `${r.prev.w}-${r.prev.l} → ${r.w}-${r.l} · ${seasonLink(r.yr)}${resultIcon(r.team, r.yr)}` });
-    const ups = withRanks(swings.filter(r => r.gain > 0).sort((a, b) => b.gain - a.gain || b.yr - a.yr).slice(0, 10), r => r.gain).map(r => ({ ...swingRow(r), rank: r.rank }));
-    const downs = withRanks(swings.filter(r => r.gain < 0).sort((a, b) => a.gain - b.gain || b.yr - a.yr).slice(0, 10), r => r.gain).map(r => ({ ...swingRow(r), rank: r.rank }));
+    const ups = withRanks(swings.filter(r => r.gain > 0).sort((a, b) => b.gain - a.gain || b.yr - a.yr).slice(0, 20), r => r.gain).map(r => ({ ...swingRow(r), rank: r.rank }));
+    const downs = withRanks(swings.filter(r => r.gain < 0).sort((a, b) => a.gain - b.gain || b.yr - a.yr).slice(0, 20), r => r.gain).map(r => ({ ...swingRow(r), rank: r.rank }));
     // Worst to first: a team with one of the league's three worst records won the title within five seasons
     const w2f = [], usedBad = new Set();
     [...finals].sort((a, b) => a.yr - b.yr).forEach(f => {
@@ -4294,8 +4714,8 @@ function renderRecords() {
       }
     });
     section('Turnarounds', 'Change in wins from one season to the next (by win %, scaled to 82 games)', [
-      recordCard('Biggest Turnarounds', ups, '', 'No turnarounds yet.'),
-      recordCard('Biggest Collapses', downs, '', 'No collapses yet.'),
+      recordCard('Biggest Turnarounds', ups, '', 'No turnarounds yet.', 10),
+      recordCard('Biggest Collapses', downs, '', 'No collapses yet.', 10),
       recordCard(`Worst to First · ${w2f.length}`, w2f.sort((a, b) => b.f.yr - a.f.yr).map(x => ({ main: teamIn(x.f.champ, x.f.yr), val: `${x.back} yr${x.back > 1 ? 's' : ''}`,
         sub: `${x.me.leagueRk === x.n ? 'worst' : x.me.leagueRk === x.n - 1 ? '2nd-worst' : '3rd-worst'} record in ${seasonLink(x.f.yr - x.back)} (${x.me.w}-${x.me.l}), champion ${seasonLink(x.f.yr)}` })), 'Bottom three in the league, then a title within five seasons', 'No worst-to-first champions yet.'),
     ]);
@@ -4303,10 +4723,10 @@ function renderRecords() {
 
   // ----- Streaks
   const runCard = (title, runs, minLen, n, mainOf, note, unit) => {
-    const best = runs.filter(r => r.len >= minLen).sort((a,b) => b.len - a.len || b.end - a.end).slice(0, n);
+    const best = runs.filter(r => r.len >= minLen).sort((a,b) => b.len - a.len || b.end - a.end).slice(0, n + 10);
     return recordCard(title, withRanks(best, r => r.len).map(r => ({
       rank: r.rank, main: mainOf(r.key, r.end), val: `${r.len} ${unit || 'seasons'}`,
-      sub: spanLabel(r) + (r.end === latest ? ' <span class="rb-active">ongoing</span>' : '') })), note, 'No streaks yet.');
+      sub: spanLabel(r) + (r.end === latest ? ' <span class="rb-active">ongoing</span>' : '') })), note, 'No streaks yet.', n);
   };
   const teamPlayoffEntries = flag => yrs.flatMap(yr => seasonStandings(yr).filter(r => r.playoffs === flag).map(r => ({ key: r.team, yr })));
   section('Streaks', '', [
@@ -4322,7 +4742,7 @@ function renderRecords() {
   // ----- Finals
   const appear = {};
   finals.forEach(f => { [[f.champ, 'w'], [f.ru, 'l']].forEach(([t, k]) => { appear[t] = appear[t] || { w: 0, l: 0 }; appear[t][k]++; }); });
-  const appearRows = withRanks(Object.entries(appear).map(([t, v]) => ({ t, n: v.w + v.l, v })).sort((a,b) => b.n - a.n || b.v.w - a.v.w).slice(0, 10), r => r.n)
+  const appearRows = withRanks(Object.entries(appear).map(([t, v]) => ({ t, n: v.w + v.l, v })).sort((a,b) => b.n - a.n || b.v.w - a.v.w).slice(0, 20), r => r.n)
     .map(r => ({ rank: r.rank, main: teamLink(r.t), val: `${r.n}`, sub: `${r.v.w} won · ${r.v.l} lost` }));
   const pairs = {};
   finals.forEach(f => { const k = [f.champ, f.ru].sort().join('|'); (pairs[k] = pairs[k] || []).push(f.yr); });
@@ -4332,7 +4752,7 @@ function renderRecords() {
     .map(f => ({ main: `${teamLink(f.champ)} over ${teamLink(f.ru)}`, val: '', sub: seasonLink(f.yr) }));
   const sweeps = seriesList(0), sevens = seriesList(3);
   section('Finals', histSpan ? `From NBA History, ${histSpan}` : '', [
-    recordCard('Most Finals Appearances', appearRows),
+    recordCard('Most Finals Appearances', appearRows, '', '', 10),
     recordCard('Most Common Finals Matchups', pairRows, '', 'No repeat matchups yet.'),
     recordCard(`Sweeps (4-0) · ${sweeps.length}`, sweeps),
     recordCard(`Went to Game 7 (4-3) · ${sevens.length}`, sevens),
@@ -4342,31 +4762,31 @@ function renderRecords() {
   {
     const n = (p, k) => { const v = getNum(p[k]); return v === -Infinity ? 0 : Math.round(v); };
     const ps = everyPlayer().map(p => ({ p, app: n(p, 'Finals App'), won: n(p, 'Champions') })).map(x => ({ ...x, lost: Math.max(0, x.app - x.won) }));
-    const mostLost = withRanks(ps.filter(x => x.lost > 0).sort((a, b) => b.lost - a.lost || a.won - b.won).slice(0, 10), x => x.lost)
+    const mostLost = withRanks(ps.filter(x => x.lost > 0).sort((a, b) => b.lost - a.lost || a.won - b.won).slice(0, 20), x => x.lost)
       .map(x => ({ rank: x.rank, main: nameLink(x.p.Player), val: `${x.lost}`, sub: `${x.app} Finals · ${x.won} title${x.won === 1 ? '' : 's'}` }));
-    const noRing = ps.filter(x => x.won === 0).map(x => ({ ...x, rk: legacyRankOf(x.p) })).filter(x => x.rk).sort((a, b) => a.rk - b.rk).slice(0, 10)
+    const noRing = ps.filter(x => x.won === 0).map(x => ({ ...x, rk: legacyRankOf(x.p) })).filter(x => x.rk).sort((a, b) => a.rk - b.rk).slice(0, 20)
       .map((x, i) => ({ rank: i + 1, main: nameLink(x.p.Player), val: `#${x.rk}`, sub: `${x.app ? `${x.app} Finals, no title` : 'never reached the Finals'}${isActive(x.p) ? ' · <span class="rb-active">active</span>' : ''}` }));
-    const confNoRing = withRanks(ps.filter(x => x.won === 0 && x.app > 0).sort((a, b) => b.app - a.app || (legacyRankOf(a.p) || 999) - (legacyRankOf(b.p) || 999)).slice(0, 10), x => x.app)
+    const confNoRing = withRanks(ps.filter(x => x.won === 0 && x.app > 0).sort((a, b) => b.app - a.app || (legacyRankOf(a.p) || 999) - (legacyRankOf(b.p) || 999)).slice(0, 20), x => x.app)
       .map(x => ({ rank: x.rank, main: nameLink(x.p.Player), val: `${x.app}`, sub: `conference title${x.app > 1 ? 's' : ''}, never won the Finals` }));
-    const teamLost = withRanks(Object.entries(appear).filter(([, v]) => v.l > 0).map(([t, v]) => ({ t, v })).sort((a, b) => b.v.l - a.v.l || a.v.w - b.v.w).slice(0, 10), r => r.v.l)
+    const teamLost = withRanks(Object.entries(appear).filter(([, v]) => v.l > 0).map(([t, v]) => ({ t, v })).sort((a, b) => b.v.l - a.v.l || a.v.w - b.v.w).slice(0, 20), r => r.v.l)
       .map(r => ({ rank: r.rank, main: teamLink(r.t), val: `${r.v.l}`, sub: `${r.v.w + r.v.l} Finals · ${r.v.w} won` }));
     section('Heartbreak', 'Finals lost (Finals App − Champions on each player row) and the best players without a title', [
-      recordCard('Most Finals Lost', mostLost, '', 'No Finals losses recorded.'),
-      recordCard('Best Players Without a Title', noRing, 'Ranked by legacy score'),
-      recordCard('Most Conference Titles, No Ring', confNoRing, '', 'Everyone who reached the Finals won one.'),
-      recordCard('Franchises: Most Finals Lost', teamLost),
+      recordCard('Most Finals Lost', mostLost, '', 'No Finals losses recorded.', 10),
+      recordCard('Best Players Without a Title', noRing, 'Ranked by legacy score', '', 10),
+      recordCard('Most Conference Titles, No Ring', confNoRing, '', 'Everyone who reached the Finals won one.', 10),
+      recordCard('Franchises: Most Finals Lost', teamLost, '', '', 10),
     ]);
   }
 
   // ----- Dynasties
-  const runRows = (len, minTitles) => withRanks(teamWindows(len).filter(r => r.titles >= minTitles).slice(0, 8), r => r.titles * 100 + r.finals)
+  const runRows = (len, minTitles) => withRanks(teamWindows(len).filter(r => r.titles >= minTitles).slice(0, 20), r => r.titles * 100 + r.finals)
     .map(r => ({ rank: r.rank, main: teamLink(r.team), val: `${r.titles} title${r.titles > 1 ? 's' : ''}`, sub: runLabel(r) }));
   const decadeRows = teamsOfDecades().map(({ d, best }) => ({ rank: `${d}s`, main: teamLink(best.team), val: `${best.titles} title${best.titles > 1 ? 's' : ''}`,
     sub: `${best.finals} Finals${best.w + best.l ? ` · ${best.w}-${best.l}` : ''}` }));
   section('Dynasties', histSpan ? `From NBA History, ${histSpan}` : '', [
-    recordCard('Best 3-Season Runs', runRows(3, 2), '', 'No team has won 2 titles in 3 seasons yet.'),
-    recordCard('Best 5-Season Runs', runRows(5, 2), '', 'No team has won 2 titles in 5 seasons yet.'),
-    recordCard('Best 10-Season Runs', runRows(10, 3), '', 'No team has won 3 titles in 10 seasons yet.'),
+    recordCard('Best 3-Season Runs', runRows(3, 2), '', 'No team has won 2 titles in 3 seasons yet.', 8),
+    recordCard('Best 5-Season Runs', runRows(5, 2), '', 'No team has won 2 titles in 5 seasons yet.', 8),
+    recordCard('Best 10-Season Runs', runRows(10, 3), '', 'No team has won 3 titles in 10 seasons yet.', 8),
     recordCard('Team of Each Decade', decadeRows).replace('rb-card', 'rb-card rb-years'),
   ]);
 
@@ -4398,16 +4818,16 @@ function renderRecords() {
   section('Stat Titles', entered ? `From Season Stat Leader · ${entered} season${entered === 1 ? '' : 's'} entered` : '', titleCats.map(([title, k]) => {
     const by = new Map();
     DB.statLeaders.filter(r => r[k]).forEach(r => { const key = playerKey(r[k], r.Season); if (!by.has(key)) by.set(key, []); by.get(key).push(r); });
-    const groups = [...by.entries()].map(([key, rs]) => ({ key, rs: rs.sort((a, b) => b.Season - a.Season) })).sort((a, b) => b.rs.length - a.rs.length || b.rs[0].Season - a.rs[0].Season).slice(0, 8);
+    const groups = [...by.entries()].map(([key, rs]) => ({ key, rs: rs.sort((a, b) => b.Season - a.Season) })).sort((a, b) => b.rs.length - a.rs.length || b.rs[0].Season - a.rs[0].Season).slice(0, 16);
     return recordCard(title, withRanks(groups, g => g.rs.length).map(g => ({ rank: g.rank, main: nameLink(g.key, { season: g.rs[0].Season }), val: String(g.rs.length),
-      sub: g.rs.map(r => seasonLink(r.Season)).join(', ') })), '', 'No seasons entered yet.');
+      sub: g.rs.map(r => seasonLink(r.Season)).join(', ') })), '', 'No seasons entered yet.', 8);
   }));
 
   section('Leader Seasons', '', cats.map(([title, k, tk, unit]) => {
     const rows = DB.statLeaders.filter(r => r[k] && !isNaN(parseFloat(r[unit]))).map(r => ({ ...r, v: parseFloat(r[unit]) }));
-    const top = withRanks(rows.sort((a,b) => b.v - a.v).slice(0, 10), r => r.v);
+    const top = withRanks(rows.sort((a,b) => b.v - a.v).slice(0, 20), r => r.v);
     return recordCard(title, top.map(r => ({ rank: r.rank, main: nameLink(r[k], {season: r.Season}), val: r.v.toFixed(1),
-      sub: seasonLink(r.Season) + (r[tk] ? ' · ' + teamLink(r[tk]) : '') })), `Based on ${rows.length} season${rows.length === 1 ? '' : 's'} entered`, 'No seasons entered yet.');
+      sub: seasonLink(r.Season) + (r[tk] ? ' · ' + teamLink(r[tk]) : '') })), `Based on ${rows.length} season${rows.length === 1 ? '' : 's'} entered`, 'No seasons entered yet.', 10);
   }));
 
   // A few headline records for the Home page
@@ -4515,6 +4935,7 @@ function renderCurrent() {
     <th class="num" onclick="onSortCur('2nd D Team')">2nd-D${curSI('2nd D Team')}</th>
     <th class="num" onclick="onSortCur('DPOY')">DPOY${curSI('DPOY')}</th>
     <th class="num" onclick="onSortCur('Legacy')">Legacy${curSI('Legacy')}</th>
+    <th class="num" onclick="onSortCur('Badges')">Badges${curSI('Badges')}</th>
     <th>ROTY</th>
     <th onclick="onSortCur('Other Award')">Other${curSI('Other Award')}</th>
     <th>Teams</th>`;
@@ -4522,6 +4943,7 @@ function renderCurrent() {
   const curS = sortStates.cur || {col:'Season', dir:1};
   const curSorted = [...curState.filtered].sort((a,b) => {
     if (curS.col === 'Legacy') return ((legacyRow(a)?.score ?? -1) - (legacyRow(b)?.score ?? -1)) * curS.dir;
+    if (curS.col === 'Badges') return (badgeSortVal(a) - badgeSortVal(b)) * curS.dir;
     const av = a[curS.col], bv = b[curS.col];
     const an = parseFloat(av), bn = parseFloat(bv);
     if (!isNaN(an) && !isNaN(bn)) return (an - bn) * curS.dir;
@@ -4551,6 +4973,7 @@ function renderCurrent() {
       <td class="num">${p['2nd D Team']||0}</td>
       <td class="num">${p.DPOY||0}</td>
       <td class="num">${legacyCell(p)}</td>
+      <td class="num">${badgeCell(p)}</td>
       <td>${roty?'Yes':'<span class="muted">—</span>'}</td>
       <td class="muted">${other&&other!=='/'&&other!==0?other:'—'}</td>
       <td>${[...new Set(teams)].map(t=>`<span class="team-tag">${teamLink(t)}</span>`).join(' ')}</td>
@@ -4613,7 +5036,8 @@ function decadeInfoItem(label, vals) {
   </div>`;
 }
 function initDecades() {
-  document.getElementById('decadeGrid').innerHTML = DB.decades.map(d => {
+  // Newest decade first
+  document.getElementById('decadeGrid').innerHTML = [...DB.decades].sort((a, b) => (decadeStart(b) || 0) - (decadeStart(a) || 0)).map(d => {
     const chip = (name, cls, posLabel) => {
       const p = resolvePlayer(name);
       const click = p ? ` onclick="openPlayerModal('${jsArg(p.Player)}')"` : '';
@@ -4632,6 +5056,8 @@ function initDecades() {
       <div class="decade-name">${d.decade}${d.era?' — '+d.era:''}</div>
       ${d.starter.length ? `<div class="decade-label">Starting Five</div><div class="decade-player-chips">${starterHtml}</div>` : ''}
       ${d.subs.length ? `<div class="decade-label">Bench</div><div class="decade-player-chips">${subHtml}</div>` : ''}
+      ${(() => { const st = decadeStart(d); if (st === null || isNaN(st)) return ''; const r = decadeRace(Math.min(st + 9, DB.latestSeason || st + 9)).list;
+        return r.length ? `<div class="dc-glory"><div class="dc-glory-list"><span class="dc-glory-k">Glory Score</span>${r.slice(0, 3).map((e, i) => `<span><b>${i + 1}</b> ${nameLink(e.p.Player)} <em>${e.score}</em></span>`).join('')}</div></div>` : ''; })()}
       ${infoHtml ? `<div class="decade-info">${infoHtml}</div>` : ''}
     </div>`;
   }).join('');
@@ -4708,23 +5134,39 @@ let playerState = { p: null, pool: 'all', tab: 'home' };
 
 // ---------------------------------------------------------------------
 // MAIN TEAM: the team a player is most tied to, which colours his page.
-// 1 retired number (if several teams retired it, the steps below decide among them)
-// 2 Finals as a listed star: title 2 points, conference title 1
-// 3 awards and stat titles won there (MVP, Finals MVP, DPOY, ROTY, stat titles)
-// 4 rotation titles, except one won with his last team once his career is over
-// 5 the first of the tied teams in his career order
+// 1 retired number (if several teams retired it, the score below decides among them)
+// 2 score with each team: a title as franchise player (or the only star) 4, co-star 2,
+//   second star or core 1; a Finals lost as a listed star 1; MVP 3, Finals MVP 2, DPOY 1,
+//   ROTY 1, each stat title 0.5; when 2+ teams retired his number, 0.25 per season there
+//   (years from the Retired # tab)
+// 3 tied: rotation titles, except one won with his last team once his career is over
+// 4 still tied: the first of the tied teams in his career order
 // A team chosen in Settings → Main Teams always wins.
 // ---------------------------------------------------------------------
 const MAIN_TEAM_KEY = 'nba2k17-main-team';
 const mainTeamOverrides = () => readJSON(MAIN_TEAM_KEY) || {};
-function awardTeamCounts() {
-  return cached('awardTeams', () => {
-    const out = {}, add = (p, t) => { if (!p || !t) return; const m = (out[p.Player] = out[p.Player] || {}); m[t] = (m[t] || 0) + 1; };
-    DB.history.forEach(h => { const yr = Number(h.Season); ['MVP', 'FMVP', 'DPOY', 'ROTY'].forEach(k => {
-      if (h[k] && h[k] !== '-' && h[k + 'Team']) coNames(h[k]).forEach(nm => add(resolvePlayer(nm, yr), fullTeamName(h[k + 'Team']))); }); });
-    ['Pts', 'Reb', 'Ast', 'Stl', 'Blk'].forEach(k => DB.statLeaders.forEach(r => { if (r[k + 'Leader']) add(resolvePlayer(r[k + 'Leader'], r.Season), teamByCode(r[k + 'Team'])?.Team); }));
+const MAIN_ROLE_PTS = { 'single core': 4, 'franchise player': 4, 'co-star': 2, 'second star': 1, 'core': 1 };
+const MAIN_AWARD_PTS = { MVP: 3, FMVP: 2, DPOY: 1, ROTY: 1 }, MAIN_STAT_TITLE_PTS = 0.5, MAIN_SEASON_PTS = 0.25;
+// Seasons with a team from the Retired # tab's years, e.g. "2003–2010, 2014–2018" = 11
+function retiredSeasons(p, team) {
+  const r = retiredForTeam(team).find(x => x.player === p.Player);
+  return String((r && r.years) || '').split(',').reduce((s, part) => { const m = part.match(/(\d{4})\D+(\d{4})/); return s + (m ? Math.max(0, m[2] - m[1]) : 0); }, 0);
+}
+// Award and stat-title points each player earned with each team: { player: { team: points } }
+function awardTeamPoints() {
+  return cached('awardTeamPts', () => {
+    const out = {}, add = (p, t, w) => { if (!p || !t) return; const m = (out[p.Player] = out[p.Player] || {}); m[t] = (m[t] || 0) + w; };
+    DB.history.forEach(h => { const yr = Number(h.Season); Object.keys(MAIN_AWARD_PTS).forEach(k => {
+      if (h[k] && h[k] !== '-' && h[k + 'Team']) coNames(h[k]).forEach(nm => add(resolvePlayer(nm, yr), fullTeamName(h[k + 'Team']), MAIN_AWARD_PTS[k])); }); });
+    ['Pts', 'Reb', 'Ast', 'Stl', 'Blk'].forEach(k => DB.statLeaders.forEach(r => { if (r[k + 'Leader']) add(resolvePlayer(r[k + 'Leader'], r.Season), teamByCode(r[k + 'Team'])?.Team, MAIN_STAT_TITLE_PTS); }));
     return out;
   });
+}
+function mainTeamScore(p, t) {
+  const ctx = legacyContext();
+  return (ctx.roles[p.Player] || []).filter(r => finalsTeams(r.yr).champ === t).reduce((s, r) => s + (MAIN_ROLE_PTS[r.label] || 1), 0)
+    + (ctx.ruRoles[p.Player] || []).filter(r => finalsTeams(r.yr).ru === t).length
+    + ((awardTeamPoints()[p.Player] || {})[t] || 0);
 }
 function autoMainTeam(p) {
   const teams = [...new Set(playerTeams(p))].filter(Boolean);
@@ -4732,18 +5174,20 @@ function autoMainTeam(p) {
   if (teams.length === 1) return { team: teams[0], why: 'His only team' };
   const ret = [...new Set(retiredFor(p).map(r => r.team))].filter(t => teams.includes(t));
   if (ret.length === 1) return { team: ret[0], why: 'Retired his number' };
-  const ctx = legacyContext(), aw = awardTeamCounts()[p.Player] || {};
-  const star = t => (ctx.roles[p.Player] || []).filter(r => finalsTeams(r.yr).champ === t).length;
-  const conf = t => (ctx.ruRoles[p.Player] || []).filter(r => finalsTeams(r.yr).ru === t).length;
-  const last = teams[teams.length - 1], done = !isActive(p);
-  const rotation = t => (done && t === playerTeams(p)[playerTeams(p).length - 1]) ? 0 : Math.max(0, titlesWithTeam(p, t) - star(t));
+  const ctx = legacyContext(), pre = ret.length > 1 ? 'Retired his number · ' : '';
   let pool = ret.length > 1 ? ret : teams;
-  const steps = [['Finals as a star', t => 2 * star(t) + conf(t)], ['Awards won there', t => aw[t] || 0], ['Titles there', rotation]];
-  for (const [why, f] of steps) {
-    const best = Math.max(...pool.map(f)); if (best > 0) pool = pool.filter(t => f(t) === best);
-    if (pool.length === 1) return { team: pool[0], why: (ret.length > 1 ? 'Retired his number · ' : '') + why };
-  }
-  return { team: teams.find(t => pool.includes(t)), why: 'First of the tied teams' + (last ? '' : '') };
+  const sc = Object.fromEntries(pool.map(t => [t, mainTeamScore(p, t) + (ret.length > 1 ? MAIN_SEASON_PTS * retiredSeasons(p, t) : 0)]));
+  const fmt = v => String(Math.round(v * 10) / 10);
+  const ranked = [...pool].sort((a, b) => sc[b] - sc[a]), best = sc[ranked[0]], next = ranked[1];
+  if (best > 0) pool = pool.filter(t => sc[t] === best);
+  if (pool.length === 1) return { team: pool[0], why: pre + (best - sc[next] <= 2 ? 'Close call · ' : 'Score ') + `${fmt(best)} vs ${fmt(sc[next])} (${shortTeam(next)})` };
+  // Tied: rotation titles there (not a ring with his last team once his career is over)
+  const star = t => (ctx.roles[p.Player] || []).filter(r => finalsTeams(r.yr).champ === t).length;
+  const lastT = playerTeams(p)[playerTeams(p).length - 1], done = !isActive(p);
+  const rotation = t => (done && t === lastT) ? 0 : Math.max(0, titlesWithTeam(p, t) - star(t));
+  const b2 = Math.max(...pool.map(rotation));
+  if (b2 > 0) { pool = pool.filter(t => rotation(t) === b2); if (pool.length === 1) return { team: pool[0], why: pre + `Tied at ${fmt(best)} · Titles there` }; }
+  return { team: teams.find(t => pool.includes(t)), why: pre + `Tied at ${fmt(best)} · first of the tied teams` };
 }
 function mainTeam(p) {
   const o = mainTeamOverrides()[p.Player];
@@ -4756,6 +5200,8 @@ function openPlayerModal(rawName) {
   if (p) openPlayer(p);
 }
 function openPlayer(p, fromHistory) {
+  if (p && p.Player) noteRecent('player', p.Player);
+  queueBalance();
   closeModal();
   closeSearch();
   playerState.p = p; playerState.tab = 'home';
@@ -4959,7 +5405,7 @@ function renderPlayerPage() {
     home: grid([playerHomeLegacy(p), playerHomeBadges(p)], [C.shelf, sim.length ? playerHomeMatch(p, sim[0]) : '']),
     stats: (C.stats || '') + grid([C.pct, C.closest], [C.adv, C.similar]),
     career: (C.journey || '') + grid([C.timeline], [C.finals]),
-    honors: (C.ranks || '') + grid([C.badges], [C.legacy]),
+    honors: (C.ranks || '') + grid([C.badges], [C.shelf, C.legacy]),
   };
   parts.push(playerHeroHtml(p));
   parts.push(Object.entries(tabs).map(([k, html]) => `<div class="tm-tab pl-tab" data-tab="${k}"${k === playerState.tab ? '' : ' hidden'}>${html || '<p class="muted">Nothing here yet.</p>'}</div>`).join(''));
@@ -5015,10 +5461,14 @@ function playerHeroHtml(p) {
     .filter(Boolean).map(x => `<span>${x}</span>`).join('<i>|</i>');
   const color = team && TEAM_COLORS[team];
   return `<section class="tm-hero pl-hero" ${color ? `style="--tc:${color}"` : ''} data-team="${team || ''}">
+    ${team ? `<div class="pl-bglogo${TEAM_LOGO_WHITE.has(team) ? ' tm-logo-white' : ''}" aria-hidden="true">${teamLogo(team, '', true)}</div>` : ''}
     <div class="pl-actions">${backButton('Back', 'playerBack()', true)}<button type="button" class="back-btn on-hero pl-cmp" onclick="compareWith('${jsArg(p.Player)}')" aria-label="Compare ${p.Player.replace(/"/g, '&quot;')}" title="Compare"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M17 4v16M3 8h8M13 16h8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Compare</button></div>
     <div class="pl-top">
       <div class="tm-kicker pl-kicker">${kicker}</div>
       <h1 class="tm-name pl-name">${p.Player}</h1>
+      ${(() => { const eras = playerDecades(p).filter(x => x.era); return eras.length ? `<div class="pl-era">${icon('crown')} Face of an Era <span>· ${eras.map(x => x.decade).join(' & ')}</span></div>` : ''; })()}
+      ${(() => { const h = hofStatus(p); return h.in ? `<div class="pl-era pl-hof">${icon('medal')} Hall of Fame <span>· ${h.cls ? `Class of ${h.cls}` : 'Inducted'}</span></div>`
+        : h.active && h.chance >= 10 ? `<div class="pl-era pl-hof">${icon('medal')} Hall of Fame <span>· ${h.chance}%</span></div>` : ''; })()}
       ${stops ? `<div class="pl-stops" aria-label="Team journey">${stops}</div>` : ''}
     </div>
     <div class="pl-rows">
@@ -5060,6 +5510,7 @@ function finishPlayerHero(root) {
   else { const src = DB.logos && DB.logos[team], who = playerState.p; if (src) logoColor(src).then(c => { if (c && playerState.p === who) { hero.style.setProperty('--tc', c); teamTheme(root, c); } }); }
 }
 function setPlayerTab(tab) {
+  queueBalance();
   playerState.tab = tab;
   const pp = document.getElementById('playerPage');
   pp.querySelectorAll('.pl-tab').forEach(el => el.hidden = el.dataset.tab !== tab);
@@ -5072,10 +5523,10 @@ const plMore = (tab, label) => `<button class="card-link th-more" onclick="setPl
 // Home: short versions of each tab
 function playerHomeLegacy(p) {
   const L = legacy(p), rk = legacyRankOf(p);
-  const rows = LEGACY_PARTS.map(([k, label]) => ({ label, v: L.parts[k] })).filter(r => r.v > 0).sort((a, b) => b.v - a.v).slice(0, 3);
+  const rows = LEGACY_PARTS.map(([k, label]) => ({ label, v: L.parts[k] })).filter(r => r.v > 0).sort((a, b) => b.v - a.v).slice(0, 8);
   return `<div class="chart-card"><div class="card-head"><div class="chart-title">${icon('chart')} Legacy</div>${plMore('honors', 'Full breakdown')}</div>
     <div class="legacy-total"><b>${Math.round(L.total).toLocaleString()}</b><span>points${rk ? ` · #${rk} of ${everyPlayer().length}` : ''}</span></div>
-    ${rows.length ? `<div class="lg-parts">${rows.map(r => `<div class="lg-part"><span>${r.label}</span><span class="lg-track"><i style="width:${Math.max(2, r.v / rows[0].v * 100)}%"></i></span><b>${Math.round(r.v).toLocaleString()}</b></div>`).join('')}</div>` : ''}</div>`;
+    ${rows.length ? `<div class="lg-parts">${rows.map((r, i) => `<div class="lg-part${i >= 3 ? ' fill-x' : ''}"${i >= 3 ? ' hidden' : ''}><span>${r.label}</span><span class="lg-track"><i style="width:${Math.max(2, r.v / rows[0].v * 100)}%"></i></span><b>${Math.round(r.v).toLocaleString()}</b></div>`).join('')}</div>` : ''}</div>`;
 }
 function playerHomeBadges(p) {
   const list = playerBadges(p); if (!list.length) return '';
@@ -5187,6 +5638,10 @@ function compareMetrics() {
     { label: 'Badges', get: p => playerBadges(p).length, fmt: v => v, awards: true },
     { label: 'Gold + Legendary badges', get: p => playerBadges(p).filter(x => x.lv === 3 || x.lv === 4).length, fmt: v => v, awards: true },
     { label: 'Grand badges', get: p => playerBadges(p).filter(x => x.lv === 5).length, fmt: v => v, awards: true },
+    { header: 'Eras', awards: true },
+    { label: 'All-Decade teams', get: p => playerDecades(p).length, fmt: v => v, awards: true },
+    { label: 'All-Decade starting five', get: p => playerDecades(p).filter(x => x.role === 'starter').length, fmt: v => v, awards: true },
+    { label: 'Face of an Era', get: p => playerDecades(p).filter(x => x.era).length, fmt: v => v, awards: true },
   ];
 }
 // =====================================================================
@@ -5225,7 +5680,7 @@ function renderAwards() {
   const span = list.length ? `${seasonLabel(list[0].yr)} to ${seasonLabel(list[list.length - 1].yr)}` : '';
   document.getElementById('awardsSub').textContent = `${list.length} ${awardTab === 'ROY' ? 'Rookies of the Year' : label + ' winners'} from NBA History${span ? ', ' + span : ''}`
     + (guessed ? ` · * ${guessed} from All Players, shown in the first season` : '');
-  document.getElementById('awardsContent').innerHTML = `<div class="player-grid">
+  document.getElementById('awardsContent').innerHTML = `<div class="player-grid aw-grid">
     <div><div class="table-wrap stat-table"><table><thead><tr><th class="stick-1">Season</th><th>${label}</th><th>Team</th>${awardTab === 'ROY' ? '' : `<th class="num" title="Which win of the player's career">Win</th>`}</tr></thead><tbody>${rows || '<tr><td colspan="4" class="muted">No winners recorded.</td></tr>'}</tbody></table></div></div>
     <div>${(() => {
       // Which franchises its winners played for (from the logos beside each name in NBA History)
@@ -5340,9 +5795,20 @@ function renderCompare() {
     }).join('')}</tr>`;
   }).join('');
   const top = Math.max(...wins);
-  const board = `<div class="cmp-board">${players.map((p, i) => `<div class="cmp-score${wins[i] === top && wins.filter(w => w === top).length === 1 ? ' lead' : ''}">
-      <i class="cmp-swatch" style="background:${colors[i]}"></i><span class="cs-name">${nameLink(p.Player)}</span>
-      <b>${wins[i]}</b><span class="cs-label">categories led</span></div>`).join('')}</div>`;
+  // One header per player, side by side, in his main team's colour (like the player page)
+  const board = `<div class="cmp-heads cmp-h${players.length}">${players.map((p, i) => {
+    const team = mainTeam(p).team, c = team && TEAM_COLORS[team], sp = careerSpan(p.Season), n = k => { const v = getNum(p[k]); return v === -Infinity ? 0 : v; };
+    const yrs = sp ? `${sp[0] - 1}–${sp[1] === Infinity || isActive(p) ? 'now' : sp[1]}` : (p.Season || '');
+    const dec = playerDecades(p), face = dec.filter(x => x.era), b = playerBadges(p), leg = b.filter(x => x.lv === 4).length;
+    const lead = wins[i] === top && wins.filter(w => w === top).length === 1;
+    return `<div class="cmp-hero${lead ? ' lead' : ''}" style="${c ? `--tc:${c};` : ''}--sw:${colors[i]}">
+      ${team ? `<div class="ch-logo${TEAM_LOGO_WHITE.has(team) ? ' tm-logo-white' : ''}">${teamLogo(team)}</div>` : ''}
+      <div class="ch-kicker">${p.Position || ''}<i>|</i>${yrs}</div>
+      <div class="ch-name">${nameLink(p.Player)}</div>
+      <div class="ch-era">${face.length ? `${icon('crown')}<b>Face of an Era</b> · ${face.map(x => x.decade).join(' & ')}` : dec.length ? `${icon('star')}<b>All-Decade</b> · ${dec.length}×` : '&nbsp;'}</div>
+      <div class="ch-chips"><span><b>${n('Champions')}</b> Titles</span><span><b>${n('MVP')}</b> MVP</span><span><b>${b.length}</b> Badges${leg ? ` · ${leg}★` : ''}</span></div>
+      <div class="ch-score"><b>${wins[i]}</b> categories led${lead ? ' · leads' : ''}</div></div>`;
+  }).join('')}</div>`;
   const head = `<thead><tr><th>Stat</th>${players.map((p, i) => `<th><div class="cmp-name"><i class="cmp-swatch" style="background:${colors[i]}"></i><span class="cmp-full">${nameLink(p.Player)}</span><span class="cmp-short">${nameLink(p.Player, { label: p.Player.split(' ').slice(-1)[0] })}</span></div><div class="cmp-sub">${p.Position||''} · ${(() => { const sp = careerSpan(p.Season); return sp ? `${sp[0]}–${sp[1] === Infinity ? 'now' : sp[1]}` : (p.Season || ''); })()}${isActive(p) ? ' · Active' : ''}</div></th>`).join('')}</tr></thead>`;
   out.innerHTML = `${board}
     ${fingerprintHtml(players, colors, { title: 'Fingerprint' })}
@@ -5648,9 +6114,40 @@ function syncRatioBar() {
 function legacyRanking() {
   return cached('legacyRanking', () => withRanks(everyPlayer().map(p => ({ p, score: legacy(p).total })).sort((a, b) => b.score - a.score), r => Math.round(r.score)));
 }
+// ---------------------------------------------------------------------
+// DECADE TEAMS AND ERAS (Decade NBA Team sheet): the best five of each decade start,
+// eight more on the bench; the era is named after the decade's best player.
+// ---------------------------------------------------------------------
+const decadeStart = d => { const m = String(d.decade || '').match(/(\d{4})/); return m ? Number(m[1]) : null; };
+// The era's name as written between the quote marks ("The ”LeBron” Era" → LeBron); any quote style
+const eraName = d => { const s = String(d.era || ''); const m = s.match(/[\"'“”‘’]\s*([^\"'“”‘’]+?)\s*[\"'“”‘’]/); return m ? m[1].trim() : s.replace(/^the\s+|\s+era$/gi, '').trim(); };
+// The decade's era player: the starter whose first or last name is the era name
+function eraPlayer(d) {
+  const nm = eraName(d).toLowerCase(); if (!nm) return null;
+  const starters = (d.starter || []).map(n => resolvePlayer(n)).filter(Boolean);
+  return starters.find(p => p.Player.toLowerCase().split(/\s+/).includes(nm)) || starters.find(p => p.Player.toLowerCase().includes(nm)) || null;
+}
+// Every Decade Team spot a player holds: [{ decade, start, role: 'starter' | 'bench', era }]
+function playerDecades(p) {
+  return cached('decades|' + p.Player, () => (DB.decades || []).flatMap(d => {
+    const has = list => (list || []).some(n => resolvePlayer(n) === p);
+    const role = has(d.starter) ? 'starter' : has(d.subs) ? 'bench' : null;
+    return role ? [{ decade: d.decade.replace(/\s*era$/i, ''), start: decadeStart(d), role, era: eraPlayer(d) === p }] : [];
+  }).sort((a, b) => a.start - b.start));
+}
+// The era a season belongs to (2077–78 is in the 2070s)
+function seasonEra(yr) {
+  const start = Math.floor(Number(yr) / 10) * 10;
+  const d = (DB.decades || []).find(x => decadeStart(x) === start);
+  return d && eraName(d) ? { name: eraName(d), label: String(d.era).replace(/[\"'“”‘’]/g, '').replace(/\s+/g, ' ').trim(), player: eraPlayer(d), decade: start + 's' } : null;
+}
 const legacyRankOf = p => legacyRanking().find(r => r.p === p)?.rank;
 // Legacy score and rank for any list row (Top 20 and position sheets hold copies of the player)
 const legacyRow = row => { const p = everyPlayer().includes(row) ? row : resolvePlayer(row.Player); return p ? { p, score: legacy(p).total, rank: legacyRankOf(p) } : null; };
+// Badges held by a sheet row's player (count and Legendary count), for player lists
+const badgeRow = row => { const p = everyPlayer().includes(row) ? row : resolvePlayer(row.Player); if (!p || typeof playerBadges !== 'function') return null; const l = playerBadges(p); return { n: l.length, leg: l.filter(x => x.lv === 4).length }; };
+const badgeCell = row => { const b = badgeRow(row); return b && b.n ? `<span title="${b.leg} Legendary">${b.n}${b.leg ? ` <small class="bd-leg">${b.leg}★</small>` : ''}</span>` : '<span class="muted">—</span>'; };
+const badgeSortVal = row => { const b = badgeRow(row); return b ? b.leg * 1000 + b.n : -1; };
 const legacyCell = row => { const l = legacyRow(row); return l ? `<span title="${Math.round(l.score).toLocaleString()} legacy points">#${l.rank}</span>` : '<span class="muted">—</span>'; };
 
 // Closest statistical matches: distance between standardized per-game profiles
@@ -5727,7 +6224,7 @@ function renderDraft() {
   if (!years.includes(draftYear)) draftYear = years[0];
   const classRows = rows.filter(r => r.d.year === draftYear);
   const firsts = rows.filter(r => r.d.pick === 1 && r.d.round === 1 && r.d.league === 'NBA');
-  const steals = rows.filter(r => r.d.kind === 'undrafted' || r.d.round > 1 || r.d.pick >= 10).sort((a, b) => legacy(b.p).total - legacy(a.p).total).slice(0, 10);
+  const steals = rows.filter(r => r.d.kind === 'undrafted' || r.d.round > 1 || r.d.pick >= 10).sort((a, b) => legacy(b.p).total - legacy(a.p).total).slice(0, 80);
   const bestByClass = years.map(y => rows.filter(r => r.d.year === y).sort((a, b) => legacy(b.p).total - legacy(a.p).total)[0]);
   const deepest = years.map(y => ({ y, n: rows.filter(r => r.d.year === y).length })).sort((a, b) => b.n - a.n)[0];
   const tr = r => `<tr><td class="num">${r.d.year}</td><td>${pickLabel(r.d)}</td><td class="stick-1">${nameLink(r.p.Player)}</td><td>${posBadge(r.p.Position)}</td>
@@ -5750,8 +6247,8 @@ function renderDraft() {
         <div class="dp-legacy"><b>${Math.round(legacy(r.p).total).toLocaleString()}</b><span>legacy</span></div></div>`).join('')}</div></div>
     <div class="rb-grid">
       <div class="chart-card rb-card rb-years"><div class="chart-title">Every #1 Pick</div>${firsts.map(r => `<div class="rb-row"><span class="rb-rank">${r.d.year}</span><span class="rb-main">${nameLink(r.p.Player)}</span><span class="rb-val">${Math.round(legacy(r.p).total).toLocaleString()}</span><span class="rb-sub">${draftCareer(r.p)}</span></div>`).join('')}</div>
-      <div class="chart-card rb-card"><div class="chart-title">Biggest Steals</div>${withRanks(steals, r => legacy(r.p).total).map(r => `<div class="rb-row"><span class="rb-rank">${r.rank}</span><span class="rb-main">${nameLink(r.p.Player)}</span><span class="rb-val">${Math.round(legacy(r.p).total).toLocaleString()}</span><span class="rb-sub">${draftLabel(r.d)} · ${draftCareer(r.p)}</span></div>`).join('')}</div>
-      <div class="chart-card rb-card rb-years"><div class="chart-title">Best Player of Each Class</div>${bestByClass.slice(0, 15).map(r => `<div class="rb-row"><span class="rb-rank">${r.d.year}</span><span class="rb-main">${nameLink(r.p.Player)}</span><span class="rb-val">${Math.round(legacy(r.p).total).toLocaleString()}</span><span class="rb-sub">${pickLabel(r.d)} · ${draftCareer(r.p)}</span></div>`).join('')}</div>
+      <div class="chart-card rb-card"><div class="chart-title">Biggest Steals</div>${withRanks(steals, r => legacy(r.p).total).map((r, i) => `<div class="rb-row${i >= 10 ? ' fill-x' : ''}"${i >= 10 ? ' hidden' : ''}><span class="rb-rank">${r.rank}</span><span class="rb-main">${nameLink(r.p.Player)}</span><span class="rb-val">${Math.round(legacy(r.p).total).toLocaleString()}</span><span class="rb-sub">${draftLabel(r.d)} · ${draftCareer(r.p)}</span></div>`).join('')}</div>
+      <div class="chart-card rb-card rb-years"><div class="chart-title">Best Player of Each Class</div>${bestByClass.map((r, i) => `<div class="rb-row${i >= 15 ? ' fill-x' : ''}"${i >= 15 ? ' hidden' : ''}><span class="rb-rank">${r.d.year}</span><span class="rb-main">${nameLink(r.p.Player)}</span><span class="rb-val">${Math.round(legacy(r.p).total).toLocaleString()}</span><span class="rb-sub">${pickLabel(r.d)} · ${draftCareer(r.p)}</span></div>`).join('')}</div>
     </div>
     <div class="chart-card"><div class="chart-title">${icon('list')} Every Draft Pick</div>${table(rows)}</div>`;
 }
@@ -5778,27 +6275,116 @@ function renderLegacy() {
 }
 
 // =====================================================================
-// FRANCHISE LEGENDS (team popup)
-// Awards are career totals, so a player's honors may come from other teams.
-// Legends are ordered by what ties them to this franchise: a retired number,
-// titles won here (NBA History and red team cells) and a one-team career, then legacy score.
+// FRANCHISE LEGENDS (team page)
+// Ranked only by what a player did with this team: titles here by role, Finals lost here,
+// awards and stat titles won here (the main-team points), titles here as a role player,
+// a number retired here and a one-team career. Career totals elsewhere don't count;
+// legacy score only breaks ties.
 // =====================================================================
+function honorsHere(p, team) {
+  const out = { MVP: 0, FMVP: 0, DPOY: 0, ROTY: 0, stat: 0 };
+  DB.history.forEach(h => { const yr = Number(h.Season); ['MVP', 'FMVP', 'DPOY', 'ROTY'].forEach(k => {
+    if (h[k] && h[k] !== '-' && h[k + 'Team'] && fullTeamName(h[k + 'Team']) === team && coNames(h[k]).some(nm => resolvePlayer(nm, yr) === p)) out[k]++; }); });
+  ['Pts', 'Reb', 'Ast', 'Stl', 'Blk'].forEach(k => DB.statLeaders.forEach(r => { if (r[k + 'Leader'] && teamByCode(r[k + 'Team'])?.Team === team && resolvePlayer(r[k + 'Leader'], r.Season) === p) out.stat++; }));
+  return out;
+}
+// Face of the Franchise chosen in Settings: { team: player }
+const FACE_KEY = 'nba2k17-face';
+const faceOverrides = () => readJSON(FACE_KEY) || {};
+// The ranked list, with a face chosen in Settings moved to the top (marked chosen)
 function franchiseLegends(team) {
-  return everyPlayer().filter(p => playerTeams(p).includes(team)).map(p => {
+  const list = franchiseLegendsAuto(team), pick = faceOverrides()[team], i = pick ? list.findIndex(l => l.p.Player === pick) : -1;
+  return i > 0 ? [{ ...list[i], chosen: true }, ...list.slice(0, i), ...list.slice(i + 1)] : i === 0 ? [{ ...list[0], chosen: true }, ...list.slice(1)] : list;
+}
+function franchiseLegendsAuto(team) {
+  return cached('legends|' + team, () => everyPlayer().filter(p => playerTeams(p).includes(team)).map(p => {
     const titles = titlesWithTeam(p, team), ret = retiredFor(p).filter(r => r.team === team), oneTeam = new Set(playerTeams(p)).size === 1;
-    const L = legacy(p).total;
-    return { p, titles, ret, oneTeam, score: L * (oneTeam ? 1 : 0.5) + titles * 120 + (ret.length ? 300 : 0) };
-  }).sort((a, b) => b.score - a.score);
+    const starTitles = (legacyContext().roles[p.Player] || []).filter(r => finalsTeams(r.yr).champ === team).length;
+    const here = mainTeamScore(p, team) + Math.max(0, titles - starTitles) + (ret.length ? 6 : 0) + (oneTeam ? 2 : 0);
+    return { p, titles, ret, oneTeam, here, honors: honorsHere(p, team), score: here * 10000 + legacy(p).total };
+  }).sort((a, b) => b.score - a.score));
+}
+// "2 titles · 3 MVP · 1 Finals MVP" won with this team
+function honorsHereText(l) {
+  const h = l.honors, parts = [[l.titles, l.titles === 1 ? 'title' : 'titles'], [h.MVP, 'MVP'], [h.FMVP, 'Finals MVP'], [h.DPOY, 'DPOY'], [h.ROTY, 'ROTY'], [h.stat, h.stat === 1 ? 'stat title' : 'stat titles']]
+    .filter(([v]) => v > 0).map(([v, t]) => `${v} ${t}`);
+  return parts.length ? parts.join(' · ') : 'No titles or awards here';
 }
 function legendsHtml(team) {
   const list = franchiseLegends(team);
   if (!list.length) return '';
   const row = (l, i) => `<div class="rb-row"><span class="rb-rank">${i + 1}</span><span class="rb-main">${nameLink(l.p.Player)} ${posBadge(l.p.Position)}
       <span class="journey-tags">${l.ret.map(r => `<em class="tag-ret">#${r.num} retired</em>`).join('')}${l.titles ? `<em class="tag-gold">${icon('trophy')} ${l.titles} here</em>` : ''}${l.oneTeam ? '<em class="tag-plain">One-team career</em>' : ''}${isActive(l.p) ? '<em class="tag-plain">Active</em>' : ''}</span></span>
-      <span class="rb-val">${Math.round(legacy(l.p).total).toLocaleString()}</span><span class="rb-sub">Career, all teams: ${draftCareer(l.p)}</span></div>`;
+      <span class="rb-val" title="Points with this team">${Math.round(l.here * 10) / 10}</span><span class="rb-sub">Here: ${honorsHereText(l)}</span></div>`;
   return `<div class="modal-section"><div class="modal-section-title">${icon('star')} Franchise Legends</div>
     <div class="leader-list">${list.slice(0, 8).map(row).join('')}</div>
+    <p class="muted" style="font-size:12px;margin:6px 0 0">Ranked by what each player did here: titles (4 as the franchise player, 2 co-star, 1 second star or role player), Finals lost 1, MVP 3, Finals MVP 2, DPOY 1, ROTY 1, stat title 0.5, number retired here 6, one-team career 2.</p>
     ${list.length > 8 ? `<details class="more-legends"><summary>All ${list.length} players who played here</summary>${list.slice(8).map((l, i) => row(l, i + 8)).join('')}</details>` : ''}</div>`;
+}
+
+// =====================================================================
+// HALL OF FAME
+// Retired players are in with a Legacy score of 700 or more, or automatically with an MVP,
+// a Finals MVP or 10+ All-Star selections. Class = the season after their last one.
+// Active players: already qualified = 100%; otherwise a chance from their projected Legacy:
+// current score + (score per season so far × seasons left to 16) × 0.6 for the decline,
+// chance = (projected ÷ 700)³, at most 95%.
+// =====================================================================
+const HOF_BAR = 700, HOF_CAREER = 16;
+function hofSeasons(p) { const sp = careerSpan(p.Season); return Number(p.Exp) || (sp ? Math.max(1, Math.min(sp[1], DB.latestSeason || sp[1]) - sp[0] + 1) : 1); }
+function hofStatus(p) {
+  return cached('hof|' + p.Player, () => {
+    const n = k => { const v = getNum(p[k]); return v === -Infinity ? 0 : v; }, score = legacy(p).total;
+    const why = score >= HOF_BAR ? 'Legacy' : n('MVP') ? 'MVP' : n('FMVP') ? 'Finals MVP' : n('All Stars') >= 10 ? '10+ All-Stars' : null;
+    if (!isActive(p)) { const sp = careerSpan(p.Season); return why ? { in: true, why, cls: sp && sp[1] !== Infinity ? sp[1] + 1 : null, score } : { in: false, score }; }
+    if (why) return { active: true, lock: true, chance: 100, why, score };
+    const s = hofSeasons(p), proj = score + score / s * Math.max(0, HOF_CAREER - s) * 0.6;
+    return { active: true, chance: Math.min(95, Math.round(100 * Math.pow(Math.min(1, proj / HOF_BAR), 3))), proj, score };
+  });
+}
+const hofState = { tab: 'in', q: '', cls: null };
+function setHofTab(t) { hofState.tab = t; renderHof(); }
+function setHofClass(y) { hofState.cls = Number(y); renderHof(); }
+// One plaque: the player's main-team colour, faded logo, honors, and either the class or the chance
+function hofPlaque(p, showClass) {
+  const h = hofStatus(p), team = mainTeam(p).team, c = team && TEAM_COLORS[team], n = k => { const v = getNum(p[k]); return v === -Infinity ? 0 : v; };
+  const sp = careerSpan(p.Season), yrs = sp ? `${sp[0] - 1}–${isActive(p) || sp[1] === Infinity ? 'now' : sp[1]}` : '';
+  const honors = [[n('Champions'), n('Champions') === 1 ? 'Title' : 'Titles'], [n('MVP'), 'MVP'], [n('FMVP'), 'FMVP'], [n('All Stars'), 'All-Star']].filter(([v]) => v > 0).slice(0, 3);
+  return `<button type="button" class="hof-plaque" style="${c ? `--tc:${c}` : ''}" onclick="openPlayer(resolvePlayer('${jsArg(p.Player)}'))">
+    ${team ? `<span class="hp-logo${TEAM_LOGO_WHITE.has(team) ? ' tm-logo-white' : ''}" aria-hidden="true">${teamLogo(team, '', true)}</span>` : ''}
+    <span class="hp-kicker">${p.Position || ''}${yrs ? ` · ${yrs}` : ''}</span>
+    <span class="hp-name">${p.Player}</span>
+    <span class="hp-honors">${honors.length ? honors.map(([v, l]) => `<span><b>${v}</b> ${l}</span>`).join('') : '<span>&nbsp;</span>'}</span>
+    ${h.active ? `<span class="hp-chance"><span class="hp-bar"><i style="width:${h.chance}%"></i></span><b>${h.chance}%</b></span>`
+      : `<span class="hp-foot">${showClass && h.cls ? `Class of ${h.cls} · ` : ''}#${legacyRankOf(p) || '—'} Legacy${h.why && h.why !== 'Legacy' ? ` · in by ${h.why}` : ''}</span>`}</button>`;
+}
+function renderHof() {
+  const el = document.getElementById('hofContent'); if (!el) return;
+  const all = legacyRanking(), q = normName(hofState.q || '');
+  const match = r => !q || normName(r.p.Player).includes(q);
+  const inn = all.filter(r => hofStatus(r.p).in), act = all.filter(r => isActive(r.p) && hofStatus(r.p).chance >= 10);
+  const classes = {}; inn.forEach(r => { const c = hofStatus(r.p).cls || 0; (classes[c] = classes[c] || []).push(r); });
+  const yrs = Object.keys(classes).map(Number).sort((a, b) => b - a);
+  if (!yrs.includes(hofState.cls)) hofState.cls = yrs[0];
+  const i = yrs.indexOf(hofState.cls), y = hofState.cls;
+  const grid = list => list.length ? `<div class="hof-grid">${list}</div>` : '<p class="muted hof-empty">No player matches.</p>';
+  // Inducted: one class at a time, with older / newer and a picker; a search looks through every class
+  const nav = `<div class="season-nav hof-nav">
+      <button class="icon-btn" onclick="setHofClass(${yrs[i + 1]})" ${i >= yrs.length - 1 ? 'disabled' : ''}>← Older</button>
+      <select aria-label="Class" onchange="setHofClass(this.value)">${yrs.map(c => `<option value="${c}"${c === y ? ' selected' : ''}>${c ? `Class of ${c}` : 'Class unknown'}</option>`).join('')}</select>
+      <button class="icon-btn" onclick="setHofClass(${yrs[i - 1]})" ${i <= 0 ? 'disabled' : ''}>Newer →</button></div>`;
+  const body = hofState.tab === 'in'
+    ? (q ? grid(inn.filter(match).map(r => hofPlaque(r.p, true)).join('')) : `<h3 class="hof-cls-h">${y ? `Class of ${y}` : 'Class unknown'}</h3>${grid(classes[y].map(r => hofPlaque(r.p)).join(''))}`)
+    : grid(act.filter(match).sort((a, b) => hofStatus(b.p).chance - hofStatus(a.p).chance || b.score - a.score).map(r => hofPlaque(r.p)).join(''));
+  const pos = document.activeElement && document.activeElement.id === 'hofSearch';
+  el.innerHTML = `<div class="hof-hero"><div class="hh-main"><span class="hh-k">${icon('medal')} Hall of Fame</span><b>${inn.length}</b><span class="hh-s">players inducted</span></div>
+      <div class="seg hof-tabs">${[['in', 'Inducted'], ['act', 'Active Players']].map(([k, l]) => `<button class="${hofState.tab === k ? 'active' : ''}" onclick="setHofTab('${k}')">${l}</button>`).join('')}</div></div>
+    <div class="hof-tools">${hofState.tab === 'in' && !q ? nav : '<span></span>'}
+      <div class="search-wrap"><span class="icon"><svg class="ic"><use href="#i-search"/></svg></span><input type="text" id="hofSearch" placeholder="Search players..." value="${(hofState.q || '').replace(/"/g, '&quot;')}" oninput="hofState.q=this.value;renderHof()"></div></div>
+    ${body}
+    <p class="muted hof-how">${hofState.tab === 'in' ? `Inducted: a Legacy score of ${HOF_BAR}+, or an MVP, a Finals MVP or 10+ All-Star selections. Class = the season after the last one.`
+      : `Chance: points per season so far, carried to a ${HOF_CAREER}-season career at 60%, compared with the ${HOF_BAR} bar. 100% = already qualifies. Players under 10% are not listed.`}</p>`;
+  if (pos) { const s = document.getElementById('hofSearch'); s.focus(); s.setSelectionRange(s.value.length, s.value.length); }
 }
 </script>
 <script>
@@ -5922,7 +6508,7 @@ function renderFinals() {
       ${riv[0] ? (() => { const sx = riv[0].x.split(' ').pop(), sy = riv[0].y.split(' ').pop(), same = sx === sy;
         return tile('Top Finals rivalry', same ? `${riv[0].x} vs ${riv[0].y}` : `${sx} vs ${sy}`, `${riv[0].n} Finals, ${riv[0].wins[riv[0].x]}–${riv[0].wins[riv[0].y]}`); })() : ''}
     </div>
-    <div class="player-grid fx-grid">
+    <div class="player-grid fx-grid list-side">
       <div>
         <div class="toolbar fx-toolbar"><div class="search-wrap"><span class="icon"><svg class="ic"><use href="#i-search"/></svg></span><input type="text" placeholder="Search season, team, player..." value="${finalsState.q}" oninput="onFinalsSearch(this.value)" aria-label="Search Finals"></div>
           <div class="seg">${[['all', 'All Finals'], ['upsets', 'Upsets']].map(([k, l]) => `<button class="${finalsState.filter === k ? 'active' : ''}" onclick="setFinalsFilter('${k}')">${l}</button>`).join('')}</div></div>
@@ -6003,7 +6589,7 @@ function renderRing() {
       ${tile('Honored by 2+ teams', multi.length)}
       ${tile('Honored by 3+ teams', multi.filter(m => m.teams >= 3).length)}
     </div>
-    <div class="player-grid ring-grid">
+    <div class="player-grid ring-grid list-side">
       <div>
         <div class="toolbar ring-toolbar"><div class="search-wrap"><span class="icon"><svg class="ic"><use href="#i-search"/></svg></span><input type="text" placeholder="Search player, number..." oninput="ringState.q=this.value.toLowerCase();renderRingList()" aria-label="Search retired numbers"></div>
           <select onchange="ringState.team=this.value;renderRingList()" aria-label="Team"><option value="">All franchises</option>${teams.map(([t]) => t).sort().map(t => `<option value="${t}">${t}</option>`).join('')}</select>
@@ -6403,7 +6989,9 @@ const BADGES = [
   statBadge('lineup', 'All-Time Starter', 'Legacy', "Teams' All-Time starting fives he is in", p => yrsOf(bc().lineups, p).length, [null, 1, 2, 3]),
   // Draft, era and shooting combos
   flagBadge('latepick', 'Late Bloomer', 'Legacy', 'Drafted 15th or later, then won MVP', p => { const d = draftPick(p); return !!d && (d.rnd - 1) * 30 + d.pick >= 15 && (bN(p, 'MVP') ?? 0) > 0; }),
-  statBadge('decade', 'Era Definer', 'Legacy', 'Decade Team selections', p => (DB.decades || []).filter(d => [...(d.starter || []), ...(d.subs || [])].some(n => resolvePlayer(n)?.Player === p.Player)).length || null, [null, null, 2, 3]),
+  statBadge('decade', 'Era Definer', 'Legacy', 'Decade Team starting five selections', p => playerDecades(p).filter(x => x.role === 'starter').length || null, [null, null, 1, 2]),
+  switchedOff(flagBadge('eraface', 'Face of an Era', 'Legacy', 'The player an era is named after', p => playerDecades(p).some(x => x.era))),
+  switchedOff(statBadge('decademain', 'Decade Mainstay', 'Legacy', 'Decade Team selections, starting five or bench', p => playerDecades(p).length || null, [1, 2, 3, null])),
   asGrand(clubBadge('steal', 'Second-Round Steal', 'Legacy', 'Drafted in round 2 or later, then All-Star selections', [p => (draftPick(p)?.rnd ?? 0) >= 2 ? 1 : null, p => bN(p, 'All Stars')], [[1, 3], [1, 6], [1, 10], [1, 14]], t => `${t[1]} All-Stars`), [1, 10]),
   flagBadge('oldschool', 'Old School', 'Legacy', 'Career began before 1980, with 10+ All-Star selections', p => { const s = careerSpan(p.Season); return s && s[0] < 1980 && (bN(p, 'All Stars') ?? 0) >= 10; }),
   clubBadge('volsniper', 'Volume Sniper', 'Shooting', 'Threes made per game and career 3P% together', [p => bN(p, 'GP') ? (bN(p, '3PM') ?? 0) / bN(p, 'GP') : null, p => bN(p, '3P%')], [[2.5, 37.5], [3, 40], [3.2, 41], [3.5, 42]], t => `${t[0]} 3PM/g + ${t[1]}%`),
@@ -6861,6 +7449,7 @@ function openSettingsView(v) {
   settingsState.view = v; settingsState.dirty = false;
   if (v === 'legacy') settingsState.legacyDraft = legacyWeights();
   if (v === 'badges') badgeDraftStart();
+  if (v === 'faces') { settingsState.faceDraft = { ...faceOverrides() }; settingsState.faceShow = 'close'; }
   if (v === 'mainteams') { settingsState.mainDraft = { ...mainTeamOverrides() }; settingsState.mainQ = ''; settingsState.mainShow = 'tied'; }
   renderSettings(); scrollTo(0, 0);
 }
@@ -6887,12 +7476,14 @@ function settingsSave() {
   }
   if (settingsState.view === 'badges') badgeDraftSave();
   if (settingsState.view === 'mainteams') writeJSON(MAIN_TEAM_KEY, settingsState.mainDraft || {});
+  if (settingsState.view === 'faces') { writeJSON(FACE_KEY, settingsState.faceDraft || {}); engineCache = {}; }
   settingsState.dirty = false; renderSettings();
 }
 function settingsDiscard(quiet) {
   if (settingsState.view === 'legacy') settingsState.legacyDraft = legacyWeights();
   if (settingsState.view === 'badges') badgeDraftDiscard();
   if (settingsState.view === 'mainteams') settingsState.mainDraft = { ...mainTeamOverrides() };
+  if (settingsState.view === 'faces') settingsState.faceDraft = { ...faceOverrides() };
   settingsState.dirty = false;
   if (!quiet) renderSettings();
 }
@@ -6909,6 +7500,7 @@ function renderSettings() {
   }
   if (settingsState.view === 'badges') { el.innerHTML = back('Badges') + badgeSettingsHtml() + saveBarHtml(); return; }
   if (settingsState.view === 'mainteams') { el.innerHTML = back('Main Teams') + mainTeamsHtml() + saveBarHtml(); return; }
+  if (settingsState.view === 'faces') { el.innerHTML = back('Faces of the Franchise') + facesHtml() + saveBarHtml(); return; }
   const res = dataCheckResults;
   const freshKeys = new Set(newDataProblems().map(dcKey));
   const by = l => res.filter(r => r.level === l);
@@ -6919,6 +7511,7 @@ function renderSettings() {
     <div class="settings-links">
       ${link('legacy', 'trophy', 'Legacy Formula', changedW ? `${changedW} value${changedW === 1 ? '' : 's'} changed from the defaults` : 'The points behind the Legacy Ranking')}
       ${link('badges', 'star', 'Badges', `${activeBadges().length} of ${BADGES.length} on · switch on or off, rename, change levels`)}
+      ${link('faces', 'star', 'Faces of the Franchise', (() => { const n = Object.keys(faceOverrides()).length; return n ? `${n} chosen by you · the top legend of each team` : 'The top legend of each team'; })())}
       ${link('mainteams', 'jersey', 'Main Teams', (() => { const n = Object.keys(mainTeamOverrides()).length; return n ? `${n} chosen by you · the team colour of each player page` : 'The team colour of each player page'; })())}
     </div>
     <div class="chart-card"><div class="card-head"><div class="chart-title">${icon('list')} Data Check</div><button class="card-link" onclick="updateDataCheckDot();renderSettings()">Run again</button></div>
@@ -6938,16 +7531,39 @@ function mainTeamsHtml() {
   const d = settingsState.mainDraft || {}, q = (settingsState.mainQ || '').toLowerCase(), show = settingsState.mainShow;
   const rows = everyPlayer().filter(p => new Set(playerTeams(p)).size > 1).map(p => ({ p, auto: autoMainTeam(p) }))
     .filter(r => !q || r.p.Player.toLowerCase().includes(q))
-    .filter(r => show === 'all' || (show === 'tied' ? /tied|Titles there|Awards/.test(r.auto.why) : show === 'chosen' ? d[r.p.Player] : true))
+    .filter(r => show === 'all' || (show === 'tied' ? /Tied|Close call/.test(r.auto.why) : show === 'chosen' ? d[r.p.Player] : true))
     .sort((a, b) => a.p.Player.localeCompare(b.p.Player));
   return `<div class="chart-card" id="mainTeams"><div class="chart-title">${icon('jersey')} Main Teams</div>
-    <p class="muted" style="margin-bottom:10px">Each player page takes the colour and logo of his main team. The rule picks it: a retired number, then Finals as a listed star (title 2 points, conference title 1), then awards won there, then other titles (not a last-team ring), then his first team. Choose a team here to change it. Players with one team are not listed.</p>
+    <p class="muted" style="margin-bottom:10px">Each player page takes the colour and logo of his main team. The rule picks it: a retired number first; otherwise the team where he scored most: a title as franchise player 4, co-star 2, second star 1, a Finals lost 1, MVP 3, Finals MVP 2, DPOY 1, ROTY 1, each stat title 0.5; if several teams retired his number, also 0.25 per season with each (years from the Retired # tab). Ties go to other titles there, then his first team. Choose a team here to change it. Players with one team are not listed.</p>
     <div class="toolbar mt-toolbar"><div class="search-wrap"><span class="icon"><svg class="ic"><use href="#i-search"/></svg></span><input type="text" id="mtSearch" placeholder="Search players..." value="${(settingsState.mainQ || '').replace(/"/g, '&quot;')}" oninput="settingsState.mainQ=this.value;refreshMainTeams()" aria-label="Search players"></div>
       <div class="seg">${[['tied', 'Close calls'], ['chosen', 'Chosen by you'], ['all', 'All']].map(([k, l]) => `<button class="${show === k ? 'active' : ''}" onclick="settingsState.mainShow='${k}';refreshMainTeams()">${l}</button>`).join('')}</div></div>
     <div class="mt-list">${rows.map(({ p, auto }) => { const pick = d[p.Player] || '';
-      return `<div class="mt-row"><div class="mt-who">${nameLink(p.Player)}<small class="muted">${pick ? 'Chosen by you' : `${shortTeam(auto.team)} · ${auto.why}`}</small></div>
+      // Close calls (top two within 2 points, or tied) get a tag so they stand out in every view
+      const close = /Close call|Tied/.test(auto.why), tag = close ? `<span class="mt-close" title="The rule's top two teams are within 2 points">${/Tied/.test(auto.why) ? 'Tied' : 'Close call'}</span>` : '';
+      return `<div class="mt-row${close ? ' is-close' : ''}"><div class="mt-who"><span>${nameLink(p.Player)} ${tag}</span><small class="muted">${pick ? `Chosen by you · rule: ${shortTeam(auto.team)}` : `${shortTeam(auto.team)} · ${auto.why.replace('Close call · ', '')}`}</small></div>
         <select id="mt-${playerSlug(p.Player)}" aria-label="Main team for ${p.Player.replace(/"/g, '&quot;')}" onchange="setMainTeamDraft('${jsArg(p.Player)}',this.value)">
           <option value="">Rule: ${auto.team}</option>${[...new Set(playerTeams(p))].map(t => `<option value="${t}"${pick === t ? ' selected' : ''}>${t}</option>`).join('')}</select></div>`; }).join('') || '<p class="muted">Nothing matches.</p>'}</div></div>`;
+}
+// Settings → Faces of the Franchise: the rule's pick for each team, or one chosen here
+function facesHtml() {
+  const d = settingsState.faceDraft || {}, show = settingsState.faceShow;
+  const rows = DB.teams.filter(t => !t.defunct).map(t => ({ team: t.Team, list: franchiseLegendsAuto(t.Team) })).filter(r => r.list.length)
+    .map(r => ({ ...r, close: r.list[1] && r.list[0].here - r.list[1].here <= 3 }))
+    .filter(r => show === 'all' || (show === 'close' ? r.close : d[r.team])).sort((a, b) => a.team.localeCompare(b.team));
+  return `<div class="chart-card" id="facesCard"><div class="chart-title">${icon('star')} Faces of the Franchise</div>
+    <p class="muted" style="margin-bottom:10px">Each team's Face of the Franchise is the player who did most with that team: titles (4 as the franchise player, 2 co-star, 1 second star or role player), Finals lost 1, MVP 3, Finals MVP 2, DPOY 1, ROTY 1, stat title 0.5, number retired there 6, one-team career 2. Choose a player here to change it; the choice also leads that team's Franchise Legends and decides the Face of the Franchise badge.</p>
+    <div class="toolbar mt-toolbar"><div class="seg">${[['close', 'Close calls'], ['chosen', 'Chosen by you'], ['all', 'All']].map(([k, l]) => `<button class="${show === k ? 'active' : ''}" onclick="settingsState.faceShow='${k}';refreshFaces()">${l}</button>`).join('')}</div></div>
+    <div class="mt-list">${rows.map(({ team, list, close }) => { const pick = d[team] || '', a = list[0], b = list[1];
+      return `<div class="mt-row${close ? ' is-close' : ''}"><div class="mt-who"><span>${teamLink(team)} ${close ? '<span class="mt-close">Close call</span>' : ''}</span>
+        <small class="muted">${pick ? `Chosen by you · rule: ${a.p.Player}` : `${a.p.Player} ${Math.round(a.here * 10) / 10}${b ? ` vs ${b.p.Player} ${Math.round(b.here * 10) / 10}` : ''}`}</small></div>
+        <select aria-label="Face of the Franchise for ${team}" onchange="setFaceDraft('${jsArg(team)}',this.value)">
+          <option value="">Rule: ${a.p.Player}</option>${list.slice(0, 15).map(l => `<option value="${l.p.Player.replace(/"/g, '&quot;')}"${pick === l.p.Player ? ' selected' : ''}>${l.p.Player} (${Math.round(l.here * 10) / 10})</option>`).join('')}</select></div>`; }).join('') || '<p class="muted">Nothing here yet.</p>'}</div></div>`;
+}
+function refreshFaces() { const el = document.getElementById('facesCard'); if (el) el.outerHTML = facesHtml(); }
+function setFaceDraft(team, player) {
+  const d = settingsState.faceDraft || (settingsState.faceDraft = { ...faceOverrides() });
+  if (player) d[team] = player; else delete d[team];
+  markSettingsDirty(); refreshFaces();
 }
 function refreshMainTeams() {
   const el = document.getElementById('mainTeams'); if (!el) return;
@@ -6980,7 +7596,7 @@ function playerCard(row, rank, mode, active) {
     <div class="pc-body">
       <div class="pc-top"><span class="pc-name">${row.Player}</span>${posBadge(row.Position)}</div>
       <div class="pc-meta">${row.Season || ''}${active ? '' : ' · ' + [...new Set(['Team','Team2','Team3'].map(k => row[k]).filter(Boolean))].join(', ')}</div>
-      <div class="pc-stats">${statsLine}${(() => { const l = legacyRow(row); return l ? `<span><b>#${l.rank}</b> legacy</span>` : ''; })()}</div>
+      <div class="pc-stats">${statsLine}${(() => { const l = legacyRow(row); return l ? `<span><b>#${l.rank}</b> legacy</span>` : ''; })()}${(() => { const b = badgeRow(row); return b && b.n ? `<span><b>${b.n}</b> badges${b.leg ? ` · ${b.leg}★` : ''}</span>` : ''; })()}</div>
       ${honors.length ? `<div class="pc-honors">${honors.join(' · ')}</div>` : ''}
     </div>
   </div>`;

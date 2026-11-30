@@ -1332,3 +1332,5 @@ button.bd-chip:focus-visible{outline:2px solid var(--link);outline-offset:2px;}
   .hof-grid{grid-template-columns:1fr 1fr;gap:8px;} .hof-plaque{min-height:112px;padding:10px 11px;} .hp-name{font-size:16px;} .hp-logo .tlogo{width:84px;height:84px;}}
 .hof-tabs{border:1px solid rgba(255,255,255,.35);} .hof-tabs button{background:transparent;color:#fff;font-size:14px;padding:8px 16px;} .hof-tabs button.active{background:#fff;color:#2b2006;}
 .hh-main{grid-template-columns:auto 1fr;justify-items:start;}
+/* Hall of Fame tabs: compact on phones too */
+@media (max-width:640px){.hof-hero{flex-direction:row;flex-wrap:wrap;align-items:flex-end;} .hof-tabs{display:inline-flex;align-self:flex-start;} .hof-tabs button{flex:none;font-size:12px;padding:5px 12px;}}

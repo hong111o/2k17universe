@@ -499,7 +499,7 @@ function renderHof() {
   const el = document.getElementById('hofContent'); if (!el) return;
   const all = legacyRanking(), q = normName(hofState.q || '');
   const match = r => !q || normName(r.p.Player).includes(q);
-  const inn = all.filter(r => hofStatus(r.p).in), act = all.filter(r => isActive(r.p) && hofStatus(r.p).chance >= 10);
+  const inn = all.filter(r => hofStatus(r.p).in), act = all.filter(r => isActive(r.p));
   const classes = {}; inn.forEach(r => { const c = hofStatus(r.p).cls || 0; (classes[c] = classes[c] || []).push(r); });
   const yrs = Object.keys(classes).map(Number).sort((a, b) => b - a);
   if (!yrs.includes(hofState.cls)) hofState.cls = yrs[0];
@@ -520,6 +520,6 @@ function renderHof() {
       <div class="search-wrap"><span class="icon"><svg class="ic"><use href="#i-search"/></svg></span><input type="text" id="hofSearch" placeholder="Search players..." value="${(hofState.q || '').replace(/"/g, '&quot;')}" oninput="hofState.q=this.value;renderHof()"></div></div>
     ${body}
     <p class="muted hof-how">${hofState.tab === 'in' ? `Inducted: a Legacy score of ${HOF_BAR}+, or an MVP, a Finals MVP or 10+ All-Star selections. Class = the season after the last one.`
-      : `Chance: points per season so far, carried to a ${HOF_CAREER}-season career at 60%, compared with the ${HOF_BAR} bar. 100% = already qualifies. Players under 10% are not listed.`}</p>`;
+      : `Chance: points per season so far, carried to a ${HOF_CAREER}-season career at 60%, compared with the ${HOF_BAR} bar. 100% = already qualifies.`}</p>`;
   if (pos) { const s = document.getElementById('hofSearch'); s.focus(); s.setSelectionRange(s.value.length, s.value.length); }
 }
