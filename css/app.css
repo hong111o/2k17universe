@@ -1399,3 +1399,10 @@ button.bd-chip:focus-visible{outline:2px solid var(--link);outline-offset:2px;}
 :root[data-theme="dark"] .ew-ends .e{color:#6f9bf0;} :root[data-theme="dark"] .ew-ends .w{color:#ff6b7f;}
 @media (max-width:640px){.ew-total{grid-template-columns:52px 32px minmax(0,1fr) 32px !important;} .ew-total .ew-n{font-size:24px;} .ew-ends{margin:4px 32px 0 84px;}}
 .ew-top{padding:14px 20px 8px;} .ew-top .ew-slim{font-size:18px;} .ew-top .ew-slim b{font-size:40px;} .ew-top .ew-thin{height:10px;border-radius:5px;margin:6px 0 8px;}
+/* Advanced stats: two boxes per row on phones */
+@media (max-width:640px){.adv-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;} .adv{padding:8px 8px;min-width:0;} .adv b{font-size:19px;} .adv span{font-size:11px;line-height:1.25;}}
+/* Advanced stats: labels always on one line */
+.adv span{white-space:nowrap;overflow:hidden;text-overflow:clip;}
+@media (max-width:640px){.adv span{font-size:clamp(9.5px,2.9vw,12px);letter-spacing:-.01em;}}
+.adv-grid{grid-template-columns:repeat(3,minmax(0,1fr));}
+@media (min-width:641px){.adv-grid{grid-template-columns:repeat(6,minmax(0,1fr));}}

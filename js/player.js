@@ -337,7 +337,7 @@ function renderPlayerPage() {
   const grid = (m, sd) => `<div class="player-grid"><div>${m.filter(Boolean).join('')}</div><div>${sd.filter(Boolean).join('')}</div></div>`;
   const tabs = {
     home: grid([playerHomeLegacy(p), playerHomeBadges(p)], [C.shelf, sim.length ? playerHomeMatch(p, sim[0]) : '']),
-    stats: (C.stats || '') + grid([C.pct, C.closest], [C.adv, C.similar]),
+    stats: (C.stats || '') + (C.adv || '') + grid([C.pct], [C.closest, C.similar]),
     career: (C.journey || '') + grid([C.timeline], [C.finals]),
     honors: (C.ranks || '') + grid([C.badges], [C.shelf, C.legacy]),
   };

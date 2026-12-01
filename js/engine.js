@@ -56,19 +56,20 @@ function draftLabel(d) {
 // Formulas: TS% = PTS / (2 x (FGA + 0.44 x FTA)); eFG% = (FGM + 0.5 x 3PM) / FGA;
 // per 36 = per-game x 36 / MPG; AST/TO = APG / TOV; 3PA rate = 3PA / FGA;
 // FT rate = FTA / FGA; double-double rate = DD2 / GP.
+// Three to a row: per 36, overall, efficiency, rates
 const ADV_DEFS = [
+  { key: 'pts36',  label: 'Pts per 36',   fmt: v => v.toFixed(1), how: 'Points per game scaled to 36 minutes' },
+  { key: 'reb36',  label: 'Reb per 36', fmt: v => v.toFixed(1), how: 'Rebounds per game scaled to 36 minutes' },
+  { key: 'ast36',  label: 'Ast per 36',  fmt: v => v.toFixed(1), how: 'Assists per game scaled to 36 minutes' },
   { key: 'gmsc',   label: 'Game Score',      fmt: v => v.toFixed(1), how: 'Per game: points + 0.4 FGM − 0.7 FGA − 0.4 missed FT + 0.7 off. reb + 0.3 def. reb + steals + 0.7 assists + 0.7 blocks − turnovers − 0.4 fouls (fouls not in the workbook: 2.5 a game assumed). Not shown for careers that started before 1973-74, when steals, blocks and turnovers were not yet counted.' },
   { key: 'eff',    label: 'Efficiency',      fmt: v => v.toFixed(1), how: 'Per game: points + rebounds + assists + steals + blocks − missed field goals − missed free throws − turnovers. Not shown for careers that started before 1973-74.' },
-  { key: 'ts',     label: 'True shooting %', fmt: v => (v * 100).toFixed(1) + '%', how: 'Points ÷ (2 × (FGA + 0.44 × FTA)): scoring efficiency counting 3s and free throws' },
-  { key: 'efg',    label: 'Effective FG %',  fmt: v => (v * 100).toFixed(1) + '%', how: '(FGM + 0.5 × 3PM) ÷ FGA: field goals with 3s worth 1.5' },
-  { key: 'pts36',  label: 'Points per 36',   fmt: v => v.toFixed(1), how: 'Points per game scaled to 36 minutes' },
-  { key: 'reb36',  label: 'Rebounds per 36', fmt: v => v.toFixed(1), how: 'Rebounds per game scaled to 36 minutes' },
-  { key: 'ast36',  label: 'Assists per 36',  fmt: v => v.toFixed(1), how: 'Assists per game scaled to 36 minutes' },
-  { key: 'stocks', label: 'Steals + blocks', fmt: v => v.toFixed(1), how: 'Steals plus blocks per game' },
-  { key: 'astTo',  label: 'Assist / turnover', fmt: v => v.toFixed(2), how: 'Assists per game ÷ turnovers per game' },
-  { key: 'par3',   label: '3-point attempt rate', fmt: v => (v * 100).toFixed(1) + '%', how: 'Share of shots taken from three: 3PA ÷ FGA' },
-  { key: 'ftr',    label: 'Free-throw rate', fmt: v => (v * 100).toFixed(1) + '%', how: 'Free-throw attempts per shot: FTA ÷ FGA' },
-  { key: 'dd2r',   label: 'Double-double rate', fmt: v => (v * 100).toFixed(1) + '%', how: 'Share of games with a double-double: DD2 ÷ GP' },
+  { key: 'ts',     label: 'True Shooting', fmt: v => (v * 100).toFixed(1) + '%', how: 'Points ÷ (2 × (FGA + 0.44 × FTA)): scoring efficiency counting 3s and free throws' },
+  { key: 'efg',    label: 'Effective FG',  fmt: v => (v * 100).toFixed(1) + '%', how: '(FGM + 0.5 × 3PM) ÷ FGA: field goals with 3s worth 1.5' },
+  { key: 'stocks', label: 'Stl + Blk', fmt: v => v.toFixed(1), how: 'Steals plus blocks per game' },
+  { key: 'astTo',  label: 'Ast / TO', fmt: v => v.toFixed(2), how: 'Assists per game ÷ turnovers per game' },
+  { key: 'par3',   label: '3PA Rate', fmt: v => (v * 100).toFixed(1) + '%', how: 'Share of shots taken from three: 3PA ÷ FGA' },
+  { key: 'ftr',    label: 'FT Rate', fmt: v => (v * 100).toFixed(1) + '%', how: 'Free-throw attempts per shot: FTA ÷ FGA' },
+  { key: 'dd2r',   label: 'Dbl-Dbl Rate', fmt: v => (v * 100).toFixed(1) + '%', how: 'Share of games with a double-double: DD2 ÷ GP' },
 ];
 function advStats(p) {
   return cached('adv|' + p.Player, () => {
