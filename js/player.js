@@ -557,6 +557,8 @@ function compareMetrics() {
     { label: 'True shooting %', get: p => advStats(p).ts, fmt: v => (v * 100).toFixed(1) + '%' },
     { label: 'Effective FG %', get: p => advStats(p).efg, fmt: v => (v * 100).toFixed(1) + '%' },
     { label: 'FG%', get: num('FG%'), fmt: pct }, { label: '3P%', get: num('3P%'), fmt: pct }, { label: 'FT%', get: num('FT%'), fmt: pct },
+    { label: 'Game Score per game', get: p => advStats(p).gmsc, fmt: v => v.toFixed(1) },
+    { label: 'Efficiency per game', get: p => advStats(p).eff, fmt: v => v.toFixed(1) },
     { label: 'Assist / turnover', get: p => advStats(p).astTo, fmt: v => v.toFixed(2) },
     { header: 'Honors', awards: true },
     { label: 'Championships', get: award('Champions'), fmt: v => v, awards: true },

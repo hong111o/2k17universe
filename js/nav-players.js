@@ -4,7 +4,7 @@
 // =====================================================================
 // SECTION NAVIGATION
 // =====================================================================
-const SECTIONS = ['overview','players','top20','bypos','current','draft','compare','badges','hof','player','legacy','settings','teams','team','awards','finals','ring','season','history','statleaders','allnba','decades','records','leaders'];
+const SECTIONS = ['overview','players','top20','bypos','current','draft','compare','badges','hof','player','legacy','settings','teams','team','awards','finals','eastwest','ring','season','history','statleaders','allnba','decades','records','leaders'];
 function showSection(id) {
   queueBalance();
   if (!SECTIONS.includes(id)) id = 'overview';
@@ -36,6 +36,7 @@ function showSection(id) {
   if (id === 'draft') renderDraft();
   if (id === 'awards') renderAwards();
   if (id === 'finals') renderFinals();
+  if (id === 'eastwest') renderEastWest();
   if (id === 'ring') renderRing();
   if (id === 'badges') renderBadges();
   if (id === 'legacy') renderLegacy();
@@ -117,8 +118,11 @@ function initOverview() {
   // One series per chart, so one color per chart
   buildRecordTabs('atr', DB.awardRecords,
     {MVP:'MVP', Champions:'Titles', FMVP:'Finals MVP', DOTY:'DPOY'}, ['bar-fill-champ']);
-  buildRecordTabs('stat', DB.allTimeStats,
-    {PTS:'Points', REB:'Rebounds', AST:'Assists', STL:'Steals', BLK:'Blocks', GP:'Games', MIN:'Minutes', FGM:'Field Goals', FTM:'Free Throws', '3PM':'3-Pointers', DD2:'Double-Doubles', TD3:'Triple-Doubles', TO:'Turnovers'},
+  // Game Score and Efficiency per game: careers of 400+ games from 1973-74 on (earlier ones lack steals, blocks, turnovers)
+  const advBoard = (name, key) => ({ name, entries: everyPlayer().filter(p => getNum(p.GP) >= 400 && advStats(p)[key] !== null)
+    .sort((a, b) => advStats(b)[key] - advStats(a)[key]).slice(0, 20).map(p => ({ player: p.Player, value: advStats(p)[key].toFixed(1) })) });
+  buildRecordTabs('stat', [...DB.allTimeStats, advBoard('GMSC', 'gmsc'), advBoard('EFF', 'eff')],
+    {GMSC:'Game Score', EFF:'Efficiency', PTS:'Points', REB:'Rebounds', AST:'Assists', STL:'Steals', BLK:'Blocks', GP:'Games', MIN:'Minutes', FGM:'Field Goals', FTM:'Free Throws', '3PM':'3-Pointers', DD2:'Double-Doubles', TD3:'Triple-Doubles', TO:'Turnovers'},
     ['bar-fill-pts']);
 }
 

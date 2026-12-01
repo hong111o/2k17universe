@@ -10,7 +10,6 @@ they are still in the git history if ever needed.
 |---|---|---|
 | `v20.html` | v20: phone app, custom icon, locked table headers | player pages, compare v2, draft, legacy ranking, search, data check |
 | `v22.html` | v22: player pages, compare v2, draft, simple legacy formula, search, data check | points-system legacy formula |
-| `v95.html` | v95: eras on player and season pages, era badges, Trophy Shelf | badge sort, team eras, Compare and Home redesign, season header, balanced cards |
 | `v96.html` | v96: badge sort, team eras, Compare and Home redesign, season header, balanced cards | player header: main team logo faded behind, no rainbow frame |
 | `v97.html` | v97: player header with the main team's logo faded behind | main team picked by a points score (titles by role, awards, seasons), close calls tagged in Settings |
 | `v98.html` | v98: main team by points score, close calls tagged | Season Hub Finals banner, plain info card, stat leaders 2 per row on phones |
@@ -20,6 +19,7 @@ they are still in the git history if ever needed.
 | `v102.html` | v102: same faint divider on every Finals banner | Top 20 opens on per-game stats |
 | `v103.html` | v103: Top 20 opens on per-game stats | Hall of Fame page and player header line |
 | `v104.html` | v104: Hall of Fame | every active player shows a Hall of Fame chance, smaller tabs on phones |
+| `v105.html` | v105: every active player shows a Hall of Fame chance | East vs West page, Game Score and Efficiency |
 
 Online: https://hong111o.github.io/2k17universe/versions/v20.html and .../versions/v22.html
 

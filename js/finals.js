@@ -164,3 +164,55 @@ function playerFinalsHtml(p) {
       <span class="pf-score">${score(r)}</span></div>`).join('')}</div>
     ${rivals.length ? `<div class="pf-rivals"><span>Most-met</span> ${rivals.map(e => `${nameLink(e.name)} <span class="muted">${e.w}–${e.n - e.w}</span>`).join(' · ')}</div>` : ''}</div>`;
 }
+
+// =====================================================================
+// EAST VS WEST: titles, Finals, awards and how balanced each conference was
+// A team's conference is the one it played in that season (its record), or today's when that season has no record.
+// =====================================================================
+function confAt(team, yr) { const r = seasonStandings(yr).find(x => x.team === team); return (r && r.conf) || (DB.teams.find(x => x.Team === team) || {}).Conference || ''; }
+const ewState = { decs: null };
+// Decades to compare: all by default; tapping one while all are on picks just that one
+function toggleEwDecade(d) { d = Number(d); const all = ewState.all || []; let s = new Set(ewState.decs || []);
+  if (s.size === all.length) s = new Set([d]); else { s.has(d) ? s.delete(d) : s.add(d); if (!s.size) s = new Set(all); } ewState.decs = [...s]; renderEastWest(); }
+function setEwDecades(list) { ewState.decs = list; renderEastWest(); }
+function renderEastWest() {
+  const el = document.getElementById('ewContent'); if (!el) return;
+  const F = finalsData().slice().sort((a, b) => a.yr - b.yr); if (!F.length) { el.innerHTML = '<p class="muted">No Finals yet.</p>'; return; }
+  const side = k => k === 'EAST' ? 'E' : k === 'WEST' ? 'W' : 'O', dec = y => Math.floor(y / 10) * 10;
+  const fin = F.map(f => ({ ...f, cc: side(confAt(f.champ, f.yr)) }));
+  const decs = [...new Set(fin.map(f => dec(f.yr)))].sort((a, b) => b - a);
+  ewState.all = decs; if (!ewState.decs || !ewState.decs.some(d => decs.includes(d))) ewState.decs = [...decs];
+  const chosen = decs.filter(d => ewState.decs.includes(d)), allOn = chosen.length === decs.length, inSel = y => chosen.includes(dec(y));
+  const fs = fin.filter(f => inSel(f.yr)), n = k => fs.filter(f => f.cc === k).length, te = n('E'), tw = n('W');
+  // Title runs inside the chosen seasons
+  let cur = null; const best = { E: 0, W: 0 }; fs.forEach(f => { cur = cur && cur.k === f.cc && cur.end === f.yr - 1 ? { ...cur, end: f.yr, n: cur.n + 1 } : { k: f.cc, end: f.yr, n: 1 }; if (best[cur.k] !== undefined) best[cur.k] = Math.max(best[cur.k], cur.n); });
+  const champs = { E: new Set(), W: new Set() }, finalists = { E: new Set(), W: new Set() };
+  fs.forEach(f => { const rc = side(confAt(f.ru, f.yr)); if (champs[f.cc]) { champs[f.cc].add(f.champ); finalists[f.cc].add(f.champ); } if (finalists[rc]) finalists[rc].add(f.ru); });
+  const aw = [['MVP', 'MVP'], ['FMVP', 'Finals MVP'], ['DPOY', 'DPOY'], ['ROTY', 'Rookie of the Year']].map(([k, l]) => {
+    const c = { E: 0, W: 0, any: 0 }; DB.history.filter(h => inSel(Number(h.Season))).forEach(h => { const t = h[k + 'Team'] && fullTeamName(h[k + 'Team']); if (t && h[k] && h[k] !== '-') { c.any++; const sd = side(confAt(t, Number(h.Season))); if (c[sd] !== undefined) c[sd]++; } });
+    return [l, c]; }).filter(([, c]) => c.any);
+  const m = { E: { best: 0, fifty: 0, top: [], eighth: [] }, W: { best: 0, fifty: 0, top: [], eighth: [] } }; let nRec = 0;
+  standingsSeasons().filter(inSel).forEach(y => { const st = seasonStandings(y), b = [...st].sort((a, c) => c.raw - a.raw)[0]; nRec++; if (b && m[side(b.conf)]) m[side(b.conf)].best++;
+    ['EAST', 'WEST'].forEach(k => { const r = st.filter(x => x.conf === k).sort((a, c) => c.raw - a.raw), s2 = m[side(k)], pct = x => x.w / Math.max(1, x.w + x.l) * 82; if (!r.length) return;
+      s2.fifty += r.filter(x => pct(x) >= 50).length; s2.top.push(pct(r[0])); if (r.length >= 8) s2.eighth.push(pct(r[7])); }); });
+  const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+  const row = (lbl, e, w, fmt = v => v, lowWins) => { if (e === null || w === null) return ''; const ew = lowWins ? e < w : e > w, ww = lowWins ? w < e : w > e;
+    return `<div class="ew-row"><b class="${ew ? 'win' : ''}">${fmt(e)}</b><span>${lbl}</span><b class="${ww ? 'win' : ''}">${fmt(w)}</b></div>`; };
+  const e1 = avg(m.E.top), w1 = avg(m.W.top), e8 = avg(m.E.eighth), w8 = avg(m.W.eighth);
+  const decRow = d => { const x = fin.filter(f => dec(f.yr) === d), e = x.filter(f => f.cc === 'E').length, w = x.filter(f => f.cc === 'W').length, o = x.length - e - w;
+    return `<div class="ew-dec${!allOn && chosen.includes(d) ? ' sel' : ''}" role="button" tabindex="0" onclick="toggleEwDecade(${d})"><span class="ew-y">${d}s</span><span class="ew-n e">${e}</span>
+      <div class="ew-bar"><i class="e" style="flex:${e}"></i><i class="w" style="flex:${w}"></i>${o ? `<i class="o" style="flex:${o}"></i>` : ''}</div><span class="ew-n w">${w}</span></div>`; };
+  el.innerHTML = `<div class="chart-card ew-top"><div class="ew-slim"><span class="e"><b>${te}</b> East</span><span class="w">West <b>${tw}</b></span></div>
+      <div class="ew-thin"><i class="e" style="width:${te / Math.max(1, te + tw) * 100}%"></i><i class="w" style="width:${tw / Math.max(1, te + tw) * 100}%"></i></div></div>
+    <div class="ew-chips"><button type="button" class="ew-chip${allOn ? ' on' : ''}" onclick="setEwDecades([${decs.join(',')}])">All time</button>
+      ${decs.slice().reverse().map(d => `<button type="button" class="ew-chip${!allOn && chosen.includes(d) ? ' on' : ''}" onclick="toggleEwDecade(${d})">${d}s</button>`).join('')}</div>
+    <div class="player-grid ew-grid">
+      <div><div class="chart-card"><div class="chart-title">${icon('chart')} Head to Head</div>
+        <div class="ew-row ew-head"><b>East</b><span></span><b>West</b></div>
+        ${row('Titles', te, tw)}${row('Longest title run', best.E, best.W)}${row('Teams with a title', champs.E.size, champs.W.size)}${row('Teams that reached the Finals', finalists.E.size, finalists.W.size)}
+        ${aw.map(([l, c]) => row(l, c.E, c.W)).join('')}
+        ${nRec ? row('Best record in the league', m.E.best, m.W.best) + row('50-win seasons', m.E.fifty, m.W.fifty) + row('#1 Seed Average Wins', e1, w1, v => v.toFixed(1))
+          + (e8 !== null && w8 !== null ? row('#8 Seed Average Wins', e8, w8, v => v.toFixed(1)) + row('Gap from #1 to #8', e1 - e8, w1 - w8, v => v.toFixed(1), true) : '') : ''}</div></div>
+      <div><div class="chart-card"><div class="chart-title">${icon('trophy', 'ic-champ')} Titles by Decade</div><div class="ew-decs1">${decs.map(decRow).join('')}</div></div></div>
+    </div>`;
+}
