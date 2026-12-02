@@ -1406,3 +1406,20 @@ button.bd-chip:focus-visible{outline:2px solid var(--link);outline-offset:2px;}
 @media (max-width:640px){.adv span{font-size:clamp(9.5px,2.9vw,12px);letter-spacing:-.01em;}}
 .adv-grid{grid-template-columns:repeat(3,minmax(0,1fr));}
 @media (min-width:641px){.adv-grid{grid-template-columns:repeat(6,minmax(0,1fr));}}
+.adv.stat-box{border-radius:6px;padding:10px 12px;} .adv .srank{align-self:flex-start;margin-top:5px;}
+@media (max-width:640px){.adv.stat-box{padding:8px 8px;} .adv .srank{font-size:10px;padding:1px 6px;}}
+.srank-empty{visibility:hidden;}
+.stat-grid,.adv-grid{grid-auto-rows:1fr;} .stat-box .sl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+/* Phones: career stat boxes stay 3 to a row; the rank tag fits inside the box */
+@media (max-width:640px){.stat-grid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));} .stat-box{min-width:0;padding:9px 9px;}
+  .stat-box .srank{font-size:10px;padding:1px 6px;max-width:100%;white-space:nowrap;overflow:hidden;box-sizing:border-box;}}
+/* Career stat boxes the same size as the Advanced Stats boxes */
+.stat-box .srank,.adv .srank{margin-top:4px;font-size:10px;padding:1px 6px;}
+@media (max-width:640px){.stat-box,.adv.stat-box{padding:8px 8px;} .stat-box .sv,.adv b{font-size:19px;line-height:1.1;} .stat-box .sl{font-size:11px;margin-top:1px;}}
+@media (max-width:640px){.stat-box .sl,.adv span{line-height:1.25;margin-top:0;} .stat-box .srank,.adv .srank{line-height:1.4;}}
+@media (max-width:640px){.stat-box{min-height:76px;box-sizing:border-box;}}
+/* Shorter boxes: the rank tag sits in the top-right corner */
+.stat-box{position:relative;} .stat-box .srank,.adv .srank{position:absolute;top:8px;right:8px;margin:0;}
+.srank-empty{display:none;}
+@media (max-width:640px){.stat-box{min-height:0;} .stat-box .srank,.adv .srank{top:6px;right:6px;font-size:10px;padding:1px 5px;} .rk-w{display:none;}}
+.rk-w{display:none;}

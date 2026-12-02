@@ -10,7 +10,6 @@ they are still in the git history if ever needed.
 |---|---|---|
 | `v20.html` | v20: phone app, custom icon, locked table headers | player pages, compare v2, draft, legacy ranking, search, data check |
 | `v22.html` | v22: player pages, compare v2, draft, simple legacy formula, search, data check | points-system legacy formula |
-| `v97.html` | v97: player header with the main team's logo faded behind | main team picked by a points score (titles by role, awards, seasons), close calls tagged in Settings |
 | `v98.html` | v98: main team by points score, close calls tagged | Season Hub Finals banner, plain info card, stat leaders 2 per row on phones |
 | `v99.html` | v99: Season Hub Finals banner, plain info card | aligned banner names, even logos, seed + record, TBD banner, stat leaders name/team/number |
 | `v100.html` | v100: Finals banner polish, TBD banner, stat leaders name/team/number | white-6 76ers logo, Face of the Franchise by achievements with the team, Settings → Faces |
@@ -20,6 +19,7 @@ they are still in the git history if ever needed.
 | `v104.html` | v104: Hall of Fame | every active player shows a Hall of Fame chance, smaller tabs on phones |
 | `v105.html` | v105: every active player shows a Hall of Fame chance | East vs West page, Game Score and Efficiency |
 | `v106.html` | v106: East vs West, Game Score and Efficiency | Advanced Stats grouped 3 per row, full-width under Career Stats |
+| `v107.html` | v107: Advanced Stats grouped 3 per row | all-time rank badges on Per game and Advanced Stats, shorter boxes |
 
 Online: https://hong111o.github.io/2k17universe/versions/v20.html and .../versions/v22.html
 

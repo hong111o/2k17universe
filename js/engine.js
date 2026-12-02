@@ -71,6 +71,17 @@ const ADV_DEFS = [
   { key: 'ftr',    label: 'FT Rate', fmt: v => (v * 100).toFixed(1) + '%', how: 'Free-throw attempts per shot: FTA ÷ FGA' },
   { key: 'dd2r',   label: 'Dbl-Dbl Rate', fmt: v => (v * 100).toFixed(1) + '%', how: 'Share of games with a double-double: DD2 ÷ GP' },
 ];
+// All-time rank of a career number among careers of 400+ games (3P% also needs 250+ attempts);
+// only the top 20 get a tag. Game Score / Efficiency already leave out careers before 1973-74.
+const RANK_MIN_GP = 400, RANK_TOP = 20;
+function careerRank(p, key, get) {
+  const list = cached('crank|' + key, () => careerPlayers().filter(x => getNum(x.GP) >= RANK_MIN_GP && (key !== '3P%' || getNum(x['3PA']) >= 250))
+    .map(x => ({ x, v: get(x) })).filter(o => o.v !== null && o.v !== undefined && isFinite(o.v)).sort((a, b) => b.v - a.v));
+  const me = list.find(o => o.x === p); if (!me) return null;
+  const rk = list.filter(o => o.v > me.v).length + 1; return rk <= RANK_TOP ? rk : null;
+}
+// Rank tag in the box's top-right corner ("#1", plus "all-time" where there is room); none outside the top 20
+const rankTag = rk => rk ? `<div class="srank${rk <= 3 ? ' podium' : ''}" title="#${rk} all-time">#${rk}<span class="rk-w"> all-time</span></div>` : '';
 function advStats(p) {
   return cached('adv|' + p.Player, () => {
     const n = k => { const v = getNum(p[k]); return v === -Infinity ? null : v; };
