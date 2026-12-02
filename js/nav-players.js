@@ -118,12 +118,28 @@ function initOverview() {
   // One series per chart, so one color per chart
   buildRecordTabs('atr', DB.awardRecords,
     {MVP:'MVP', Champions:'Titles', FMVP:'Finals MVP', DOTY:'DPOY'}, ['bar-fill-champ']);
-  // Game Score and Efficiency per game: careers of 400+ games from 1973-74 on (earlier ones lack steals, blocks, turnovers)
-  const advBoard = (name, key) => ({ name, entries: everyPlayer().filter(p => getNum(p.GP) >= 400 && advStats(p)[key] !== null)
-    .sort((a, b) => advStats(b)[key] - advStats(a)[key]).slice(0, 20).map(p => ({ player: p.Player, value: advStats(p)[key].toFixed(1) })) });
-  buildRecordTabs('stat', [...DB.allTimeStats, advBoard('GMSC', 'gmsc'), advBoard('EFF', 'eff')],
-    {GMSC:'Game Score', EFF:'Efficiency', PTS:'Points', REB:'Rebounds', AST:'Assists', STL:'Steals', BLK:'Blocks', GP:'Games', MIN:'Minutes', FGM:'Field Goals', FTM:'Free Throws', '3PM':'3-Pointers', DD2:'Double-Doubles', TD3:'Triple-Doubles', TO:'Turnovers'},
-    ['bar-fill-pts']);
+  renderStatLeaders();
+}
+// Career Stat Leaders: Totals (from the workbook's NBA All-Time Record) or Per game (careers of 400+ games;
+// shooting % need 2,000 FG / 250 threes / 1,200 FT made; Game Score and Efficiency from 1973-74 on)
+let statLeaderMode = 'total';
+function setStatLeaderMode(m) { statLeaderMode = m; renderStatLeaders(); }
+function renderStatLeaders() {
+  const seg = document.getElementById('statMode');
+  if (seg) seg.innerHTML = [['total', 'Totals'], ['avg', 'Per game']].map(([k, l]) => `<button class="${statLeaderMode === k ? 'active' : ''}" onclick="setStatLeaderMode('${k}')">${l}</button>`).join('');
+  if (statLeaderMode === 'total') return buildRecordTabs('stat', DB.allTimeStats,
+    {PTS:'Points', REB:'Rebounds', AST:'Assists', STL:'Steals', BLK:'Blocks', GP:'Games', MIN:'Minutes', FGM:'Field Goals', FTM:'Free Throws', '3PM':'3-Pointers', DD2:'Double-Doubles', TD3:'Triple-Doubles', TO:'Turnovers'}, ['bar-fill-pts']);
+  const num = k => x => { const v = getNum(x[k]); return v === -Infinity ? null : v; };
+  const board = (name, key, get, fmt) => ({ name, entries: careerPlayers().filter(x => qualifies(x, key)).map(x => ({ x, v: get(x) }))
+    .filter(o => o.v !== null && o.v !== undefined && isFinite(o.v)).sort((a, b) => b.v - a.v).slice(0, 20).map(o => ({ player: o.x.Player, value: fmt(o.v) })) });
+  const one = v => v.toFixed(1), pct = v => v.toFixed(1) + '%';
+  buildRecordTabs('stat', [
+    board('PPG', 'pgPTS', x => perGame(x, 'PTS'), one), board('RPG', 'pgREB', x => perGame(x, 'REB'), one), board('APG', 'pgAST', x => perGame(x, 'AST'), one),
+    board('SPG', 'pgSTL', x => perGame(x, 'STL'), one), board('BPG', 'pgBLK', x => perGame(x, 'BLK'), one), board('STOCKS', 'advstocks', x => advStats(x).stocks, one),
+    board('MPG', 'pgMIN', x => perGame(x, 'MIN'), one),
+    board('FG%', 'FG%', num('FG%'), pct), board('3P%', '3P%', num('3P%'), pct), board('FT%', 'FT%', num('FT%'), pct),
+    board('GMSC', 'advgmsc', x => advStats(x).gmsc, one), board('EFF', 'adveff', x => advStats(x).eff, one),
+  ], { PPG: 'Points', RPG: 'Rebounds', APG: 'Assists', SPG: 'Steals', BPG: 'Blocks', STOCKS: 'Stocks', MPG: 'Minutes', 'FG%': 'FG%', '3P%': '3P%', 'FT%': 'FT%', GMSC: 'Game Score', EFF: 'Efficiency' }, ['bar-fill-pts']);
 }
 
 // Tab row + top-20 bar chart per category, used for award and stat records.

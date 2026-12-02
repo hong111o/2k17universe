@@ -65,7 +65,7 @@ const ADV_DEFS = [
   { key: 'eff',    label: 'Efficiency',      fmt: v => v.toFixed(1), how: 'Per game: points + rebounds + assists + steals + blocks − missed field goals − missed free throws − turnovers. Not shown for careers that started before 1973-74.' },
   { key: 'ts',     label: 'True Shooting', fmt: v => (v * 100).toFixed(1) + '%', how: 'Points ÷ (2 × (FGA + 0.44 × FTA)): scoring efficiency counting 3s and free throws' },
   { key: 'efg',    label: 'Effective FG',  fmt: v => (v * 100).toFixed(1) + '%', how: '(FGM + 0.5 × 3PM) ÷ FGA: field goals with 3s worth 1.5' },
-  { key: 'stocks', label: 'Stl + Blk', fmt: v => v.toFixed(1), how: 'Steals plus blocks per game' },
+  { key: 'stocks', label: 'Stocks', fmt: v => v.toFixed(1), how: 'Stocks: steals plus blocks per game' },
   { key: 'astTo',  label: 'Ast / TO', fmt: v => v.toFixed(2), how: 'Assists per game ÷ turnovers per game' },
   { key: 'par3',   label: '3PA Rate', fmt: v => (v * 100).toFixed(1) + '%', how: 'Share of shots taken from three: 3PA ÷ FGA' },
   { key: 'ftr',    label: 'FT Rate', fmt: v => (v * 100).toFixed(1) + '%', how: 'Free-throw attempts per shot: FTA ÷ FGA' },
@@ -74,8 +74,11 @@ const ADV_DEFS = [
 // All-time rank of a career number among careers of 400+ games (3P% also needs 250+ attempts);
 // only the top 20 get a tag. Game Score / Efficiency already leave out careers before 1973-74.
 const RANK_MIN_GP = 400, RANK_TOP = 20;
+// Shooting % need enough makes, the NBA's own rule for career leaders: 2,000 field goals, 250 threes, 1,200 free throws
+const PCT_MIN = { 'FG%': ['FGM', 2000], '3P%': ['3PM', 250], 'FT%': ['FTM', 1200] };
+function qualifies(x, key) { if (getNum(x.GP) < RANK_MIN_GP) return false; const m = PCT_MIN[key]; return !m || getNum(x[m[0]]) >= m[1]; }
 function careerRank(p, key, get) {
-  const list = cached('crank|' + key, () => careerPlayers().filter(x => getNum(x.GP) >= RANK_MIN_GP && (key !== '3P%' || getNum(x['3PA']) >= 250))
+  const list = cached('crank|' + key, () => careerPlayers().filter(x => qualifies(x, key))
     .map(x => ({ x, v: get(x) })).filter(o => o.v !== null && o.v !== undefined && isFinite(o.v)).sort((a, b) => b.v - a.v));
   const me = list.find(o => o.x === p); if (!me) return null;
   const rk = list.filter(o => o.v > me.v).length + 1; return rk <= RANK_TOP ? rk : null;
