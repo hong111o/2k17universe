@@ -1518,3 +1518,17 @@ button.bd-chip:focus-visible{outline:2px solid var(--link);outline-offset:2px;}
 .hr-aw{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin-top:4px;padding-left:0;color:var(--ink-2);}
 .hr-aw em{font-style:normal;font-weight:700;color:var(--ink-3);font-size:11px;margin-right:2px;}
 .stand-seg button{font-size:13px;padding:6px 14px;}
+
+/* Decade Teams: one decade at a time */
+.decade-one{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start;}
+.decade-side{margin:0;}
+.decade-pick{display:grid;grid-template-columns:56px minmax(0,1fr);column-gap:10px;row-gap:1px;cursor:pointer;border-radius:8px;padding:8px 10px;border-bottom:1px solid var(--line);}
+.decade-pick:last-child{border-bottom:0;}
+.decade-pick b{grid-row:span 2;font-family:var(--font-display);font-size:18px;align-self:center;}
+.dp-era{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.dp-top{font-size:13px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;} .dp-top em{font-style:normal;margin-left:4px;}
+.decade-pick:hover{background:var(--surface-2);} .decade-pick.on{background:var(--surface-2);box-shadow:inset 3px 0 0 var(--link);}
+@media (max-width:1000px){.decade-one{grid-template-columns:1fr;} .decade-side{display:none;}}
+.decade-nav{display:flex;gap:8px;margin-bottom:14px;}
+.decade-nav select{flex:1;min-width:0;}
+.decade-one .decade-card{min-height:0;}

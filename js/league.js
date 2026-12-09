@@ -1046,9 +1046,22 @@ function decadeInfoItem(label, vals) {
     <div class="di-val">${validVals.map(v=>formatDecadeVal(v)).join('')}</div>
   </div>`;
 }
+// One decade at a time, newest first, with older / newer arrows
+const decadeState = { i: 0 };
+function setDecade(i) { decadeState.i = Number(i); initDecades(); }
 function initDecades() {
-  // Newest decade first
-  document.getElementById('decadeGrid').innerHTML = [...DB.decades].sort((a, b) => (decadeStart(b) || 0) - (decadeStart(a) || 0)).map(d => {
+  const el = document.getElementById('decadeGrid'); if (!el) return;
+  const list = [...DB.decades].sort((a, b) => (decadeStart(b) || 0) - (decadeStart(a) || 0));
+  if (!list.length) { el.innerHTML = ''; return; }
+  const i = decadeState.i = Math.min(Math.max(decadeState.i, 0), list.length - 1);
+  const nav = `<div class="season-nav decade-nav"><button class="icon-btn" onclick="setDecade(${i + 1})" ${i === list.length - 1 ? 'disabled' : ''} aria-label="Older decade">←<span class="nav-word"> Older</span></button>
+    <select onchange="setDecade(this.value)" aria-label="Decade">${list.map((d, j) => `<option value="${j}"${j === i ? ' selected' : ''}>${d.decade}${d.era ? ' — ' + d.era : ''}</option>`).join('')}</select>
+    <button class="icon-btn" onclick="setDecade(${i - 1})" ${i === 0 ? 'disabled' : ''} aria-label="Newer decade"><span class="nav-word">Newer </span>→</button></div>`;
+  // Side list (desktop): every decade with its Glory Score leader
+  const side = `<div class="chart-card rb-card decade-side"><div class="chart-title">${icon('calendar')} All Decades</div>${list.map((d, j) => {
+    const st = decadeStart(d), top = st === null || isNaN(st) ? null : decadeRace(Math.min(st + 9, DB.latestSeason || st + 9)).list[0];
+    return `<div class="decade-pick${j === i ? ' on' : ''}" role="button" tabindex="0" onclick="if(!event.target.closest('a'))setDecade(${j})" onkeydown="if(event.key==='Enter')setDecade(${j})"><b>${String(d.decade).replace(/\s*Era$/i, '')}</b><span class="dp-era">${d.era || ''}</span>${top ? `<span class="dp-top">${nameLink(top.p.Player)} <em>${top.score}</em></span>` : ''}</div>`; }).join('')}</div>`;
+  el.innerHTML = `<div class="decade-main">` + nav + [list[i]].map(d => {
     const chip = (name, cls, posLabel) => {
       const p = resolvePlayer(name);
       const click = p ? ` onclick="openPlayerModal('${jsArg(p.Player)}')"` : '';
@@ -1071,5 +1084,5 @@ function initDecades() {
         return r.length ? `<div class="dc-glory"><div class="dc-glory-list"><span class="dc-glory-k">Glory Score</span>${r.slice(0, 3).map((e, i) => `<span><b>${i + 1}</b> ${nameLink(e.p.Player)} <em>${e.score}</em></span>`).join('')}</div></div>` : ''; })()}
       ${infoHtml ? `<div class="decade-info">${infoHtml}</div>` : ''}
     </div>`;
-  }).join('');
+  }).join('') + `</div>` + side;
 }
