@@ -1426,3 +1426,24 @@ button.bd-chip:focus-visible{outline:2px solid var(--link);outline-offset:2px;}
 /* Last 10 Seasons: bar height true to wins (82 = full), labels outside the bar area */
 .th-bars{--bh:110px;height:auto;} .th-bar{height:auto;} .th-bar i{flex:none;height:calc(var(--bh) * var(--h,0));}
 @media (max-width:640px){.th-bars{--bh:90px;height:auto;}}
+
+/* Draft class rankings */
+.dc-line{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:0 0 12px;font-size:14px;color:var(--ink-2);}
+.dc-line b{font-family:var(--font-display);font-size:18px;color:var(--ink);}
+.dc-line span{color:var(--ink-3);margin-left:auto;}
+.dc-row{cursor:pointer;}
+.dc-row:hover .rb-main{color:var(--accent);}
+.dc-names{font-weight:500;color:var(--ink-2);margin-left:8px;}
+@media (max-width:700px){.dc-line span{margin-left:0;width:100%;}}
+.dr-tabs{display:flex;width:max-content;max-width:100%;}
+.dr-tabs button{font-size:13px;padding:7px 14px;}
+.dr-cols{columns:2 380px;column-gap:32px;} .dr-cols .rb-row{break-inside:avoid;}
+.dr-pager{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:14px;font-weight:700;color:var(--ink-2);font-variant-numeric:tabular-nums;}
+@media (max-width:700px){
+  .dr-tabs{display:grid;grid-template-columns:repeat(3,1fr);width:100%;border-radius:12px;}
+  .dr-tabs button{padding:9px 4px;font-size:12.5px;white-space:nowrap;border-bottom:1px solid var(--line);}
+  .dr-tabs button:nth-child(n+4){border-bottom:none;}
+  #draftContent .stats-cards{grid-template-columns:1fr 1fr;gap:10px;}
+  #draftContent .stat-card .value{font-size:28px;}
+  #draftContent .stat-card .value-name{font-size:18px;}
+}
