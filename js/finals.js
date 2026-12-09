@@ -63,10 +63,21 @@ function finalsByFranchise() {
   });
 }
 
-const finalsState = { filter: 'all', q: '', shown: 20 };
-function setFinalsFilter(f) { finalsState.filter = f; finalsState.shown = 20; renderFinals(); }
-function onFinalsSearch(v) { finalsState.q = v.toLowerCase(); finalsState.shown = 20; renderFinalsList(); }
-function moreFinals() { finalsState.shown += 30; renderFinalsList(); }
+// Finals page: tabs, 10 rows a page
+const FINALS_PAGE = 10;
+const finalsState = { tab: 'all', q: '', page: 0 };
+function setFinalsTab(t) { finalsState.tab = t; finalsState.page = 0; renderFinals(); }
+function setFinalsFilter(f) { setFinalsTab(f === 'upsets' ? 'upsets' : 'all'); }
+function onFinalsSearch(v) { finalsState.q = v.toLowerCase(); finalsState.page = 0; renderFinalsList(); }
+function setFinalsPage(d) {
+  finalsState.page += d; renderFinalsList();
+  const t = document.querySelector('#finalsContent .fx-tabs'); if (t && t.getBoundingClientRect().top < 0) scrollTo({ top: scrollY + t.getBoundingClientRect().top - 140 });
+}
+function finalsPager(pages) {
+  return pages > 1 ? `<div class="dr-pager"><button class="icon-btn" onclick="setFinalsPage(-1)" ${finalsState.page ? '' : 'disabled'} aria-label="Previous page">←<span class="nav-word"> Prev</span></button>
+    <span>${finalsState.page + 1} / ${pages}</span>
+    <button class="icon-btn" onclick="setFinalsPage(1)" ${finalsState.page < pages - 1 ? '' : 'disabled'} aria-label="Next page"><span class="nav-word">Next </span>→</button></div>` : '';
+}
 
 // Star chips for one side of a Finals, each with the role the legacy score gives it
 function finalsStars(list, yr, roleMap) {
@@ -76,66 +87,69 @@ function finalsStars(list, yr, roleMap) {
     return `<span class="fx-star">${nameLink(s.name, { season: yr })}${s.r !== null ? ` <b>${s.r}</b>` : ''}${role ? `<i>${role.label}</i>` : ''}</span>`;
   }).join('');
 }
+// One team's record and star power, shown beside its name
+function finalsMeta(f, power, rec) {
+  if (!(f.cs.length && f.rs.length) && !rec) return '';
+  return `<div class="fx-meta">${rec ? `<b>${rec.w}-${rec.l}</b>` : ''}${f.cs.length && f.rs.length ? `<span>star power ${power}</span>` : ''}</div>`;
+}
 function finalsCard(f) {
   return `<div class="fx-card${f.upset ? ' fx-upset' : ''}">
-    <div class="fx-head"><span class="fx-season">${seasonLink(f.yr)}</span>${f.upset ? `<span class="fx-badge" title="The runner-up was the favorite by ${f.upset} (half star power, half record)">Upset</span>` : ''}${f.cs.length && f.rs.length ? `<span class="fx-power" title="Star power: each listed star adds their rating above 80, the 3rd star half">star power ${f.cp} vs ${f.rp}${f.cr && f.rr ? ` · ${f.cr.w}-${f.cr.l} vs ${f.rr.w}-${f.rr.l}` : ''}</span>` : ''}<span class="fx-score">${f.h.Finals || ''}</span></div>
+    <div class="fx-head" onclick="if(!event.target.closest('a'))this.parentNode.classList.toggle('open')"><span class="fx-season">${seasonLink(f.yr)}</span>${f.upset ? `<span class="fx-badge" title="The runner-up was the favorite by ${f.upset} (half star power, half record)">Upset</span>` : ''}<span class="fx-score">${f.h.Finals || ''}</span><span class="fx-caret" aria-hidden="true"></span></div>
     <div class="fx-sides">
-      <div class="fx-side fx-win"><div class="fx-team">${icon('trophy', 'ic-champ')} ${teamIn(f.champ, f.yr)}</div><div class="fx-stars">${finalsStars(f.cs, f.yr, 'roles')}</div>
+      <div class="fx-side fx-win">${finalsMeta(f, f.cp, f.cr)}<div class="fx-team">${icon('trophy', 'ic-champ')} ${teamIn(f.champ, f.yr)}</div><div class="fx-stars">${finalsStars(f.cs, f.yr, 'roles')}</div>
         ${f.fmvp ? `<div class="fx-fmvp">Finals MVP · ${nameLink(f.fmvp, { season: f.yr })}</div>` : ''}</div>
-      <div class="fx-side fx-lose"><div class="fx-team">${icon('trophy', 'ic-silver')} ${teamIn(f.ru, f.yr)}</div><div class="fx-stars">${finalsStars(f.rs, f.yr, 'ruRoles')}</div></div>
+      <div class="fx-side fx-lose">${finalsMeta(f, f.rp, f.rr)}<div class="fx-team">${icon('trophy', 'ic-silver')} ${teamIn(f.ru, f.yr)}</div><div class="fx-stars">${finalsStars(f.rs, f.yr, 'ruRoles')}</div></div>
     </div></div>`;
 }
 function finalsMatches(f) {
   const q = finalsState.q;
-  if (finalsState.filter === 'upsets' && !f.upset) return false;
+  if (finalsState.tab === 'upsets' && !f.upset) return false;
   if (!q) return true;
   return String(f.yr).includes(q) || seasonLabel(f.yr).includes(q) || [f.champ, f.ru].some(t => t.toLowerCase().includes(q)) ||
     [...f.cs, ...f.rs].some(s => s.name.toLowerCase().includes(q)) || String(f.h.Finals || '').toLowerCase().includes(q);
 }
-function renderFinalsList() {
-  const list = finalsData().filter(finalsMatches), shown = list.slice(0, finalsState.shown);
-  document.getElementById('finalsCount').textContent = `${list.length} Finals`;
-  document.getElementById('finalsList').innerHTML = shown.map(finalsCard).join('') +
-    (list.length > shown.length ? `<button class="icon-btn fx-more" onclick="moreFinals()">Show more (${list.length - shown.length} left)</button>` : '') +
-    (list.length ? '' : '<p class="muted">No Finals match.</p>');
-}
-function renderFinals() {
-  const all = finalsData();
-  if (!all.length) { document.getElementById('finalsContent').innerHTML = '<p class="muted">No Finals in NBA History yet.</p>'; return; }
-  const upsets = all.filter(f => f.upset), riv = finalsRivalries(), mu = finalsMatchups(), fr = finalsByFranchise();
-  const hasRu = all.some(f => f.rs.length);
-  const tile = (label, value, sub) => `<div class="stat-card"><div class="label">${label}</div><div class="value value-name">${value}</div><div class="sub">${sub || '&nbsp;'}</div></div>`;
-  const biggest = [...upsets].sort((a, b) => b.upset - a.upset || b.yr - a.yr)[0];
+// The current tab's rows: Finals cards, or one of the ranked lists
+function finalsTabRows() {
   const rivRow = e => { const [a, b] = [e.x, e.y]; return `<div class="rb-row"><span class="rb-rank">${e.n}</span><span class="rb-main">${nameLink(a)} <span class="muted">vs</span> ${nameLink(b)}</span>
     <span class="rb-val">${e.wins[a]}–${e.wins[b]}</span><span class="rb-sub">${e.yrs.slice().sort((p, q) => p - q).map(y => seasonLink(y)).join(', ')}</span></div>`; };
   const muRow = e => `<div class="rb-row"><span class="rb-rank">${e.n}</span><span class="rb-main">${teamLink(e.x, teamCode(e.x))} <span class="muted">vs</span> ${teamLink(e.y, teamCode(e.y))}</span>
     <span class="rb-val">${e.wins[e.x]}–${e.wins[e.y]}</span><span class="rb-sub">last met ${seasonLabel(Math.max(...e.yrs))}</span></div>`;
+  const t = finalsState.tab;
+  if (t === 'rivals') return { title: `${icon('people')} Finals Rivalries`, rows: finalsRivalries().map(rivRow), none: 'No two stars have met twice yet.' };
+  if (t === 'matchups') return { title: `${icon('trophy', 'ic-champ')} Most Common Finals`, rows: finalsMatchups().map(muRow), none: 'No repeat matchups yet.' };
+  if (t === 'teams') return { title: `${icon('list')} Finals Record by Franchise`, rows: finalsByFranchise().map((r, i) => `<div class="rb-row"><span class="rb-rank">${i + 1}</span><span class="rb-main">${teamLink(r.team)}</span><span class="rb-val">${r.w}–${r.l}</span><span class="rb-sub">${r.w + r.l} Finals</span></div>`), none: 'No Finals yet.' };
+  return { cards: true, rows: finalsData().filter(finalsMatches).map(finalsCard), none: 'No Finals match.' };
+}
+function renderFinalsList() {
+  const el = document.getElementById('finalsList'); if (!el) return;
+  const { cards, title, rows, none } = finalsTabRows(), pages = Math.max(1, Math.ceil(rows.length / FINALS_PAGE));
+  finalsState.page = Math.min(Math.max(finalsState.page, 0), pages - 1);
+  const page = rows.slice(finalsState.page * FINALS_PAGE, (finalsState.page + 1) * FINALS_PAGE).join('') || `<p class="muted">${none}</p>`;
+  const cnt = document.getElementById('finalsCount'); if (cnt) cnt.textContent = `${rows.length} Finals`;
+  el.innerHTML = (cards ? `<div class="fx-list">${page}</div>` : `<div class="chart-card rb-card fx-rank"><div class="chart-title">${title}</div>${page}</div>`) + finalsPager(pages);
+}
+function renderFinals() {
+  const all = finalsData();
+  if (!all.length) { document.getElementById('finalsContent').innerHTML = '<p class="muted">No Finals in NBA History yet.</p>'; return; }
+  const upsets = all.filter(f => f.upset), riv = finalsRivalries(), mu = finalsMatchups();
+  const hasRu = all.some(f => f.rs.length);
+  const tile = (label, value, sub) => `<div class="stat-card"><div class="label">${label}</div><div class="value value-name">${value}</div><div class="sub">${sub || '&nbsp;'}</div></div>`;
+  const biggest = [...upsets].sort((a, b) => b.upset - a.upset || b.yr - a.yr)[0];
+  const tabs = [['all', 'All'], ...(hasRu ? [['upsets', 'Upsets'], ['rivals', 'Rivals']] : []), ['matchups', 'Matchups'], ['teams', 'Teams']];
+  if (!tabs.some(t => t[0] === finalsState.tab)) finalsState.tab = 'all';
+  const listTab = finalsState.tab === 'all' || finalsState.tab === 'upsets';
   document.getElementById('finalsContent').innerHTML = `
-    <div class="stats-cards">
+    <div class="stats-cards fx-tiles">
       ${tile('Finals played', all.length, `${seasonLabel(all[all.length - 1].yr)} to ${seasonLabel(all[0].yr)}`)}
-      ${hasRu ? tile('Upsets', upsets.length, biggest ? `biggest: ${seasonLabel(biggest.yr)}, ${teamCode(biggest.champ)} over ${teamCode(biggest.ru)} (runner-up favored by ${biggest.upset})` : '') : ''}
+      ${hasRu ? tile('Upsets', upsets.length, biggest ? `biggest: ${seasonLabel(biggest.yr)}, ${teamCode(biggest.champ)} over ${teamCode(biggest.ru)}` : '') : ''}
       ${mu[0] ? tile('Most common Finals', `${teamCode(mu[0].x)} vs ${teamCode(mu[0].y)}`, `${mu[0].n} times`) : ''}
       ${riv[0] ? (() => { const sx = riv[0].x.split(' ').pop(), sy = riv[0].y.split(' ').pop(), same = sx === sy;
         return tile('Top Finals rivalry', same ? `${riv[0].x} vs ${riv[0].y}` : `${sx} vs ${sy}`, `${riv[0].n} Finals, ${riv[0].wins[riv[0].x]}–${riv[0].wins[riv[0].y]}`); })() : ''}
     </div>
-    <div class="player-grid fx-grid list-side">
-      <div>
-        <div class="toolbar fx-toolbar"><div class="search-wrap"><span class="icon"><svg class="ic"><use href="#i-search"/></svg></span><input type="text" placeholder="Search season, team, player..." value="${finalsState.q}" oninput="onFinalsSearch(this.value)" aria-label="Search Finals"></div>
-          <div class="seg">${[['all', 'All Finals'], ['upsets', 'Upsets']].map(([k, l]) => `<button class="${finalsState.filter === k ? 'active' : ''}" onclick="setFinalsFilter('${k}')">${l}</button>`).join('')}</div></div>
-        <div class="muted fx-count" id="finalsCount"></div>
-        <div id="finalsList" class="fx-list"></div>
-      </div>
-      <div>
-        ${hasRu ? `<div class="chart-card rb-card"><div class="chart-title">${icon('people')} Finals Rivalries</div>
-          <p class="muted fx-note">Each team's top star against the other's, met in two or more Finals, with each one's wins.</p>
-          ${riv.length ? riv.slice(0, 15).map(rivRow).join('') : '<p class="muted">No two stars have met twice yet.</p>'}</div>` : ''}
-        <div class="chart-card rb-card"><div class="chart-title">${icon('trophy', 'ic-champ')} Most Common Finals</div>
-          ${mu.slice(0, 10).map(muRow).join('') || '<p class="muted">No repeat matchups yet.</p>'}</div>
-        <div class="chart-card rb-card"><div class="chart-title">${icon('list')} Finals Record by Franchise</div>
-          ${fr.slice(0, 15).map((r, i) => `<div class="rb-row"><span class="rb-rank">${i + 1}</span><span class="rb-main">${teamLink(r.team)}</span><span class="rb-val">${r.w}–${r.l}</span><span class="rb-sub">${r.w + r.l} Finals</span></div>`).join('')}</div>
-        ${hasRu ? `<p class="muted fx-note">Star power: each listed star adds the points they're rated above 80 (a 95 adds 15); the 3rd star counts half. Favorite edge = half the star power gap + half the regular-season win gap (stars only when there's no team record). Upset: the runner-up was favored by ${UPSET_EDGE} or more.</p>` : ''}
-      </div>
-    </div>`;
+    <div class="seg dr-tabs fx-tabs" style="--n:${tabs.length}">${tabs.map(([k, l]) => `<button class="${finalsState.tab === k ? 'active' : ''}" onclick="setFinalsTab('${k}')">${l}</button>`).join('')}</div>
+    ${listTab ? `<div class="toolbar fx-toolbar"><div class="search-wrap"><span class="icon"><svg class="ic"><use href="#i-search"/></svg></span><input type="text" placeholder="Search season, team, player..." value="${finalsState.q}" oninput="onFinalsSearch(this.value)" aria-label="Search Finals"></div>
+      <span class="muted fx-count" id="finalsCount"></span></div>` : ''}
+    <div id="finalsList"></div>`;
   renderFinalsList();
 }
 
