@@ -1441,9 +1441,15 @@ button.bd-chip:focus-visible{outline:2px solid var(--link);outline-offset:2px;}
 .dr-pager{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:14px;font-weight:700;color:var(--ink-2);font-variant-numeric:tabular-nums;}
 @media (max-width:700px){
   .dr-tabs{display:grid;grid-template-columns:repeat(3,1fr);width:100%;border-radius:12px;}
-  .dr-tabs button{padding:9px 4px;font-size:12.5px;white-space:nowrap;border-bottom:1px solid var(--line);}
-  .dr-tabs button:nth-child(n+4){border-bottom:none;}
+  .dr-tabs button{padding:9px 4px;font-size:12.5px;white-space:nowrap;}
+  .dr-tabs button:nth-child(n+4){border-top:1px solid var(--line);}
   #draftContent .stats-cards{grid-template-columns:1fr 1fr;gap:10px;}
   #draftContent .stat-card .value{font-size:28px;}
   #draftContent .stat-card .value-name{font-size:18px;}
 }
+.rec-tabs{margin-bottom:14px;}
+#recordsContent .rb-section-sub{margin:0 0 4px;}
+#recordsContent .rb-grid{margin-top:8px;}
+.rb-paged{display:flex;flex-direction:column;}
+.rb-paged .dr-pager{margin-top:auto;padding-top:12px;}
+.rb-paged .dr-pager .icon-btn{min-width:44px;}

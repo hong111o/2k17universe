@@ -35,7 +35,7 @@ const { chromium, devices } = require(process.argv[2] + '/node_modules/playwrigh
     await p.reload(); await p.waitForSelector('#app', { state: 'visible', timeout: 60000 }); await p.waitForTimeout(600);
     R[label + ' team after reload'] = await p.evaluate(() => document.getElementById('sec-team').classList.contains('active') && teamState.t);
     // Dynasties
-    await p.evaluate(() => showSection('records')); await p.waitForTimeout(400);
+    await p.evaluate(() => { showSection('records'); setRecTab('rb-dynasties'); }); await p.waitForTimeout(400);
     R[label + ' dyn'] = (await p.locator('#rb-dynasties').innerText()).replace(/\n+/g, ' | ').slice(0, 900);
     await p.locator('#rb-dynasties').screenshot({ path: `${out}/v30-dyn-${label}.png` });
     // Slider

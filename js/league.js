@@ -641,7 +641,30 @@ function withRanks(items, valueOf) {
     .map((it, i, arr) => ({ ...it, rank: it.rank ?? arr.slice(0, i).reverse().find(x => x.rank)?.rank }));
 }
 // show: rows after this many are extras, shown only when the card has room beside a taller one
+// Record Book: one section at a time, 10 rows per card with a pager
+const REC_PAGE = 10, recState = { tab: null };
+let recordPaging = false;
+function rbPage(btn, d) {
+  const card = btn.closest('.rb-card'), rows = [...card.querySelectorAll(':scope > .rb-row')], pages = Math.ceil(rows.length / REC_PAGE);
+  const pg = Math.min(Math.max(0, Number(card.dataset.page || 0) + d), pages - 1); card.dataset.page = pg;
+  rows.forEach((r, i) => r.hidden = Math.floor(i / REC_PAGE) !== pg);
+  const [prev, label, next] = card.querySelector('.dr-pager').children;
+  prev.disabled = pg === 0; next.disabled = pg === pages - 1; label.textContent = `${pg + 1} / ${pages}`;
+}
+function setRecTab(id) {
+  recState.tab = id;
+  document.querySelectorAll('#recordsContent .rb-section').forEach(s => s.hidden = s.id !== id);
+  document.querySelectorAll('#recordsContent .rec-tabs button').forEach(b => b.classList.toggle('active', b.dataset.id === id));
+  queueBalance();
+}
 function recordCard(title, rows, note, empty, show = Infinity) {
+  if (recordPaging) {
+    const pages = Math.ceil(rows.length / REC_PAGE);
+    const body = rows.length ? rows.map((r, i) => `<div class="rb-row"${i >= REC_PAGE ? ' hidden' : ''}>
+      <span class="rb-rank">${r.rank ?? ''}</span><span class="rb-main">${r.main}</span><span class="rb-val">${r.val}</span>${r.sub ? `<span class="rb-sub">${r.sub}</span>` : ''}</div>`).join('') : `<p class="muted">${empty || 'Nothing recorded yet.'}</p>`;
+    const pager = pages > 1 ? `<div class="dr-pager"><button class="icon-btn" onclick="rbPage(this,-1)" disabled aria-label="Previous page">←</button><span>1 / ${pages}</span><button class="icon-btn" onclick="rbPage(this,1)" aria-label="Next page">→</button></div>` : '';
+    return `<div class="chart-card rb-card rb-paged"><div class="chart-title">${title}</div>${body}${pager}</div>`;
+  }
   const body = rows.length ? rows.map((r, i) => `<div class="rb-row${i >= show ? ' fill-x' : ''}"${i >= show ? ' hidden' : ''}>
       <span class="rb-rank">${r.rank ?? ''}</span>
       <span class="rb-main">${r.main}</span>
@@ -680,8 +703,10 @@ function renderRecords() {
   const finalsYrs = finals.map(f => f.yr);
   const histSpan = finalsYrs.length ? `${seasonLabel(Math.min(...finalsYrs))} to ${seasonLabel(Math.max(...finalsYrs))}` : '';
   const teamSpan = yrs.length ? `${seasonLabel(yrs[0])} to ${seasonLabel(yrs[yrs.length-1])}` : '';
-  const out = [];
-  const section = (title, sub, cards) => out.push(`<div class="rb-section" id="rb-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}"><div class="rb-section-title">${title}</div>${sub ? `<div class="rb-section-sub">${sub}</div>` : ''}<div class="rb-grid">${cards.join('')}</div></div>`);
+  const out = [], tabs = [];
+  recordPaging = true;
+  const section = (title, sub, cards) => { const id = 'rb-' + title.toLowerCase().replace(/[^a-z0-9]+/g, '-'); tabs.push([id, title]);
+    out.push(`<div class="rb-section" id="${id}">${sub ? `<div class="rb-section-sub">${sub}</div>` : ''}<div class="rb-grid">${cards.join('')}</div></div>`); };
   const resultIcon = (team, yr) => { const f = finals.find(x => x.yr === yr); return ' ' + resultMark(f?.champ === team, f?.ru === team, false); };
 
   // ----- Team seasons
@@ -851,7 +876,10 @@ function renderRecords() {
   const mostFinals = Object.entries(appear).sort((x,y) => (y[1].w + y[1].l) - (x[1].w + x[1].l))[0];
   if (mostFinals) homeHighlights.push({ label: 'Most Finals appearances', main: teamLink(mostFinals[0]), val: `${mostFinals[1].w + mostFinals[1].l}`, sub: `${mostFinals[1].w} won · ${mostFinals[1].l} lost` });
 
-  document.getElementById('recordsContent').innerHTML = out.join('');
+  recordPaging = false;
+  if (!tabs.some(([id]) => id === recState.tab)) recState.tab = tabs[0]?.[0];
+  document.getElementById('recordsContent').innerHTML = `<div class="seg stat-tabs dr-tabs rec-tabs">${tabs.map(([id, t]) => `<button data-id="${id}" onclick="setRecTab('${id}')">${t}</button>`).join('')}</div>` + out.join('');
+  setRecTab(recState.tab);
 }
 
 // =====================================================================

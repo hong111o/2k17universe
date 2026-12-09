@@ -47,9 +47,10 @@ const { chromium } = require(process.argv[2] + '/node_modules/playwright');
   r.droughts = (await card('Longest Playoff Droughts')).slice(0, 160);
   r.matchups = (await card('Most Common Finals Matchups')).slice(0, 160);
   await p.screenshot({ path: out + '/v16-records.png' });
-  await p.locator('.rb-section').nth(1).screenshot({ path: out + '/v16-records-streaks.png' });
+  await p.evaluate(() => setRecTab('rb-streaks')); await settle();
+  await p.locator('#rb-streaks').screenshot({ path: out + '/v16-records-streaks.png' });
   // season link from record book
-  await p.locator('#recordsContent .season-link').first().click(); await settle();
+  await p.locator('#recordsContent .season-link:visible').first().click(); await settle();
   r.fromRecord = await txt('#seasonTitle');
   // team popup season link
   await p.evaluate(() => { openTeamModal('Toronto Raptors'); setTeamTab('seasons'); }); await settle();
