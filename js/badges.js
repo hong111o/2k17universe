@@ -422,24 +422,46 @@ function badgeLevelFilter(btn) {
   hideBadgeTip();
   card.querySelectorAll('.bd-chips > [data-lv]').forEach(c => c.hidden = lv && Number(c.dataset.lv) !== lv);
 }
-// Badges page: every badge, its levels and how many players reach each
-const badgeState = { group: '', open: null };
+// Badges page: category tabs, 10 badges per page; tap a badge for its holders
+const BADGE_PAGE = 10;
+const badgeState = { group: '', open: null, page: 0, rank: 'all', view: 'list' };
+// Page tabs: the badge categories folded into five
+const BADGE_TABS = [['Offense', ['Scoring', 'Shooting', 'Playmaking']], ['Defense', ['Rebounding', 'Defense']], ['All-Around', ['All-Around', 'Durability']], ['Honors', ['Honors', 'Titles', 'Season Feats']], ['Legacy', ['Legacy']]];
+const badgeTabOf = g => (BADGE_TABS.find(t => t[1].includes(g)) || [g])[0];
+function setBadgeView(v) { badgeState.view = v; renderBadges(); }
+function setBadgeRank(r) { badgeState.rank = r; renderBadges(); }
+function setBadgeGroup(g) { badgeState.group = g; badgeState.page = 0; badgeState.open = null; renderBadges(); }
+function setBadgePage(d) {
+  badgeState.page += d; badgeState.open = null; renderBadges();
+  const t = document.querySelector('#badgesContent .bd-groups'); if (t && t.getBoundingClientRect().top < 0) scrollTo({ top: scrollY + t.getBoundingClientRect().top - 140 });
+}
 function renderBadges() {
   const H = badgeHolders(), el = document.getElementById('badgesContent'); if (!el) return;
-  const groups = BADGE_GROUPS.filter(g => activeBadges().some(b => b.group === g));
-  const shown = activeBadges().filter(b => !badgeState.group || b.group === badgeState.group);
-  // Players with the most badges, weighted by level
-  const top = everyPlayer().map(p => { const l = playerBadges(p); return { p, n: l.length, score: l.reduce((a, x) => a + (x.lv === 5 ? 0 : x.lv), 0), leg: l.filter(x => x.lv === 4).length, grand: l.filter(x => x.lv === 5).length }; })
-    .sort((a, b) => b.score - a.score || b.leg - a.leg).slice(0, 10);
-  el.innerHTML = `<div class="player-grid"><div>
-      <div class="seg bd-groups"><button class="${badgeState.group ? '' : 'active'}" onclick="badgeState.group='';renderBadges()">All ${activeBadges().length}</button>${groups.map(g => `<button class="${badgeState.group === g ? 'active' : ''}" onclick="badgeState.group='${g}';renderBadges()">${g}</button>`).join('')}</div>
-      <div class="bd-list">${shown.map(b => { const h = H[b.id], total = h.reduce((a, x) => a + x.length, 0), open = badgeState.open === b.id;
-        return `<div class="bd-row${open ? ' open' : ''}"><div class="bd-row-head" role="button" tabindex="0" onclick="badgeState.open=${open ? 'null' : `'${b.id}'`};renderBadges()">
-          <div><b>${b.name}</b> <span class="muted bd-group">${b.group}</span><div class="muted bd-desc">${b.desc}</div></div><span class="bd-total">${total}</span></div>
+  const groups = BADGE_TABS.map(t => t[0]).filter(t => activeBadges().some(b => badgeTabOf(b.group) === t));
+  if (badgeState.group && !groups.includes(badgeState.group)) badgeState.group = '';
+  const inTab = b => !badgeState.group || badgeTabOf(b.group) === badgeState.group;
+  const shown = activeBadges().filter(inTab).sort((a, c) => BADGE_GROUPS.indexOf(a.group) - BADGE_GROUPS.indexOf(c.group));
+  const pages = Math.max(1, Math.ceil(shown.length / BADGE_PAGE));
+  badgeState.page = Math.min(Math.max(badgeState.page, 0), pages - 1);
+  const pageList = shown.slice(badgeState.page * BADGE_PAGE, (badgeState.page + 1) * BADGE_PAGE);
+  // Players with the most badges in this tab: by count, or by Legendary count
+  const leg = badgeState.rank === 'leg';
+  const top = everyPlayer().map(p => { const l = playerBadges(p).filter(x => inTab(x.b)); return { p, n: l.length, score: l.reduce((a, x) => a + (x.lv === 5 ? 0 : x.lv), 0), leg: l.filter(x => x.lv === 4).length, gold: l.filter(x => x.lv === 3).length }; })
+    .filter(x => leg ? x.leg : x.n).sort((a, b) => leg ? b.leg - a.leg || b.score - a.score : b.n - a.n || b.score - a.score).slice(0, 10);
+  const rankTitle = badgeState.group ? `Most ${badgeState.group} Badges` : 'Most Decorated';
+  const pager = pages > 1 ? `<div class="dr-pager"><button class="icon-btn" onclick="setBadgePage(-1)" ${badgeState.page ? '' : 'disabled'} aria-label="Previous page">←<span class="nav-word"> Prev</span></button>
+    <span>${badgeState.page + 1} / ${pages}</span>
+    <button class="icon-btn" onclick="setBadgePage(1)" ${badgeState.page < pages - 1 ? '' : 'disabled'} aria-label="Next page"><span class="nav-word">Next </span>→</button></div>` : '';
+  el.innerHTML = `<div class="player-grid bd-page bd-view-${badgeState.view}"><div>
+      <div class="seg bd-switch"><button class="${badgeState.view === 'list' ? 'active' : ''}" onclick="setBadgeView('list')">Badges</button><button class="${badgeState.view === 'rank' ? 'active' : ''}" onclick="setBadgeView('rank')">Leaders</button></div>
+      <div class="seg dr-tabs bd-groups"><button class="${badgeState.group ? '' : 'active'}" onclick="setBadgeGroup('')">All</button>${groups.map(g => `<button class="${badgeState.group === g ? 'active' : ''}" onclick="setBadgeGroup('${g}')">${g}</button>`).join('')}</div>
+      <div class="bd-list bd-main">${pageList.map(b => { const h = H[b.id], total = h.reduce((a, x) => a + x.length, 0), open = badgeState.open === b.id;
+        return `<div class="bd-row${open ? ' open' : ''}"><div class="bd-row-head" role="button" tabindex="0" aria-expanded="${open}" onclick="badgeState.open=${open ? 'null' : `'${b.id}'`};renderBadges()" onkeydown="if(event.key==='Enter')this.click()">
+          <b class="bd-name">${b.name}</b>${badgeState.group && badgeTabOf(b.group) === b.group ? '' : `<span class="muted bd-group">${b.group}</span>`}<span class="bd-total">${total}</span><span class="bd-caret" aria-hidden="true">${open ? '▴' : '▾'}</span></div>
           <div class="bd-levels">${[0, 1, 2, 3, 4].filter(i => b.tierText[i]).map(i => `<span class="bd-level ${tierClass(i + 1)}"><i></i>${b.kind === 'flag' ? BADGE_TIERS[i] : b.tierText[i]} <em>${h[i].length}</em></span>`).join('')}</div>
-          ${open ? `<div class="bd-holders">${[4, 3, 2, 1, 0].filter(i => h[i].length).map(i => `<div><span class="bd-count ${tierClass(i + 1)}"><i></i>${BADGE_TIERS[i]}</span> ${h[i].map(p => nameLink(p.Player)).join(', ')}</div>`).join('') || '<span class="muted">Nobody yet.</span>'}</div>` : ''}
-        </div>`; }).join('')}</div></div>
-    <div><div class="chart-card rb-card"><div class="chart-title">${icon('star')} Most Decorated</div>
-      ${top.map((x, i) => `<div class="rb-row"><span class="rb-rank">${i + 1}</span><span class="rb-main">${nameLink(x.p.Player)}</span><span class="rb-val">${x.n}</span><span class="rb-sub">${x.leg} Legendary · ${x.grand} Grand · level points ${x.score}</span></div>`).join('')}
-      <p class="muted fx-note">Level points: Bronze 1, Silver 2, Gold 3, Legendary 4.</p></div></div></div>`;
+          ${open ? `<div class="bd-holders"><div class="muted">${b.desc}</div>${[4, 3, 2, 1, 0].filter(i => h[i].length).map(i => `<div><span class="bd-count ${tierClass(i + 1)}"><i></i>${BADGE_TIERS[i]}</span> ${h[i].map(p => nameLink(p.Player)).join(', ')}</div>`).join('') || '<span class="muted">Nobody yet.</span>'}</div>` : ''}
+        </div>`; }).join('')}</div><div class="bd-main">${pager}</div></div>
+    <div><div class="chart-card rb-card bd-rank"><div class="card-head card-head-wrap"><div class="chart-title nowrap">${icon('star')} ${rankTitle}</div>
+      <div class="seg stand-seg"><button class="${leg ? '' : 'active'}" onclick="setBadgeRank('all')">Total</button><button class="${leg ? 'active' : ''}" onclick="setBadgeRank('leg')">Legendary</button></div></div>
+      ${top.map((x, i) => `<div class="rb-row"><span class="rb-rank">${i + 1}</span><span class="rb-main">${nameLink(x.p.Player)}</span><span class="rb-val">${leg ? x.leg : x.n}</span><span class="rb-sub">${(leg ? [`${x.n} badges`, x.gold && `${x.gold} Gold`] : [x.leg && `${x.leg} Legendary`, x.gold && `${x.gold} Gold`]).filter(Boolean).join(' · ')}</span></div>`).join('') || '<p class="muted">Nobody yet.</p>'}</div></div></div>`;
 }

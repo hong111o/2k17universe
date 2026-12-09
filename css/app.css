@@ -978,13 +978,24 @@ label.check input{width:16px;height:16px;accent-color:var(--link);}
 button.bd-count.on{background:var(--ink);color:var(--surface);border-color:var(--ink);}
 button.bd-count:focus-visible{outline:2px solid var(--link);outline-offset:2px;}
 .bd-chips > span:not([hidden]){display:contents;}
-.bd-groups{flex-wrap:wrap;margin-bottom:12px;}
 .bd-list{display:grid;gap:8px;}
 .bd-row{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px;}
-.bd-row-head{display:flex;gap:12px;align-items:flex-start;cursor:pointer;}
-.bd-row-head > div{flex:1;min-width:0;}
-.bd-group{font-size:12px;margin-left:4px;} .bd-desc{font-size:12px;margin-top:2px;}
-.bd-total{font-family:var(--font-display);font-weight:800;font-size:20px;color:var(--ink-2);}
+.bd-row-head{display:flex;gap:8px;align-items:baseline;cursor:pointer;}
+.bd-name{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
+.bd-group{font-size:12px;white-space:nowrap;}
+.bd-total{margin-left:auto;font-family:var(--font-display);font-weight:800;font-size:18px;color:var(--ink-2);}
+.bd-switch{display:none;}
+@media (max-width:700px){
+  .bd-switch{display:grid;grid-template-columns:1fr 1fr;width:100%;margin-bottom:10px;}
+  .bd-switch button{padding:9px 4px;font-size:14px;}
+  .bd-view-list > div:last-child{display:none;}
+  .bd-view-rank .bd-main{display:none;}
+}
+.bd-caret{color:var(--ink-3);font-size:12px;width:12px;text-align:center;}
+.bd-groups.dr-tabs{display:grid;grid-template-columns:repeat(6,1fr);width:100%;border-radius:12px;margin-bottom:12px;background:var(--surface);}
+.bd-groups.dr-tabs button{padding:8px 4px;white-space:nowrap;}
+
+@media (max-width:700px){.bd-groups.dr-tabs{grid-template-columns:repeat(3,1fr);} .bd-groups.dr-tabs button:nth-child(n+4){border-top:1px solid var(--line);}}
 .bd-levels{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
 .bd-level{font-size:12px;} .bd-level em{font-style:normal;color:var(--ink-3);margin-left:2px;}
 .bd-holders{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);display:grid;gap:8px;font-size:13px;line-height:1.7;}

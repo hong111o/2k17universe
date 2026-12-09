@@ -116,7 +116,7 @@ function renderHistory() {
     return `<div class="hrow" role="button" tabindex="0" onclick="openSeason(${Number(h.Season)})" onkeydown="if(event.key==='Enter')this.click()">
       <div class="hr-top"><span class="hr-season">${seasonLabel(h.Season)}</span>
         <span class="hr-champ">${champAbbr ? `${teamLogo(fullTeamName(champAbbr))}${fullTeamName(champAbbr)}` : '<span class="muted">Not decided</span>'}</span>
-        <span class="hr-score">${h.Finals ? String(h.Finals).replace(/^\S+\s+/, '') : ''}</span></div>
+        <span class="hr-score">${h.Finals ? String(h.Finals).replace(/^\S+\s+/, '').replace(/\s+\S+$/, '') : ''}</span></div>
       ${aw.length ? `<div class="hr-aw">${aw.map(([l, n, t]) => `<span><em>${l}</em> ${t ? teamLogo(t) : ''}${String(n)}</span>`).join('')}</div>` : ''}
     </div>`;
   }).join('');
@@ -354,7 +354,7 @@ function renderHome() {
   const { champ, ru } = finalsTeams(yr);
   const st = seasonStandings(yr);
   const champRow = st.find(r => r.team === champ);
-  const score = h.Finals ? String(h.Finals).replace(/^\S+\s+/, '') : '';
+  const score = h.Finals ? String(h.Finals).replace(/^\S+\s+/, '').replace(/\s+\S+$/, '') : '';
   const award = v => v && v !== '-' ? nameLink(v, {season: yr}) : '<span class="name-plain">—</span>';
   const best = [...st].sort((a,b) => b.raw - a.raw)[0];
   const parts = [];
@@ -377,7 +377,7 @@ function renderHome() {
 // HOME EXTRAS: a random past season and a random legend on every visit
 // =====================================================================
 const pickRandom = list => list[Math.floor(Math.random() * list.length)];
-function finalsScore(h) { return h && h.Finals ? String(h.Finals).replace(/^\S+\s+/, '') : ''; }
+function finalsScore(h) { return h && h.Finals ? String(h.Finals).replace(/^\S+\s+/, '').replace(/\s+\S+$/, '') : ''; }
 function archiveCard() {
   const yrs = DB.history.map(h => Number(h.Season)).filter(y => !isNaN(y) && y !== DB.latestSeason && finalsTeams(y).champ);
   if (!yrs.length) return '';
@@ -563,7 +563,7 @@ function renderSeason() {
   const best = [...standings].sort((a,b) => b.raw - a.raw)[0];
   const award = v => v && v !== '-' ? nameLink(v, {season: yr}) : '<span class="muted">—</span>';
   const tile = (label, value, sub) => `<div class="stat-card"><div class="label">${label}</div><div class="value value-name">${value}</div><div class="sub">${sub || '&nbsp;'}</div></div>`;
-  const finalsScore = h?.Finals ? String(h.Finals).replace(/^\S+\s+/, '') : '';
+  const finalsScore = h?.Finals ? String(h.Finals).replace(/^\S+\s+/, '').replace(/\s+\S+$/, '') : '';
   const sections = [];
 
   sections.push(seasonHeroHtml(yr, true));
