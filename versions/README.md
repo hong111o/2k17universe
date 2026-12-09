@@ -10,7 +10,6 @@ they are still in the git history if ever needed.
 |---|---|---|
 | `v20.html` | v20: phone app, custom icon, locked table headers | player pages, compare v2, draft, legacy ranking, search, data check |
 | `v22.html` | v22: player pages, compare v2, draft, simple legacy formula, search, data check | points-system legacy formula |
-| `v102.html` | v102: same faint divider on every Finals banner | Top 20 opens on per-game stats |
 | `v103.html` | v103: Top 20 opens on per-game stats | Hall of Fame page and player header line |
 | `v104.html` | v104: Hall of Fame | every active player shows a Hall of Fame chance, smaller tabs on phones |
 | `v105.html` | v105: every active player shows a Hall of Fame chance | East vs West page, Game Score and Efficiency |
@@ -20,6 +19,7 @@ they are still in the git history if ever needed.
 | `v109.html` | v109: Career Stat Leaders Totals / Per game, Stocks | Last 10 Seasons bars true to scale |
 | `v110.html` | v110: Last 10 Seasons bars true to scale | Draft tabs with 10-row pages, Draft Class Rankings |
 | `v111.html` | v111: Draft tabs with 10-row pages, Draft Class Rankings | Record Book tabs with 10-row pages |
+| `v112.html` | v112: Record Book tabs with 10-row pages | Ring of Honor tabs, one team at a time |
 
 Online: https://hong111o.github.io/2k17universe/versions/v20.html and .../versions/v22.html
 

@@ -1453,3 +1453,17 @@ button.bd-chip:focus-visible{outline:2px solid var(--link);outline-offset:2px;}
 .rb-paged{display:flex;flex-direction:column;}
 .rb-paged .dr-pager{margin-top:auto;padding-top:12px;}
 .rb-paged .dr-pager .icon-btn{min-width:44px;}
+.ring-tabs{margin-bottom:14px;}
+@media (min-width:900px){
+  .ring-one{grid-template-columns:1fr;}
+  .ring-one .rb-paged{display:grid;grid-template-columns:1fr 1fr;column-gap:40px;align-content:start;}
+  .ring-one .rb-paged > .chart-title, .ring-one .rb-paged > .dr-pager{grid-column:1/-1;}
+  .ring-one .rb-paged > .rb-row:nth-last-child(2){border-bottom:1px solid var(--line);}
+}
+.ring-team-title .team-link, .ring-team-title a{font-size:inherit;}
+#ringContent .ring-team{border:none;padding:0;background:none;}
+#ringContent .ring-team-head{display:none;}
+#ringContent .ring-list.searching .ring-team{border:1px solid var(--line);padding:12px 14px;border-radius:10px;}
+#ringContent .ring-list.searching .ring-team-head{display:block;}
+.ring-count:empty{display:none;}
+@media (max-width:700px){#ringContent .stat-card .value{font-size:28px;}}
