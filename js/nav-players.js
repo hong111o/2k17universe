@@ -4,9 +4,11 @@
 // =====================================================================
 // SECTION NAVIGATION
 // =====================================================================
-const SECTIONS = ['overview','players','top20','bypos','current','draft','compare','badges','hof','player','legacy','settings','teams','team','awards','finals','eastwest','ring','season','history','statleaders','allnba','decades','records','leaders'];
+const SECTIONS = ['overview','players','top20','bypos','current','draft','compare','badges','hof','player','legacy','settings','teams','team','awards','finals','eastwest','ring','season','statleaders','allnba','decades','records','leaders'];
 function showSection(id) {
   queueBalance();
+  if (id === 'history') id = 'season'; // League History and Season Hub are one page now
+  if (id === 'season' && !seasonState.yr && dataLoaded) return openSeason();
   if (!SECTIONS.includes(id)) id = 'overview';
   if (id !== 'settings' && typeof settingsLeave === 'function') settingsLeave();
   document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
@@ -49,7 +51,7 @@ function showSection(id) {
 function setupToolbarToggles() {
   document.querySelectorAll('.toolbar').forEach(tb => {
     if (tb.dataset.toggle || !tb.querySelector('.search-wrap')) return;
-    const controls = [...tb.children].filter(c => c.matches('select, button, label.check'));
+    const controls = [...tb.children].filter(c => c.matches('select, button, label.check') && !c.classList.contains('tb-keep'));
     if (!controls.length) return;
     tb.dataset.toggle = '1'; tb.classList.add('has-toggle');
     const btn = document.createElement('button');

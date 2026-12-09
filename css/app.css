@@ -1467,3 +1467,19 @@ button.bd-chip:focus-visible{outline:2px solid var(--link);outline-offset:2px;}
 #ringContent .ring-list.searching .ring-team-head{display:block;}
 .ring-count:empty{display:none;}
 @media (max-width:700px){#ringContent .stat-card .value{font-size:28px;}}
+#historyView .toolbar{flex-wrap:nowrap;}
+#historyView .toolbar .search-wrap{flex:1 1 0;min-width:0;}
+#histDecade{flex:none;}
+.hist-row{cursor:pointer;}
+.hist-row:hover td{background:var(--surface-2,rgba(127,127,127,.06));}
+.hist-cards{flex-direction:column;gap:0;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:0 14px;}
+.hrow{padding:11px 0;border-bottom:1px solid var(--line);cursor:pointer;}
+.hrow:last-child{border-bottom:none;}
+.hr-top{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;}
+.hr-season{font-family:var(--font-display);font-weight:800;font-size:17px;color:var(--accent);}
+.hr-champ{font-weight:700;font-size:14px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.hr-champ .tm-logo, .hr-aw .tm-logo{margin-right:5px;}
+.hr-score{font-size:13px;color:var(--ink-3);font-variant-numeric:tabular-nums;}
+.hr-aw{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin-top:4px;padding-left:0;color:var(--ink-2);}
+.hr-aw em{font-style:normal;font-weight:700;color:var(--ink-3);font-size:11px;margin-right:2px;}
+.stand-seg button{font-size:13px;padding:6px 14px;}

@@ -50,10 +50,11 @@ const { chromium } = require(process.argv[2] + '/node_modules/playwright');
   await p.fill('#histSearch', 'Chester Adams'); r.histChester = await p.locator('#histBody tr').count();
   await p.fill('#histSearch', 'washington'); r.histWas = await p.locator('#histBody tr').count();
   await p.fill('#histSearch', '');
-  await p.click('#sec-history .sub-tab:has-text("Season Standings")');
-  r.standOpt = await p.textContent('#standingsSeason option:first-child');
-  await p.selectOption('#standingsConf', 'SPLIT');
-  r.standRows = await p.locator('#standingsContent tbody tr').count();
+  // Season standings now live in League History's season view: League / East / West
+  await p.evaluate(() => openSeason(2016)); await p.waitForTimeout(300);
+  r.standOpt = await p.evaluate(() => [...document.querySelectorAll('.stand-seg button')].map(b => b.textContent).join('|'));
+  await p.evaluate(() => setSeasonStand('EAST', 2016));
+  r.standRows = await p.locator('#seasonStand tbody tr').count();
   // Teams + modal
   await p.evaluate(() => showSection('teams'));
   await p.waitForTimeout(500); await p.mouse.move(0,0); await p.screenshot({ path: out + '/v12-teams.png' });
@@ -67,10 +68,10 @@ const { chromium } = require(process.argv[2] + '/node_modules/playwright');
   for (const t of ['Overview','Top 20','Positional Rankings','All-NBA Teams','Decade Teams','Compare Players']) await p.evaluate(t => showSection(t), {'Overview':'overview','Top 20':'top20','Positional Rankings':'bypos','All-NBA Teams':'allnba','Decade Teams':'decades','Compare Players':'compare'}[t]);
   await p.evaluate(() => showSection('overview'));
   await p.waitForTimeout(500); await p.mouse.move(0,0); await p.screenshot({ path: out + '/v12-overview.png' });
-  // phone width split standings
+  // phone width standings, one conference
   await p.setViewportSize({ width: 390, height: 800 });
-  await p.evaluate(() => showSection('history'));
-  await p.selectOption('#standingsConf', 'SPLIT'); await p.waitForTimeout(500); await p.screenshot({ path: out + '/v12-phone-standings.png' }); r.splitCols = await p.evaluate(() => getComputedStyle(document.querySelector('.split-standings')).gridTemplateColumns);
+  await p.evaluate(() => { openSeason(2016); setSeasonStand('WEST', 2016); });
+  await p.waitForTimeout(500); await p.screenshot({ path: out + '/v12-phone-standings.png' }); r.westRows = await p.locator('#seasonStand tbody tr').count();
   r.errors = errs;
   console.log(JSON.stringify(r, null, 1));
   await b.close();

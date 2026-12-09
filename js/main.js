@@ -23,9 +23,6 @@ function initDashboard() {
   try { updateRecap(); } catch (e) { console.warn('Could not build the update recap:', e); }
   renderHome();
   updateDataCheckDot();
-  // Season list is rebuilt from the new file next time standings are opened
-  document.getElementById('standingsSeason').innerHTML = '';
-  if (document.getElementById('standingsView').style.display !== 'none') initStandings();
   restoreSection();
 }
 

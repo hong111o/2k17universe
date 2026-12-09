@@ -12,11 +12,11 @@ const { chromium, devices } = require(process.argv[2] + '/node_modules/playwrigh
     r[`${label} Oakley`] = await p.evaluate(() => resolvePlayer('Charles Oakley', 1994)?.Player || null);
     if (r[`${label} Oakley`] === 'Charles Barkley') bad.push(label + ' Oakley');
     if (has) {
-      await p.evaluate(() => showSection('history')); await p.waitForTimeout(300);
-      r[`${label} history`] = await p.evaluate(() => ({ cards: document.querySelectorAll('#histCards .hc-ru').length, col: !!document.querySelector('.hist-ru-h') }));
-      await p.screenshot({ path: `${out}/ru-history-${label}.png` });
+      // Runner-up stars show on the season view of League History
       const yr = await p.evaluate(() => Number(DB.history.find(h => h.RU1).Season));
-      await p.evaluate(y => openSeason ? openSeason(y) : null, yr).catch(() => {});
+      await p.evaluate(y => openSeason(y), yr); await p.waitForTimeout(300);
+      r[`${label} history`] = await p.evaluate(() => ({ cards: [...document.querySelectorAll('#seasonContent .chart-title')].filter(t => /Runner-up Stars/.test(t.textContent)).length }));
+      await p.screenshot({ path: `${out}/ru-history-${label}.png` });
       r[`${label} legacy finals part`] = await p.evaluate(() => Object.values(legacyContext().ruRoles).flat().length);
       if (!r[`${label} history`].cards || !r[`${label} legacy finals part`]) bad.push(label + ' runner-up');
     }

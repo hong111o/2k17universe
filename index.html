@@ -102,8 +102,7 @@
     <button data-sec="teams" data-group="teams" onclick="showSection('teams')">Franchises</button>
     <button data-sec="ring" data-group="teams" onclick="showSection('ring')">Ring of Honor</button>
     <button data-sec="team" data-group="teams" class="nav-ghost" tabindex="-1" aria-hidden="true">Team</button>
-    <button data-sec="season" data-group="seasons" onclick="openSeason()">Season Hub</button>
-    <button data-sec="history" data-group="seasons" onclick="showSection('history')">League History</button>
+    <button data-sec="season" data-group="seasons" onclick="openSeason()">League History</button>
     <button data-sec="finals" data-group="seasons" onclick="showSection('finals')">Finals</button>
     <button data-sec="eastwest" data-group="seasons" onclick="showSection('eastwest')">East vs West</button>
     <button data-sec="awards" data-group="seasons" onclick="showSection('awards')">Awards</button>
@@ -298,48 +297,27 @@
 </div>
 
 <!-- HISTORY -->
-<div id="sec-history" class="section">
-  <div class="section-title">League History</div>
-  <div class="section-sub">Season-by-Season Awards & Champions</div>
-  <div class="sub-tabs" style="margin-bottom:18px;">
-    <button class="sub-tab active" onclick="switchHistView('history')">League History</button>
-    <button class="sub-tab" onclick="switchHistView('standings')">Season Standings</button>
-  </div>
+<div id="sec-season" class="section">
   <div id="historyView" class="has-cards">
     <div class="toolbar">
-      <div class="search-wrap"><span class="icon"><svg class="ic"><use href="#i-search"/></svg></span><input type="text" id="histSearch" placeholder="Search season, player, team..." oninput="filterHistory()"></div>
+      <div class="search-wrap"><span class="icon"><svg class="ic"><use href="#i-search"/></svg></span><input type="text" id="histSearch" placeholder="Search season, team, MVP..." oninput="filterHistory()"></div>
+      <select id="histDecade" class="tb-keep" onchange="setHistDecade(this.value)" aria-label="Decade"><option value="">All decades</option></select>
     </div>
+    <div id="histResults" hidden>
     <div class="table-wrap"><table>
       <thead><tr>
         <th class="stick-1" onclick="sortHist('Season')">Season</th>
         <th>Champion</th><th>Finals</th>
-        <th onclick="sortHist('FMVP')">Finals MVP</th>
         <th onclick="sortHist('MVP')">MVP</th>
-        <th onclick="sortHist('DPOY')">DPOY</th>
-        <th onclick="sortHist('ROTY')">ROTY</th>
-        <th>Champion Star 1</th><th>Star 2</th><th>Star 3</th><th class="hist-ru-h">Runner-up Stars</th>
+        <th onclick="sortHist('FMVP')">Finals MVP</th>
       </tr></thead>
       <tbody id="histBody"></tbody>
     </table></div>
     <div class="pcards hist-cards" id="histCards"></div>
     <div class="pagination" id="histPag"></div>
-  </div>
-  <div id="standingsView" style="display:none;">
-    <div class="toolbar">
-      <select id="standingsSeason" onchange="renderStandings()" style="font-size:14px;padding:9px 14px;"></select>
-      <select id="standingsConf" onchange="renderStandings()">
-        <option value="">Full League</option>
-        <option value="SPLIT">East + West (split)</option>
-        <option value="EAST">East only</option>
-        <option value="WEST">West only</option>
-      </select>
     </div>
-    <div id="standingsContent"></div>
   </div>
-</div>
-
-<!-- SEASON DETAIL -->
-<div id="sec-season" class="section">
+  <div id="seasonBrowse">
   <div class="season-head">
     <div>
       <div class="section-title" id="seasonTitle">Season</div>
@@ -353,6 +331,7 @@
     </div>
   </div>
   <div id="seasonContent"></div>
+  </div>
 </div>
 
 <!-- RECORD BOOK -->

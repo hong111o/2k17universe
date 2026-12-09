@@ -4,34 +4,7 @@
 // =====================================================================
 // HISTORY
 // =====================================================================
-let histState = { filtered: [], page: 1, perPage: 40, sort: {col:'Season', dir:-1} };
-function switchHistView(view) {
-  document.getElementById('historyView').style.display = view === 'history' ? '' : 'none';
-  document.getElementById('standingsView').style.display = view === 'standings' ? '' : 'none';
-  document.querySelectorAll('#sec-history .sub-tab').forEach((b, i) =>
-    b.classList.toggle('active', (i === 0 && view === 'history') || (i === 1 && view === 'standings')));
-  if (view === 'standings') initStandings();
-}
-
-function initStandings() {
-  const sel = document.getElementById('standingsSeason');
-  if (!sel) return;
-  if (sel.options.length > 0) { renderStandings(); return; }
-  const allSeasons = new Set();
-  DB.teams.forEach(t => {
-    Object.keys(t.seasonRecords || {}).forEach(s => allSeasons.add(String(s)));
-  });
-  const seasons = [...allSeasons].sort((a,b) => Number(b)-Number(a));
-  if (!seasons.length) {
-    document.getElementById('standingsContent').innerHTML =
-      '<p style="color:var(--text3);padding:20px">Season records load after dropping your Excel file.</p>';
-    return;
-  }
-  sel.innerHTML = seasons.map(s =>
-    `<option value="${s}">${seasonLabel(s)}</option>`).join('');
-  renderStandings();
-}
-
+let histState = { filtered: [], page: 1, perPage: 10, decade: '', sort: {col:'Season', dir:-1} };
 function buildStandingsTable(teamsArr, season, champFull, ruFull, topN, showConf) {
   topN = topN || 8;
   showConf = showConf !== undefined ? showConf : true;
@@ -76,36 +49,43 @@ function splitStandingsHtml(season) {
     </div>`; };
   return `<div class="split-standings${confs.length > 2 ? ' three' : ''}">${confs.map(block).join('')}</div>`;
 }
-function renderStandings() {
-  const season = document.getElementById('standingsSeason').value;
-  const conf = document.getElementById('standingsConf').value;
-  if (!season) return;
-
-  const { champ: champFull, ru: ruFull } = finalsTeams(season);
-  const allTeams = DB.teams.filter(t => t.seasonRecords?.[season]);
-  const byRaw = t => t.seasonRecords[season].rawW;
-  const confOf = t => t.seasonRecords[season].conf || t.Conference;
-
-  if (conf === 'SPLIT') {
-    document.getElementById('standingsContent').innerHTML = splitStandingsHtml(season);
-  } else {
-    let teams = conf ? allTeams.filter(t => confOf(t) === conf) : allTeams;
-    teams = [...teams].sort((a,b)=>byRaw(b)-byRaw(a));
-    const topN = conf ? 8 : 16;
-    const showC = !conf; // show Conf column only in Full League view
-    document.getElementById('standingsContent').innerHTML = `
-      <div style="overflow-x:auto"><table class="standings-table">${standingsHead(showC)}<tbody>${buildStandingsTable(teams,season,champFull,ruFull,topN,showC)}</tbody></table></div>`;
-  }
+// Season Hub standings: both conferences side by side, one conference, or the whole league
+let seasonStandView = 'ALL';
+function seasonStandViews(season) {
+  const confs = ['EAST', 'WEST', 'CENTRAL'].filter(c => DB.teams.some(t => t.seasonRecords?.[season] && (t.seasonRecords[season].conf || t.Conference) === c));
+  return [['ALL', 'League'], ...confs.map(c => [c, c[0] + c.slice(1).toLowerCase()])];
 }
-
+function seasonStandingsHtml(season, view) {
+  if (view === 'BOTH') return splitStandingsHtml(season);
+  const { champ, ru } = finalsTeams(season);
+  const confOf = t => t.seasonRecords[season].conf || t.Conference;
+  const teams = DB.teams.filter(t => t.seasonRecords?.[season] && (view === 'ALL' || confOf(t) === view)).sort((a, b) => b.seasonRecords[season].rawW - a.seasonRecords[season].rawW);
+  const all = view === 'ALL';
+  return `${all ? '' : `<div class="conf-title">${confTitle(view, season)}</div>`}<div style="overflow-x:auto"><table class="standings-table">${standingsHead(all)}<tbody>${buildStandingsTable(teams, season, champ, ru, all ? 16 : 8, all)}</tbody></table></div>`;
+}
+function setSeasonStand(view, season) {
+  seasonStandView = view;
+  document.getElementById('seasonStand').innerHTML = seasonStandingsHtml(season, view);
+  document.querySelectorAll('.stand-seg button').forEach(b => b.classList.toggle('active', b.dataset.k === view));
+}
 function filterHistory() {
+  histDecadeOptions();
   const q = document.getElementById('histSearch').value.toLowerCase();
-  histState.filtered = DB.history.filter(h =>
+  const dec = histState.decade;
+  histState.filtered = DB.history.filter(h => (!dec || Math.floor(Number(h.Season) / 10) * 10 === Number(dec)) && (
     !q || String(h.Season).includes(q) ||
-    ['MVP','FMVP','DPOY','ROTY','Finals','Star1','Star2','Star3','RU1','RU2','RU3'].some(k => String(h[k]||'').toLowerCase().includes(q)) ||
-    fullTeamName(extractChampTeam(h.Finals||'')).toLowerCase().includes(q));
+    ['MVP','FMVP','Finals'].some(k => String(h[k]||'').toLowerCase().includes(q)) ||
+    fullTeamName(extractChampTeam(h.Finals||'')).toLowerCase().includes(q)));
   histState.page = 1;
+  // Empty search and no decade: the season page; otherwise the list of matching seasons
+  const searching = !!(q || dec);
+  document.getElementById('histResults').hidden = !searching;
+  document.getElementById('seasonBrowse').hidden = searching;
   renderHistory();
+}
+function clearHistSearch() {
+  const i = document.getElementById('histSearch'); if (i) i.value = '';
+  histState.decade = ''; filterHistory();
 }
 function sortHist(col) {
   toggleSortState('hist', col);
@@ -117,49 +97,42 @@ function renderHistory() {
   const s = sortStates.hist || {col:'Season',dir:-1};
   const sorted = [...filtered].sort((a,b) => (getNum(a[s.col])-getNum(b[s.col]))*s.dir || String(a[s.col]||'').localeCompare(String(b[s.col]||''))*s.dir);
   const slice = sorted.slice((page-1)*perPage, page*perPage);
+  // One line per season; the full details live in Season Hub, which a tap opens
+  const who = (name, team, yr) => (!name || name === '-') ? '<span class="muted">—</span>' : `${team ? teamLogo(team) : ''}${nameLink(name, { season: yr })}`;
   document.getElementById('histBody').innerHTML = slice.map(h => {
-    const champAbbr = extractChampTeam(h.Finals||'');
-    // Winner's name, with the team logo from the NBA History sheet in front of it
-    const histName = (name, team) => (!name || name === '-')
-      ? '<td class="muted">—</td>'
-      : `<td class="nowrap">${team ? teamLogo(team) : ''}${nameLink(name, {season: h.Season})}</td>`;
-    // "Name (97)" -> linked name plus its rating
-    const starCell = name => {
-      if (!name) return '<td class="muted">—</td>';
-      const clean = String(name).replace(/\s*\(\d+\)\s*$/, '').trim();
-      const rating = String(name).match(/\((\d+)\)$/)?.[1] || '';
-      return `<td>${nameLink(clean, {season: h.Season})}${rating ? ` <span class="muted">${rating}</span>` : ''}</td>`;
-    };
-    return `<tr>
+    const champAbbr = extractChampTeam(h.Finals || '');
+    return `<tr class="hist-row" onclick="openSeason(${Number(h.Season)})">
       <td class="stick-1">${seasonLink(h.Season, seasonLabel(h.Season))}</td>
-      <td><span class="hist-champion">${champAbbr ? icon('trophy','ic-champ') + ' ' + teamIn(fullTeamName(champAbbr), h.Season) : '—'}</span></td>
-      <td class="muted">${h.Finals||'—'}</td>
-      ${histName(h.FMVP, h.FMVPTeam)}
-      ${histName(h.MVP, h.MVPTeam)}
-      ${histName(h.DPOY, h.DPOYTeam)}
-      ${histName(h.ROTY, h.ROTYTeam)}
-      ${starCell(h.Star1)}${starCell(h.Star2)}${starCell(h.Star3)}
-      ${DB.historyRuCols && DB.historyRuCols.length ? `<td class="hist-ru">${[h.RU1, h.RU2, h.RU3].filter(Boolean).map(s => { const r = String(s).match(/\((\d+)\)$/)?.[1]; return `${nameLink(String(s).replace(/\s*\(\d+\)\s*$/, '').trim(), {season: h.Season})}${r ? ` <span class="muted">${r}</span>` : ''}`; }).join(', ') || '<span class="muted">—</span>'}</td>` : ''}
+      <td><span class="hist-champion">${champAbbr ? icon('trophy', 'ic-champ') + ' ' + teamIn(fullTeamName(champAbbr), h.Season) : '<span class="muted">—</span>'}</span></td>
+      <td class="muted nowrap">${h.Finals || '—'}</td>
+      <td class="nowrap">${who(h.MVP, h.MVPTeam, h.Season)}</td>
+      <td class="nowrap">${who(h.FMVP, h.FMVPTeam, h.Season)}</td>
     </tr>`;
   }).join('');
-  // Phones: one card per season instead of the nine-column table
-  const nm = (name, h) => String(name).replace(/\s*\(\d+\)\s*$/, '').trim();
+  // Phones: two short lines per season
   document.getElementById('histCards').innerHTML = slice.map(h => {
-    const champAbbr = extractChampTeam(h.Finals || ''), { ru } = finalsTeams(h.Season);
-    const award = (label, name, team) => name && name !== '-' ? `<div class="hc-award"><span>${label}</span><b>${team ? teamLogo(team) : ''}${nameLink(name, { season: h.Season })}</b></div>` : '';
-    const stars = [h.Star1, h.Star2, h.Star3].filter(Boolean).map(s => { const r = String(s).match(/\((\d+)\)$/)?.[1]; return `${nameLink(nm(s), { season: h.Season })}${r ? ` <span class="muted">${r}</span>` : ''}`; });
-    return `<div class="hcard">
-      <div class="hc-top"><span class="hc-season">${seasonLink(h.Season)}</span><span class="hc-score">${h.Finals || ''}</span></div>
-      <div class="hc-champ">${champAbbr ? `${icon('trophy', 'ic-champ')} ${teamIn(fullTeamName(champAbbr), h.Season)}${ru ? ` <span class="muted nowrap">over ${teamLink(ru, teamCode(ru))}</span>` : ''}` : '<span class="muted">Champion not recorded</span>'}</div>
-      <div class="hc-awards">${award('Finals MVP', h.FMVP, h.FMVPTeam)}${award('MVP', h.MVP, h.MVPTeam)}${award('DPOY', h.DPOY, h.DPOYTeam)}${award('ROTY', h.ROTY, h.ROTYTeam)}</div>
-      ${stars.length ? `<div class="hc-stars"><span>Champion stars</span> ${stars.join(' · ')}</div>` : ''}
-      ${(() => { const rs = [h.RU1, h.RU2, h.RU3].filter(Boolean).map(s => { const r = String(s).match(/\((\d+)\)$/)?.[1]; return `${nameLink(nm(s), { season: h.Season })}${r ? ` <span class="muted">${r}</span>` : ''}`; });
-        return rs.length ? `<div class="hc-stars hc-ru"><span>Runner-up stars</span> ${rs.join(' · ')}</div>` : ''; })()}
+    const champAbbr = extractChampTeam(h.Finals || '');
+    const aw = [['MVP', h.MVP, h.MVPTeam], ['FMVP', h.FMVP, h.FMVPTeam]].filter(([, n]) => n && n !== '-');
+    return `<div class="hrow" role="button" tabindex="0" onclick="openSeason(${Number(h.Season)})" onkeydown="if(event.key==='Enter')this.click()">
+      <div class="hr-top"><span class="hr-season">${seasonLabel(h.Season)}</span>
+        <span class="hr-champ">${champAbbr ? `${teamLogo(fullTeamName(champAbbr))}${fullTeamName(champAbbr)}` : '<span class="muted">Not decided</span>'}</span>
+        <span class="hr-score">${h.Finals ? String(h.Finals).replace(/^\S+\s+/, '') : ''}</span></div>
+      ${aw.length ? `<div class="hr-aw">${aw.map(([l, n, t]) => `<span><em>${l}</em> ${t ? teamLogo(t) : ''}${String(n)}</span>`).join('')}</div>` : ''}
     </div>`;
   }).join('');
   renderPag('histPag', filtered.length, perPage, page, 'goHistPage');
 }
-function goHistPage(p) { histState.page = p; renderHistory(); }
+function goHistPage(p) {
+  histState.page = p; renderHistory();
+  const t = document.querySelector('#historyView .toolbar'); if (t && t.getBoundingClientRect().top < 0) scrollTo({ top: scrollY + t.getBoundingClientRect().top - 140 });
+}
+function setHistDecade(d) { histState.decade = d; filterHistory(); }
+// Decade picker: every decade the NBA History sheet covers, newest first
+function histDecadeOptions() {
+  const decs = [...new Set(DB.history.map(h => Math.floor(Number(h.Season) / 10) * 10).filter(Number.isFinite))].sort((a, b) => b - a);
+  const el = document.getElementById('histDecade'); if (!el) return;
+  el.innerHTML = `<option value="">All decades</option>` + decs.map(d => `<option value="${d}"${String(d) === String(histState.decade) ? ' selected' : ''}>${d}s</option>`).join('');
+}
 
 // =====================================================================
 // SEASON STANDINGS (shared by team popup, season page and record book)
@@ -381,7 +354,7 @@ function renderHome() {
   const { champ, ru } = finalsTeams(yr);
   const st = seasonStandings(yr);
   const champRow = st.find(r => r.team === champ);
-  const score = h.Finals ? String(h.Finals).replace(/^\S+\s+/, '').replace(/\s+\S+$/, '') : '';
+  const score = h.Finals ? String(h.Finals).replace(/^\S+\s+/, '') : '';
   const award = v => v && v !== '-' ? nameLink(v, {season: yr}) : '<span class="name-plain">—</span>';
   const best = [...st].sort((a,b) => b.raw - a.raw)[0];
   const parts = [];
@@ -404,7 +377,7 @@ function renderHome() {
 // HOME EXTRAS: a random past season and a random legend on every visit
 // =====================================================================
 const pickRandom = list => list[Math.floor(Math.random() * list.length)];
-function finalsScore(h) { return h && h.Finals ? String(h.Finals).replace(/^\S+\s+/, '').replace(/\s+\S+$/, '') : ''; }
+function finalsScore(h) { return h && h.Finals ? String(h.Finals).replace(/^\S+\s+/, '') : ''; }
 function archiveCard() {
   const yrs = DB.history.map(h => Number(h.Season)).filter(y => !isNaN(y) && y !== DB.latestSeason && finalsTeams(y).champ);
   if (!yrs.length) return '';
@@ -558,6 +531,7 @@ function openSeasonFromHash() {
 }
 function openSeason(yr) {
   closeModal();
+  if (document.getElementById('histSearch')?.value || histState.decade) clearHistSearch();
   seasonState.list = allSeasonYears();
   if (!seasonState.list.length) { showSection('season'); return; }
   yr = Number(yr) || seasonState.yr || seasonState.list[0];
@@ -589,7 +563,7 @@ function renderSeason() {
   const best = [...standings].sort((a,b) => b.raw - a.raw)[0];
   const award = v => v && v !== '-' ? nameLink(v, {season: yr}) : '<span class="muted">—</span>';
   const tile = (label, value, sub) => `<div class="stat-card"><div class="label">${label}</div><div class="value value-name">${value}</div><div class="sub">${sub || '&nbsp;'}</div></div>`;
-  const finalsScore = h?.Finals ? String(h.Finals).replace(/^\S+\s+/, '').replace(/\s+\S+$/, '') : '';
+  const finalsScore = h?.Finals ? String(h.Finals).replace(/^\S+\s+/, '') : '';
   const sections = [];
 
   sections.push(seasonHeroHtml(yr, true));
@@ -619,8 +593,11 @@ function renderSeason() {
 
   const split = splitStandingsHtml(yr);
   const firstStandings = standingsSeasons()[0];
-  sections.push(`<div class="chart-card"><div class="chart-title">${icon('list')} Standings</div>${split ||
-    `<p class="muted">No team records for this season${firstStandings ? ` (Team Record starts in ${seasonLabel(firstStandings)})` : ''}.</p>`}</div>`);
+  const views = split ? seasonStandViews(yr) : [];
+  if (!views.some(([k]) => k === seasonStandView)) seasonStandView = 'ALL';
+  sections.push(`<div class="chart-card"><div class="card-head card-head-wrap"><div class="chart-title">${icon('list')} Standings</div>${views.length > 2 ? `<div class="seg stand-seg">${views.map(([k, l]) => `<button data-k="${k}" class="${k === seasonStandView ? 'active' : ''}" onclick="setSeasonStand('${k}', ${yr})">${l}</button>`).join('')}</div>` : ''}</div>
+    <div id="seasonStand">${split ? seasonStandingsHtml(yr, seasonStandView) :
+    `<p class="muted">No team records for this season${firstStandings ? ` (Team Record starts in ${seasonLabel(firstStandings)})` : ''}.</p>`}</div></div>`);
 
   const an = DB.allNbaSeasons.find(x => Number(x.season) === yr);
   sections.push(`<div class="chart-card"><div class="chart-title">${icon('star')} All-NBA Teams</div>${an ? allNbaTeamsHtml(an)
