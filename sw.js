@@ -20,7 +20,7 @@ const APP_SHELL = [
   ...['1610612737', '1610612738', '1610612739', '1610612740', '1610612741', '1610612742', '1610612743', '1610612744', '1610612745', '1610612746', '1610612747', '1610612748', '1610612749', '1610612750', '1610612751', '1610612752', '1610612753', '1610612754', '1610612755', '1610612756', '1610612757', '1610612758', '1610612759', '1610612760', '1610612761', '1610612762', '1610612763', '1610612764', '1610612765', '1610612766', '1610612755w'].map(id => `./assets/logos/${id}.png`),
   ...['mvp', 'fmvp', 'dpoy', 'roy', 'champ'].map(f => `./assets/trophies/${f}.webp`),
   ...['frame-bronze', 'frame-silver', 'frame-gold', 'frame-diamond', 'frame-legend', 'bg-award', 'bg-base', 'bg-rookie'].map(f => `./assets/cards/${f}.webp`),
-  ...'atl bos byn cha chi cle dal den det gsw hou ind lac lal mem mia mil min nop nyk okc orl phi phx por sac sas tor uta was'.split(' ').map(t => `./assets/cards/team-${t}.webp`),
+  ...'atl bos byn cha chi cle dal den det gsw hou ind lac lal mem mia mil min nop nyk okc orl phi phx por sac sas tor uta was'.split(' ').flatMap(t => [`./assets/cards/team-${t}.webp`, `./assets/cards/champ-${t}.webp`]),
 ];
 // Fetched on a best-effort basis: if the CDN is unreachable during install, the worker still
 // installs and picks the library up the next time the page loads it

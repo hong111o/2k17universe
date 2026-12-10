@@ -1624,6 +1624,7 @@ body.cg-open .bd-tip{z-index:700;}
 /* Champion: team colour under the gold rays (or the designer's team background), big faded logo, full trophy */
 .gk-champ.gc-img .gc-art::before{background:var(--art-img) center/cover,radial-gradient(circle at 50% 34%,color-mix(in srgb,var(--tc) 80%,#fff 20%) 0%,var(--tc) 34%,color-mix(in srgb,var(--tc) 45%,#07080b) 76%,#07080b 100%);background-blend-mode:luminosity,normal;}
 .gk-champ.gc-own .gc-art::before{background:var(--art-img) center/cover;background-blend-mode:normal;}
+.gk-champ.gc-own .gc-logo,.gk-champ.gc-own .gc-art::after{display:none;}
 .gk-champ .gc-logo{display:block;width:82cqw;height:82cqw;top:26cqw;left:-18cqw;opacity:.32;}
 .gk-champ .gc-art::after{inset:2cqw 6cqw 21cqw 16cqw;opacity:1;}
 .gk-champ .gc-foot{background:linear-gradient(180deg,transparent 0%,color-mix(in srgb,var(--tc) 25%,rgba(8,9,12,.7)) 40%,color-mix(in srgb,var(--tc) 20%,rgba(8,9,12,.88)) 100%);}

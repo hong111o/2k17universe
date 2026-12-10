@@ -238,10 +238,10 @@ function cardFace(c, big) {
 // Single-file copies carry them in CARD_ART_DATA (preview) or load them from ../assets (backups)
 const CARD_BG_IMG = { award: 'bg-award', champ: 'bg-award', roy: 'bg-award', base: 'bg-base', rookie: 'bg-rookie' };
 const cardArtSrc = f => new URL((window.CARD_ART_DATA && window.CARD_ART_DATA[f]) || (window.LOGO_BASE ? window.LOGO_BASE.replace(/logos\/$/, 'cards/') : 'assets/cards/') + f + '.webp', document.baseURI).href;
-// The designer's per-team backgrounds: assets/cards/<version>-<code>.webp. Team cards have one for each
-// of the 30 NBA teams; Champion cards will (champ-<code>). Teams without one keep the team-colour art.
+// The designer's per-team backgrounds: assets/cards/<version>-<code>.webp. Team and Champion cards have one
+// for each of the 30 NBA teams. Teams without one keep the team-colour art.
 const NBA30 = 'atl bos byn cha chi cle dal den det gsw hou ind lac lal mem mia mil min nop nyk okc orl phi phx por sac sas tor uta was'.split(' ');
-const OWN_ART = new Set(NBA30.map(t => 'team-' + t));
+const OWN_ART = new Set(NBA30.flatMap(t => ['team-' + t, 'champ-' + t]));
 const ownArt = (look, team) => {
   if (!team || (look !== 'team' && look !== 'champ')) return null;
   const k = look + '-' + String(teamCode(team)).toLowerCase();
