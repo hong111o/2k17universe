@@ -999,18 +999,23 @@ function goCurPage(p) { curState.page = p; renderCurrent(); }
 // ALL-NBA TEAMS
 // =====================================================================
 let allNbaState = { filtered: [], page: 1, perPage: 8 };
+// A listed name ("M.Jordan") plus the full name it belongs to, for search
+function allNbaNames(name, season) {
+  return cached('anbName|' + name + '|' + season, () => { const p = resolvePlayer(name, Number(season)); return (name + ' ' + (p ? p.Player : '')).toLowerCase(); });
+}
+function allNbaHit(name, season) { const q = (document.getElementById('allnbaSearch')?.value || '').trim().toLowerCase(); return q.length > 1 && !/^\d/.test(q) && allNbaNames(name, season).includes(q); }
 function filterAllNba() {
   const q = document.getElementById('allnbaSearch').value.toLowerCase();
   allNbaState.filtered = DB.allNbaSeasons.filter(s =>
-    !q || String(s.season).includes(q) ||
-    s.teams.some(t => t.slots.some(sl => sl.player.toLowerCase().includes(q))));
+    !q || String(s.season).includes(q) || seasonLabel(s.season).includes(q.replace(/-/g, '–')) ||
+    s.teams.some(t => t.slots.some(sl => allNbaNames(sl.player, s.season).includes(q))));
   allNbaState.page = 1;
   renderAllNba();
 }
 function allNbaTeamsHtml(s) {
   return s.teams.map(t => `<div class="allnba-team-row">
     <div class="allnba-team-label">${['1ST TEAM','2ND TEAM','3RD TEAM'][t.team-1]||t.team+'TH'}</div>
-    <div>${t.slots.map(sl => `<div class="allnba-slot">
+    <div>${t.slots.map(sl => `<div class="allnba-slot${allNbaHit(sl.player, s.season) ? ' hit' : ''}">
       <span class="allnba-pos">${sl.pos}</span>
       <span class="allnba-player">${nameLink(sl.player, {season: s.season})}</span>
     </div>`).join('')}</div>

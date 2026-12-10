@@ -1550,3 +1550,4 @@ button.bd-chip:focus-visible{outline:2px solid var(--link);outline-offset:2px;}
   .decade-one .decade-info-item .di-val{font-size:14px;line-height:1.45;display:grid;}
   .decade-one .di-val > span{display:inline-flex !important;gap:4px !important;}
 }
+.allnba-slot.hit .allnba-player a, .allnba-slot.hit .allnba-player{background:var(--champ-tint);border-radius:4px;padding:0 4px;}
