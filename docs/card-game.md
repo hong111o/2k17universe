@@ -60,7 +60,7 @@ part of his career (awards, All-NBA teams, titles, honours with a team).
 | Rookie | every player | lower than career; ROTY and All-Rookie lift it |
 | Peak | players with an All-NBA team and no MVP | career + a lift, year of the best All-NBA season |
 | MVP / Finals MVP / DPOY | one per award season | career + a lift for that award (DPOY lifts DEF) |
-| Team | a team he had a great run with: his number retired there, or 3+ seasons with an All-Star, All-NBA or title there (read from the workbook as titles as a listed star, MVP, Finals MVP, DPOY or stat titles with that team) | career, moved by what he won there |
+| Team | multi-team careers only (a one-team career's Base card already is his team card); a team he had a great run with: his number retired there, or 3+ seasons with an All-Star, All-NBA or title there (read from the workbook as titles as a listed star, MVP, Finals MVP, DPOY or stat titles with that team) | career, moved by what he won there |
 
 ### Tiers (from the card's OVR)
 
