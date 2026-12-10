@@ -15,7 +15,7 @@
   5. Run `tests/run-all.sh <workbook>`: all tests must pass.
   6. Commit as `vNN: what changed`, push.
   7. Update the Claude artifact mirror: `python3 tools/bundle.py --inline-logos <out>`,
-     then `python3 tools/make_publish.py <out> <publish>`, and publish it to the existing artifact URL.
+     then `python3 tools/make_publish.py <out> <publish>`, and publish it to https://claude.ai/artifact/Nit7qGfZs1sBA1FK9uJZQf with the version as label.
 - Two chats: the main chat does site work on `claude/determined-gauss-lxkuu3`. The card game is built in
   its own chat on its own branch (plan: `docs/card-game.md`) and merges in the main branch before going live.
   Only one chat releases at a time.
