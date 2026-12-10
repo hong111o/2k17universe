@@ -149,8 +149,8 @@ function playerCards(p) {
     const rDrop = roty ? 0 : -9 + (rt === '1st' ? 2 : rt === '2nd' ? 1 : 0);
     if (span[0]) cards.push(makeCard(p, 'rookie', 'rookie', `${roty ? 'ROY' : 'Rookie'} · ${seasonLabel(span[0])}`, b.ovr + rDrop, shiftRatings(b, rDrop), { yr: span[0], roty, award: roty ? 'ROY' : null }));
     // Award cards: one per team he won MVP, Finals MVP or DPOY with (Jordan: one MVP card, Bulls;
-    // LeBron: two, Cavaliers and Heat), +3 over the career
-    const label = (name, g) => `${g.yrs.length > 1 ? g.yrs.length + '× ' : ''}${name} · ${g.team ? shortTeam(g.team) : spanText(g.yrs[0], g.yrs[g.yrs.length - 1])}`;
+    // LeBron: two, Cavaliers and Heat), +3 over the career; the card names the team, not how many times
+    const label = (name, g) => `${name} · ${g.team ? shortTeam(g.team) : spanText(g.yrs[0], g.yrs[g.yrs.length - 1])}`;
     const awards = [['mvp', 'MVP', 'MVP', { off: 2 }], ['fmvp', 'FMVP', 'Finals MVP', {}], ['dpoy', 'DPOY', 'DPOY', { def: 3, off: -3 }]];
     awards.forEach(([key, col, name, extra]) => byTeam(awardSeasons(p, col), yr => teamAt(p, yr)).forEach(g => {
       cards.push(makeCard(p, 'award', `${key}-${g.team ? teamCode(g.team) : g.yrs[0]}`, label(name, g), b.ovr + CARD_BOOST, shiftRatings(b, CARD_BOOST, extra), { yr: g.yrs[0], yrs: g.yrs, award: name, team: g.team || undefined }));
@@ -375,8 +375,8 @@ function cardBack(c) {
     sub = [r.seasons ? `${r.seasons} seasons` : '', ...[[r.titles, r.titles === 1 ? 'title' : 'titles'], [h.MVP, 'MVP'], [h.FMVP, 'Finals MVP'], [h.DPOY, 'DPOY'], [r.nbaHere, 'All-NBA']].filter(([v]) => v).map(([v, t]) => `${v} ${t}`), r.retired ? 'Number retired' : ''];
   } else if (c.kind === 'award' || c.kind === 'champ') {
     const n = c.yrs.length;
-    title = `${n > 1 ? n + '× ' : ''}${AWARD_FULL[c.award]}`;
-    sub = [c.team ? shortTeam(c.team) : '', n > 2 ? `${seasonLabel(c.yrs[0])} to ${seasonLabel(c.yrs[n - 1])}` : c.yrs.map(y => seasonLabel(y)).join(', '), c.fmvps ? `${c.fmvps > 1 ? c.fmvps + '× ' : ''}Finals MVP` : ''];
+    title = AWARD_FULL[c.award];
+    sub = [c.team ? shortTeam(c.team) : '', n > 2 ? `${seasonLabel(c.yrs[0])} to ${seasonLabel(c.yrs[n - 1])}` : c.yrs.map(y => seasonLabel(y)).join(', '), c.fmvps ? 'Finals MVP' : ''];
   } else if (c.kind === 'rookie' && c.roty) {
     title = AWARD_FULL[c.award];
     sub = [`${seasonLabel(c.yr)} season`, c.team ? shortTeam(c.team) : ''];
