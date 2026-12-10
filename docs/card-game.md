@@ -37,30 +37,35 @@ part of his career (awards, All-NBA teams, titles, honours with a team).
 
 ### Ratings
 
-| Part | Source |
-|---|---|
-| Name, position, era | player row, `seasonEra` |
-| Team colour and logo | `mainTeam(p)` (respects Settings → Main Teams); team cards use that team |
-| OVR | place in `legacyRanking()`: #1 = 99, curved down to 70 for the last player |
-| OFF | points per game, true shooting, 3P% and FT% |
-| DEF | steals + blocks per game, DPOY, All-Defensive teams |
-| REB | rebounds per game |
-| PLY | assists per game, assist-to-turnover |
-| Badges | top 3 from `playerBadges(p)` (only badges switched on in Settings) |
+Every rating mixes production and awards at a set ratio.
 
-- Each rating is 40–99, from the player's percentile among all players, lifted a little for great careers.
-- Stats not recorded in an early era (`TRACKED_FROM`) use honours and the position average instead of a zero.
+| Part | Production | Awards | Ratio |
+|---|---|---|---|
+| OVR | per-game impact (PPG + 0.8 RPG + APG) and career totals | the award parts of the Legacy score | 60 / 40; players ranked by the mix, #1 = 95 curved down to 66 |
+| OFF | PPG, true shooting, 3P% and FT% | MVP, All-NBA, scoring titles, All-Star | 70 / 30 |
+| DEF | steals + blocks per game | DPOY, All-Defensive, steals and blocks titles | 70 / 30 |
+| REB | rebounds per game | rebounding titles; All-NBA for C and PF | 70 / 30 |
+| PLY | assists per game, assist-to-turnover | assist titles; All-NBA for PG | 70 / 30 |
+
+- Each part is a percentile among all players; ratings are 40–99.
+- Stats not recorded in an early era (`TRACKED_FROM`) use the position average instead of a zero.
+- Name, position, era from the player row and `seasonEra`; team colour and logo from `mainTeam(p)`,
+  team cards use that team. Badges: top 3 from `playerBadges(p)` (only badges switched on in Settings).
 - The rating formula is never shown on the page.
 
 ### Versions
 
-| Version | Who gets one | Rating |
-|---|---|---|
-| Base | every player | career |
-| Rookie | every player | lower than career; ROTY and All-Rookie lift it |
-| Peak | players with an All-NBA team and no MVP | career + a lift, year of the best All-NBA season |
-| MVP / Finals MVP / DPOY | one per award season | career + a lift for that award (DPOY lifts DEF) |
-| Team | multi-team careers only (a one-team career's Base card already is his team card); a team he had a great run with: his number retired there, or 3+ seasons with an All-Star, All-NBA or title there (read from the workbook as titles as a listed star, MVP, Finals MVP, DPOY or stat titles with that team) | career, moved by what he won there |
+| Version | Who gets one | Rating | Look |
+|---|---|---|---|
+| Base | every player | career | plain team colour |
+| Rookie (RC) | every player | 9 below career (All-Rookie: 7–8 below); badges a level lower | teal stripes, RC tag |
+| ROY | Rookie of the Year winners, in place of RC | career level; badges a level lower | teal stripes, ROY tag, trophy on the back |
+| Peak | players with an All-NBA team and no MVP | career +3, year of the best All-NBA season | purple rings, PEAK tag |
+| MVP / Finals MVP / DPOY | one per award season | career +3 (MVP lifts OFF, DPOY lifts DEF) | gold rays, award tag, trophy on the back |
+| Team | multi-team careers only (a one-team career's Base card already is his team card); a team he had a great run with: his number retired there, or 3+ seasons with an All-Star, All-NBA or title there (read from the workbook as titles as a listed star, MVP, Finals MVP, DPOY or stat titles with that team) | career, −4 to +3 by what he won there | pinstripes, big logo, team code tag |
+
+Back of every card: career line, honours, the version's season or team, draft, Legacy rank, era,
+Hall of Fame and the teams he played for.
 
 ### Tiers (from the card's OVR)
 

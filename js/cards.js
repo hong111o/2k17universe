@@ -3,10 +3,13 @@
 
 // =====================================================================
 // RATINGS
-// OVR comes from the Legacy ranking (#1 = 95, curved down to 66; special versions reach 99). OFF, DEF, REB and PLY are
-// percentiles among all players (40-99), lifted a little for great careers. Stats an early
-// era did not record use the position's average, and DEF also counts defensive honours.
+// Every rating mixes production (career stats) and awards at a set ratio.
+// OVR: production 60% (per-game impact and career totals), awards 40% (the award parts of the
+// Legacy score); players are ranked by the mix, #1 = 95 curved down to 66, and special
+// versions reach 99. OFF, DEF, REB and PLY: the stat's percentile 70%, that area's honours 30%,
+// on a 40-99 scale. Stats an early era did not record use the position's average.
 // =====================================================================
+const CARD_MIX = { ovr: 0.6, rating: 0.7 };
 const CARD_RATINGS = [['off', 'OFF'], ['def', 'DEF'], ['reb', 'REB'], ['ply', 'PLY']];
 const CARD_TIERS = [['bronze', 'Bronze', 0], ['silver', 'Silver', 77], ['gold', 'Gold', 83], ['diamond', 'Diamond', 89], ['legend', 'Legendary', 95]];
 const cardTier = ovr => [...CARD_TIERS].reverse().find(t => ovr >= t[2]);
@@ -20,16 +23,29 @@ function pctIn(vals, v) {
   vals.forEach(x => { if (x < v) below++; else if (x === v) same++; });
   return 100 * (below + (same - 1) / 2) / (vals.length - 1);
 }
-// Each raw measure, null when that era didn't record it
+const startYr = p => (careerSpan(p.Season) || [2000])[0];
+const cn = (p, k) => Math.max(0, cardNum(p, k) || 0);
+const statTitles = p => legacyContext().titles[p.Player] || {};
+const allNbaCount = p => cn(p, '1st Team') + cn(p, '2nd Team') + cn(p, '3rd Team');
+// Each measure, null when that era didn't record it
 const CARD_MEASURES = {
+  // production
   ppg: p => perGame(p, 'PTS'),
   ts: p => advStats(p).ts,
-  fg3: p => { const s = careerSpan(p.Season); return s && s[0] < 1980 ? null : cardNum(p, '3PA') >= 100 ? cardNum(p, '3P%') : null; },
+  fg3: p => startYr(p) < 1980 ? null : cardNum(p, '3PA') >= 100 ? cardNum(p, '3P%') : null,
   ft: p => cardNum(p, 'FTA') >= 100 ? cardNum(p, 'FT%') : null,
-  rpg: p => { const s = careerSpan(p.Season); return s && s[0] < 1951 ? null : perGame(p, 'REB'); },
+  rpg: p => startYr(p) < 1951 ? null : perGame(p, 'REB'),
   apg: p => perGame(p, 'AST'),
-  astTo: p => { const s = careerSpan(p.Season); return s && s[0] < 1978 ? null : advStats(p).astTo; },
-  stocks: p => { const s = careerSpan(p.Season); return s && s[0] < 1974 ? null : advStats(p).stocks; },
+  astTo: p => startYr(p) < 1978 ? null : advStats(p).astTo,
+  stocks: p => startYr(p) < 1974 ? null : advStats(p).stocks,
+  impact: p => { const v = [perGame(p, 'PTS'), perGame(p, 'REB') ?? 0, perGame(p, 'AST') ?? 0]; return v[0] === null ? null : v[0] + 0.8 * v[1] + v[2]; },
+  totals: p => { const w = legacyWeights(); return (cn(p, 'PTS') * w.pts1000 + (cn(p, 'REB') + cn(p, 'AST') + cn(p, 'STL') + cn(p, 'BLK')) * w.other1000) / 1000; },
+  // awards
+  awards: p => { const pt = legacy(p).parts; return Object.keys(pt).filter(k => k !== 'production').reduce((a, k) => a + pt[k], 0); },
+  offAw: p => cn(p, 'MVP') * 3 + cn(p, '1st Team') * 1.5 + cn(p, '2nd Team') + cn(p, '3rd Team') * 0.6 + (statTitles(p).ptsTitle || 0) * 2 + cn(p, 'All Stars') * 0.3,
+  defAw: p => cn(p, 'DPOY') * 3 + cn(p, '1st D Team') * 1.2 + cn(p, '2nd D Team') * 0.7 + ((statTitles(p).stlTitle || 0) + (statTitles(p).blkTitle || 0)) * 1.5,
+  rebAw: p => (statTitles(p).rebTitle || 0) * 2.5 + (/^(C|PF)$/.test(p.Position) ? allNbaCount(p) * 0.4 : 0),
+  plyAw: p => (statTitles(p).astTitle || 0) * 2.5 + (p.Position === 'PG' ? allNbaCount(p) * 0.4 : 0),
 };
 function cardPercentiles() {
   return cached('cardPct', () => {
@@ -41,30 +57,28 @@ function cardPercentiles() {
       avg[pos] = {};
       Object.keys(CARD_MEASURES).forEach(k => { const l = pool.filter(p => p.Position === pos).map(p => out.get(p)[k]).filter(v => v !== null); avg[pos][k] = l.length ? l.reduce((a, b) => a + b, 0) / l.length : 50; });
     });
-    return { of: p => out.get(p), avg };
+    // OVR: everyone ranked by production and awards mixed at the set ratio
+    const g = p => k => { const v = out.get(p)[k]; return v !== null && v !== undefined ? v : (avg[p.Position]?.[k] ?? 50); };
+    const score = p => { const x = g(p); return CARD_MIX.ovr * (0.6 * x('impact') + 0.4 * x('totals')) + (1 - CARD_MIX.ovr) * x('awards'); };
+    const ranked = pool.map(p => ({ p, s: score(p) })).sort((a, b) => b.s - a.s), n = Math.max(2, ranked.length), ovr = new Map();
+    ranked.forEach((r, i) => { const rank = i && r.s === ranked[i - 1].s ? ovr.get(ranked[i - 1].p).rank : i + 1; ovr.set(r.p, { rank, ovr: Math.round(66 + 29 * Math.pow(1 - (rank - 1) / (n - 1), 1.8)) }); });
+    return { of: p => out.get(p), avg, ovr: p => ovr.get(p)?.ovr ?? 70 };
   });
-}
-function baseOvr(p) {
-  const list = legacyRanking(), i = list.findIndex(r => r.p === p), n = Math.max(2, list.length);
-  if (i < 0) return 70;
-  const rank = list[i].rank || i + 1;
-  return Math.round(66 + 29 * Math.pow(1 - (rank - 1) / (n - 1), 1.8));
 }
 function baseRatings(p) {
   return cached('cardBase|' + p.Player, () => {
     const P = cardPercentiles(), pc = P.of(p) || {}, av = P.avg[p.Position] || {};
     const g = k => pc[k] !== null && pc[k] !== undefined ? pc[k] : (av[k] ?? 50);
     const has = k => pc[k] !== null && pc[k] !== undefined;
-    const n = k => Math.max(0, cardNum(p, k) || 0);
     const shoot = [pc.fg3, pc.ft].filter(v => v !== null && v !== undefined);
-    const off = 0.62 * g('ppg') + 0.23 * g('ts') + 0.15 * (shoot.length ? shoot.reduce((a, b) => a + b, 0) / shoot.length : g('ts'));
-    const ply = has('astTo') ? 0.82 * g('apg') + 0.18 * g('astTo') : g('apg');
-    const reb = g('rpg');
-    const honors = Math.min(100, n('DPOY') * 30 + n('1st D Team') * 12 + n('2nd D Team') * 7);
-    const def = Math.max(g('stocks'), 0.72 * g('stocks') + 0.28 * honors + (has('stocks') ? 0 : honors * 0.15));
-    const ovr = baseOvr(p), lift = Math.max(0, ovr - 70) * 0.3;
-    const r = v => clampR(40 + 0.56 * v + lift);
-    return { ovr, off: r(off), def: r(def), reb: r(reb), ply: r(ply) };
+    const stat = {
+      off: 0.62 * g('ppg') + 0.23 * g('ts') + 0.15 * (shoot.length ? shoot.reduce((a, b) => a + b, 0) / shoot.length : g('ts')),
+      def: g('stocks'), reb: g('rpg'),
+      ply: has('astTo') ? 0.82 * g('apg') + 0.18 * g('astTo') : g('apg'),
+    };
+    const aw = { off: g('offAw'), def: g('defAw'), reb: g('rebAw'), ply: g('plyAw') }, m = CARD_MIX.rating, o = { ovr: P.ovr(p) };
+    CARD_RATINGS.forEach(([k]) => { o[k] = clampR(40 + 0.59 * (m * stat[k] + (1 - m) * aw[k])); });
+    return o;
   });
 }
 
@@ -100,26 +114,11 @@ function allNbaOf(p) {
   return map.get(p) || [];
 }
 const awardSeasons = (p, key) => cached(`cardAward|${key}|${p.Player}`, () => DB.history.filter(h => h[key] && h[key] !== '-' && coNames(h[key]).some(nm => resolvePlayer(nm, h.Season) === p)).map(h => Number(h.Season)).filter(y => !isNaN(y)));
-// A season early or late in a career plays a little lower than one in his prime (years 4-10)
-function seasonForm(p, yr) {
-  const s = careerSpan(p.Season), k = s ? yr - s[0] : 5;
-  return -Math.min(3, k < 3 ? (3 - k) * 0.8 : k > 10 ? (k - 10) * 0.5 : 0);
-}
-const nbaIn = (p, yr) => allNbaOf(p).find(x => x.yr === yr)?.team || 0;
 const wonTitle = (p, yr) => { const c = finalsTeams(yr).champ; return !!c && ((legacyContext().roles[p.Player] || []).some(r => r.yr === yr) || teamAt(p, yr) === c); };
-// The champion-star rating NBA History gives for that season ("Name (97)"), if he was listed
-function starRating(p, yr) {
-  const h = DB.history.find(x => Number(x.Season) === yr); if (!h) return null;
-  for (const x of [h.Star1, h.Star2, h.Star3]) {
-    const m = String(x || '').match(/^(.*?)\s*\((\d+)\)\s*$/);
-    if (m && resolvePlayer(m[1], yr) === p) return Number(m[2]);
-  }
-  return null;
-}
-
 // =====================================================================
 // VERSIONS: Base, Rookie, Peak, MVP / Finals MVP / DPOY seasons, Team
 // =====================================================================
+const CARD_BOOST = 3;   // a special version plays this much above the career
 const CARD_KINDS = [['base', 'Base'], ['rookie', 'Rookie'], ['peak', 'Peak'], ['award', 'Awards'], ['team', 'Team']];
 const yrShort = y => String(y).slice(-2);
 const spanText = (a, b) => b === null || b === undefined || b === Infinity ? `${a}–` : a === b ? String(a) : `${a}–${yrShort(b)}`;
@@ -138,23 +137,20 @@ function playerCards(p) {
     const b = baseRatings(p), span = careerSpan(p.Season) || [null, null], n = k => Math.max(0, cardNum(p, k) || 0);
     const active = isActive(p), cards = [];
     cards.push(makeCard(p, 'base', 'base', spanText(span[0], active ? null : span[1]), b.ovr, shiftRatings(b, 0), { yr: span[0] }));
-    // Rookie: lower than the career, lifted by Rookie of the Year and All-Rookie teams
+    // Rookie: weaker than the career; a Rookie of the Year card plays at the career level
     const rt = String(p.RookieTeam ?? p['Rookie Team'] ?? '').trim(), roty = isRoty(p);
-    const rLift = (roty ? 5 : 0) + (rt === '1st' ? 2 : rt === '2nd' ? 1 : 0);
-    if (span[0]) cards.push(makeCard(p, 'rookie', 'rookie', `Rookie · ${seasonLabel(span[0])}`, Math.min(b.ovr - 1, b.ovr - 10 + rLift), shiftRatings(b, -9 + rLift), { yr: span[0], roty }));
-    // Award seasons: one card per MVP, Finals MVP and DPOY season
-    const awards = [['mvp', 'MVP', 'MVP', 3, { off: 4, ply: 1 }], ['fmvp', 'FMVP', 'Finals MVP', 2, { off: 1, def: 1 }], ['dpoy', 'DPOY', 'DPOY', 1, { def: 8, reb: 2 }]];
-    awards.forEach(([key, col, name, lift, extra]) => awardSeasons(p, col).forEach(yr => {
-      const champ = wonTitle(p, yr), star = starRating(p, yr), t = nbaIn(p, yr);
-      const o = Math.round(b.ovr + lift + (champ ? 1 : 0) + (t === 1 ? 1 : 0) + (star ? 0.5 : 0) + seasonForm(p, yr));
-      cards.push(makeCard(p, 'award', `${key}-${yr}`, `${name} · ${seasonLabel(yr)}`, o, shiftRatings(b, o - b.ovr, extra), { yr, award: name, champ, team: teamAt(p, yr) || undefined }));
+    const rDrop = roty ? 0 : -9 + (rt === '1st' ? 2 : rt === '2nd' ? 1 : 0);
+    if (span[0]) cards.push(makeCard(p, 'rookie', 'rookie', `${roty ? 'ROY' : 'Rookie'} · ${seasonLabel(span[0])}`, b.ovr + rDrop, shiftRatings(b, rDrop), { yr: span[0], roty, award: roty ? 'ROY' : null }));
+    // Award seasons: one card per MVP, Finals MVP and DPOY season, +3 over the career
+    const awards = [['mvp', 'MVP', 'MVP', { off: 2 }], ['fmvp', 'FMVP', 'Finals MVP', {}], ['dpoy', 'DPOY', 'DPOY', { def: 3, off: -3 }]];
+    awards.forEach(([key, col, name, extra]) => awardSeasons(p, col).forEach(yr => {
+      cards.push(makeCard(p, 'award', `${key}-${yr}`, `${name} · ${seasonLabel(yr)}`, b.ovr + CARD_BOOST, shiftRatings(b, CARD_BOOST, extra), { yr, award: name, champ: wonTitle(p, yr), team: teamAt(p, yr) || undefined }));
     }));
-    // Peak: the best All-NBA season of a player who never won MVP
+    // Peak: the best All-NBA season of a player who never won MVP, +3 over the career
     const nba = allNbaOf(p);
     if (nba.length && !n('MVP') && !awardSeasons(p, 'MVP').length) {
       const best = [...nba].sort((x, y) => x.team - y.team || (wonTitle(p, y.yr) - wonTitle(p, x.yr)) || x.yr - y.yr)[0];
-      const o = Math.round(b.ovr + 2 + (best.team === 1 ? 2 : best.team === 2 ? 1 : 0) + (wonTitle(p, best.yr) ? 1 : 0) + seasonForm(p, best.yr));
-      cards.push(makeCard(p, 'peak', `peak-${best.yr}`, `Peak · ${seasonLabel(best.yr)}`, o, shiftRatings(b, o - b.ovr), { yr: best.yr, allNba: best.team, champ: wonTitle(p, best.yr), team: teamAt(p, best.yr) || undefined }));
+      cards.push(makeCard(p, 'peak', `peak-${best.yr}`, `Peak · ${seasonLabel(best.yr)}`, b.ovr + CARD_BOOST, shiftRatings(b, CARD_BOOST), { yr: best.yr, allNba: best.team, champ: wonTitle(p, best.yr), team: teamAt(p, best.yr) || undefined }));
     }
     // Team cards: a franchise he had a great run with (multi-team careers only; the Base card covers one-team careers)
     teamRuns(p).forEach(r => cards.push(makeCard(p, 'team', 'team-' + teamCode(r.team), `${shortTeam(r.team)} · ${r.years}`, b.ovr + r.delta, shiftRatings(b, r.delta), { team: r.team, run: r })));
@@ -195,12 +191,21 @@ function cardBadges(c) {
 const cardInitials = name => { const w = String(name).replace(/\b(Jr|Sr|II|III|IV)\.?$/i, '').trim().split(/\s+/); return ((w[0] || '')[0] + (w.length > 1 ? w[w.length - 1][0] : '')).toUpperCase(); };
 const cardColor = team => (team && TEAM_COLORS[team]) || '#34415a';
 const cardKindName = k => (CARD_KINDS.find(x => x[0] === k) || [k, k])[1];
+// Corner tag that names the version at a glance
+const AWARD_TAG = { MVP: 'MVP', 'Finals MVP': 'FMVP', DPOY: 'DPOY', ROY: 'ROY' };
+function cardTag(c) {
+  if (c.kind === 'rookie') return c.roty ? 'ROY' : 'RC';
+  if (c.kind === 'award') return AWARD_TAG[c.award] || '';
+  if (c.kind === 'peak') return 'PEAK';
+  if (c.kind === 'team') return teamCode(c.team);
+  return '';
+}
 function cardFace(c, big) {
   const words = String(c.p.Player).split(' '), first = words.length > 1 ? words.slice(0, -1).join(' ') : '', last = words[words.length - 1];
   return `<div class="gc gc-${c.tier} gk-${c.kind}${big ? ' gc-big' : ''}" style="--tc:${cardColor(c.team)}">
     <div class="gc-art">${c.team ? teamLogo(c.team, 'gc-logo', true) : ''}<span class="gc-ini">${cardInitials(c.p.Player)}</span></div>
-    <div class="gc-top"><b class="gc-ovr">${c.ovr}</b><span class="gc-pos">${c.p.Position || ''}</span></div>
-    ${isActive(c.p) ? '<span class="gc-active">Active</span>' : ''}
+    <div class="gc-top"><b class="gc-ovr">${c.ovr}</b><span class="gc-pos">${c.p.Position || ''}</span>${isActive(c.p) ? '<span class="gc-active">Active</span>' : ''}</div>
+    ${cardTag(c) ? `<span class="gc-tag">${cardTag(c)}</span>` : ''}
     <div class="gc-foot">
       <div class="gc-ver">${c.label}</div>
       <div class="gc-name"><small>${first}</small><b>${last}</b></div>
@@ -292,32 +297,52 @@ function openCardView(id) {
 }
 function closeCardView() { cgState.open = null; const v = document.getElementById('cgView'); if (v) { v.hidden = true; v.innerHTML = ''; } }
 function flipCard() { cgState.flip = !cgState.flip; document.querySelector('#cgView .gc-flip')?.classList.toggle('flipped', cgState.flip); }
+// Award trophies drawn on the back of MVP, Finals MVP, DPOY and Rookie of the Year cards
+const TROPHY_ART = {
+  MVP: '<circle cx="20" cy="9" r="6.5"/><path d="M17 15h6l-1 26h-4z"/><path d="M11 41h18l2 6H9z"/><rect x="7" y="47" width="26" height="6" rx="1"/>',
+  'Finals MVP': '<circle cx="20" cy="20" r="12"/><path d="M14 32h12l3 9H11z"/><rect x="8" y="41" width="24" height="5" rx="1"/><rect x="10" y="46" width="20" height="7" rx="1"/>',
+  DPOY: '<path d="M20 4l13 5v11c0 9-5.6 15.5-13 18.5C12.6 35.5 7 29 7 20V9z"/><path d="M16 38h8l1 5h-10z"/><rect x="9" y="43" width="22" height="10" rx="1.5"/>',
+  ROY: '<path d="M10 6h20v6c0 8-4 13-10 14C14 25 10 20 10 12z"/><path d="M10 9H5c0 6 2.5 9 6 10M30 9h5c0 6-2.5 9-6 10" fill="none" stroke="url(#gtGold)" stroke-width="2.4"/><path d="M18 26h4v10h-4z"/><path d="M12 36h16l2 6H10z"/><rect x="8" y="42" width="24" height="11" rx="1.5"/>',
+};
+const AWARD_FULL = { MVP: 'Most Valuable Player', 'Finals MVP': 'Finals MVP', DPOY: 'Defensive Player of the Year', ROY: 'Rookie of the Year' };
+function trophySvg(award) {
+  return `<svg class="gcb-trophy" viewBox="0 0 40 56" aria-hidden="true"><defs><linearGradient id="gtGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".45" stop-color="#e2b33c"/><stop offset="1" stop-color="#8a6212"/></linearGradient></defs><g fill="url(#gtGold)">${TROPHY_ART[award]}</g></svg>`;
+}
 function cardBack(c) {
   const p = c.p, n = k => Math.max(0, cardNum(p, k) || 0), pg = k => { const v = perGame(p, k); return v === null ? '–' : v.toFixed(1); };
   const pct = k => { const v = cardNum(p, k); return v === null ? '–' : v.toFixed(1); };
   const line = [['GP', n('GP') ? n('GP').toLocaleString() : '–'], ['PPG', pg('PTS')], ['RPG', pg('REB')], ['APG', pg('AST')], ['SPG', cardNum(p, 'STL') === null ? '–' : pg('STL')], ['BPG', cardNum(p, 'BLK') === null ? '–' : pg('BLK')], ['FG%', pct('FG%')], ['3P%', pct('3P%')]];
-  const hon = [[n('Champions'), 'Titles'], [n('MVP'), 'MVP'], [n('FMVP'), 'Finals MVP'], [n('DPOY'), 'DPOY'], [n('All Stars'), 'All-Star'], [n('1st Team') + n('2nd Team') + n('3rd Team'), 'All-NBA']].filter(([v]) => v);
-  let ver = '';
+  const hon = [[n('Champions'), 'Titles'], [n('MVP'), 'MVP'], [n('FMVP'), 'Finals MVP'], [n('DPOY'), 'DPOY'], [n('All Stars'), 'All-Star'], [allNbaCount(p), 'All-NBA']].filter(([v]) => v).slice(0, 6);
+  let title = '', sub = [];
   if (c.kind === 'team') {
-    const r = c.run, h = r.honors, bits = [[r.titles, r.titles === 1 ? 'title' : 'titles'], [h.MVP, 'MVP'], [h.FMVP, 'Finals MVP'], [h.DPOY, 'DPOY'], [r.nbaHere, 'All-NBA']].filter(([v]) => v).map(([v, t]) => `${v} ${t}`);
-    if (r.retired) bits.push('Number retired');
-    if (r.seasons) bits.unshift(`${r.seasons} seasons`);
-    ver = `<b>${c.team}</b>${bits.join(' · ')}`;
-  } else if (c.kind === 'award' || c.kind === 'peak') {
-    const bits = [c.award ? `${c.award}` : `All-NBA ${['1st', '2nd', '3rd'][c.allNba - 1]} Team`, c.team ? shortTeam(c.team) : '', c.champ ? 'Champion' : ''].filter(Boolean);
-    ver = `<b>${seasonLabel(c.yr)} season</b>${bits.join(' · ')}`;
+    const r = c.run, h = r.honors;
+    title = c.team;
+    sub = [r.seasons ? `${r.seasons} seasons` : '', ...[[r.titles, r.titles === 1 ? 'title' : 'titles'], [h.MVP, 'MVP'], [h.FMVP, 'Finals MVP'], [h.DPOY, 'DPOY'], [r.nbaHere, 'All-NBA']].filter(([v]) => v).map(([v, t]) => `${v} ${t}`), r.retired ? 'Number retired' : ''];
+  } else if (c.kind === 'award' || (c.kind === 'rookie' && c.roty)) {
+    title = AWARD_FULL[c.award];
+    sub = [`${seasonLabel(c.yr)} season`, c.team ? shortTeam(c.team) : '', c.champ ? 'Champion' : ''];
+  } else if (c.kind === 'peak') {
+    title = `All-NBA ${['1st', '2nd', '3rd'][c.allNba - 1]} Team`;
+    sub = [`${seasonLabel(c.yr)} season`, c.team ? shortTeam(c.team) : '', c.champ ? 'Champion' : ''];
   } else if (c.kind === 'rookie') {
     const rt = String(p.RookieTeam ?? p['Rookie Team'] ?? '').trim();
-    ver = `<b>${seasonLabel(c.yr)} rookie season</b>${[c.roty ? 'Rookie of the Year' : '', rt ? `All-Rookie ${rt} Team` : '', draftLabel(draftInfo(p))].filter(Boolean).join(' · ')}`;
+    title = `${seasonLabel(c.yr)} rookie season`;
+    sub = [rt ? `All-Rookie ${rt} Team` : ''];
   } else {
-    const era = seasonEra(c.yr);
-    ver = `<b>Career</b>${[c.team ? shortTeam(c.team) : '', era ? era.label : ''].filter(Boolean).join(' · ')}`;
+    title = 'Career';
+    sub = [c.team ? shortTeam(c.team) : '', spanText(...((careerSpan(p.Season) || ['', '']).map((y, i) => i && (y === Infinity || isActive(p)) ? null : y)))];
   }
-  return `<div class="gc gc-back gc-${c.tier} gc-big" style="--tc:${cardColor(c.team)}">
+  const era = seasonEra(c.yr || startYr(p)), rank = legacyRankOf(p), hof = hofStatus(p), d = draftInfo(p);
+  const facts = [['Draft', d ? (d.kind === 'pick' ? `${d.year} · ${d.round ? 'R' + d.round : ''}${d.pick ? ' #' + d.pick : ''}` : `${d.year} · ${d.kind === 'territorial' ? 'Territorial' : 'Undrafted'}`) : '–'],
+    ['Legacy', rank ? `#${rank} all-time` : '–'], ['Era', era ? era.name : '–'], ['Hall of Fame', hof.in ? 'Inducted' : hof.active ? 'Active' : '–']];
+  const teams = [...new Set(playerTeams(p))];
+  return `<div class="gc gc-back gc-${c.tier} gk-${c.kind} gc-big" style="--tc:${cardColor(c.team)}">
     <div class="gcb-head"><b>${p.Player}</b><span>${p.Position || ''} · ${c.label}</span></div>
-    <div class="gcb-ver">${ver}</div>
+    <div class="gcb-ver${c.award ? ' has-trophy' : ''}">${c.award ? trophySvg(c.award) : ''}<div><b>${title}</b>${sub.filter(Boolean).join(' · ')}</div></div>
     <div class="gcb-line">${line.map(([k, v]) => `<span><b>${v}</b><i>${k}</i></span>`).join('')}</div>
-    <div class="gcb-hon">${hon.map(([v, t]) => `<span><b>${v}</b>${t}</span>`).join('') || '<span class="muted">No major honours</span>'}</div>
+    <div class="gcb-hon">${hon.map(([v, t]) => `<span><b>${v}</b>${t}</span>`).join('') || '<span>No major honours</span>'}</div>
+    <div class="gcb-facts">${facts.map(([k, v]) => `<span><i>${k}</i><b>${v}</b></span>`).join('')}</div>
+    <div class="gcb-teams">${teams.map(t => teamLogo(t, 'gcb-logo')).join('')}</div>
   </div>`;
 }
 function renderCardView() {
