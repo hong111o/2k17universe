@@ -1618,6 +1618,20 @@ body.cg-open .bd-tip{z-index:700;}
 .gk-team .gc-art::before{background:radial-gradient(circle at 80% 22%,transparent 18cqw,rgba(255,255,255,.12) 18.3cqw,transparent 18.8cqw),
   linear-gradient(180deg,color-mix(in srgb,var(--tc) 80%,#fff 14%) 0%,var(--tc) 38%,color-mix(in srgb,var(--tc) 40%,#07080b) 72%,#07080b 100%);}
 .gk-award .gc-art::after,.gk-champ .gc-art::after,.gk-roy .gc-art::after{opacity:.38;}
+/* the designer's own artwork: backgrounds (Base takes the team colour), and frames that bring their own shape */
+.gc-img .gc-art::before{background:var(--art-img) center/cover;}
+.gk-base.gc-img .gc-art::before{background:var(--art-img) center/cover,linear-gradient(160deg,color-mix(in srgb,var(--tc) 85%,#000) 0%,color-mix(in srgb,var(--tc) 35%,#0b0c10) 70%,#0b0c10 100%);background-blend-mode:luminosity,normal;}
+.gf-img{clip-path:none;}
+img.gc-frame{object-fit:fill;}
+.gc-legend.gf-img .gc-art{inset:4.6cqw;border-radius:3.6cqw;}
+.gc-diamond.gf-img .gc-art{inset:6.6cqw 6.6cqw 7cqw;border-radius:3cqw;}
+.gc-diamond.gf-img .gc-frame{z-index:2;}
+.gc-diamond.gf-img .gc-top{top:9cqw;left:9cqw;}
+.gc-diamond.gf-img .gc-tag{top:10cqw;right:10cqw;}
+.gc-diamond.gf-img .gc-foot{left:6.6cqw;right:6.6cqw;bottom:7cqw;background:linear-gradient(180deg,transparent 0%,rgba(10,11,14,.6) 30%,rgba(10,11,14,.8) 100%);}
+.gc-diamond.gf-img .gcb-body{inset:6.6cqw;padding-top:8cqw;}
+.gc-diamond.gf-img .gcb-head{text-shadow:0 0 2cqw rgba(0,0,0,.9),0 .5cqw 1.2cqw rgba(0,0,0,.9);}
+.gf-img .gc-ovr,.gf-img .gc-pos{text-shadow:0 0 2cqw rgba(0,0,0,.85),0 .6cqw 1.6cqw rgba(0,0,0,.9);}
 .gk-team .gc-logo{display:block;width:78cqw;height:78cqw;top:6cqw;right:-18cqw;opacity:.38;}
 .gk-team .gc-ini{color:#fff;}
 /* top: OVR, position, Active, version tag */

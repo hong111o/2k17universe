@@ -4,7 +4,7 @@
 Used for the versions/ backups (each must open on its own) and for the
 claude.ai preview copy. Usage: python3 tools/bundle.py [out.html] [--no-pwa]
 --no-pwa drops the installable-app block (the preview can't be installed).
---inline-logos embeds the 30 NBA logos (assets/logos) and the trophies (assets/trophies) as data URIs,
+--inline-logos embeds the 30 NBA logos (assets/logos) the trophies (assets/trophies) and the card art (assets/cards) as data URIs,
 for the preview copy; otherwise the copy loads them from ../assets/, which is right for versions/ backups.
 """
 import re, sys, pathlib
@@ -20,7 +20,8 @@ import base64, json
 if '--inline-logos' in sys.argv:
     data = {p.stem: 'data:image/png;base64,' + base64.b64encode(p.read_bytes()).decode() for p in sorted((root / 'assets/logos').glob('*.png'))}
     trophies = {p.stem: 'data:image/webp;base64,' + base64.b64encode(p.read_bytes()).decode() for p in sorted((root / 'assets/trophies').glob('*.webp'))}
-    logo_js = 'window.LOGO_DATA=' + json.dumps(data) + ';window.TROPHY_DATA=' + json.dumps(trophies) + ';'
+    cardart = {p.stem: 'data:image/webp;base64,' + base64.b64encode(p.read_bytes()).decode() for p in sorted((root / 'assets/cards').glob('*.webp'))}
+    logo_js = 'window.LOGO_DATA=' + json.dumps(data) + ';window.TROPHY_DATA=' + json.dumps(trophies) + ';window.CARD_ART_DATA=' + json.dumps(cardart) + ';'
 else:
     logo_js = "window.LOGO_BASE='../assets/logos/';"
 html = html.replace('<script>', '<script>' + logo_js + '</script>\n<script>', 1)

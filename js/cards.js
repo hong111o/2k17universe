@@ -218,7 +218,8 @@ function cardTag(c) {
 function cardFace(c, big) {
   const words = String(c.p.Player).split(' '), first = words.length > 1 ? words.slice(0, -1).join(' ') : '', last = words[words.length - 1];
   const look = c.kind === 'rookie' && c.roty ? 'roy' : c.kind, trophy = c.award ? `;--trophy-img:${trophyUrl(c.award)}` : '';
-  return `<div class="gc gc-${c.tier} gk-${look}${big ? ' gc-big' : ''}" style="--tc:${cardColor(c.team)}${trophy}">
+  const bg = CARD_BG_IMG[look] ? `;--art-img:url('${cardArtSrc(CARD_BG_IMG[look])}')` : '';
+  return `<div class="gc gc-${c.tier} gk-${look}${bg ? ' gc-img' : ''}${CARD_FRAME_IMG[c.tier] ? ' gf-img' : ''}${big ? ' gc-big' : ''}" style="--tc:${cardColor(c.team)}${trophy}${bg}">
     <div class="gc-art">${c.team ? teamLogo(c.team, 'gc-logo', true) : ''}<span class="gc-ini">${cardInitials(c.p.Player)}</span></div>
     <div class="gc-top"><b class="gc-ovr">${c.ovr}</b><span class="gc-pos">${c.p.Position || ''}</span>${isActive(c.p) ? '<span class="gc-active">Active</span>' : ''}</div>
     ${cardTag(c) ? `<span class="gc-tag">${cardTag(c)}</span>` : ''}
@@ -254,8 +255,14 @@ function cardFrameDefs() {
 }
 const GF_OUTER = 'M36 0H464L500 36V664L464 700H36L0 664V36Z';
 const gfRound = (i, r) => `M${i + r} ${i}H${500 - i - r}A${r} ${r} 0 0 1 ${500 - i} ${i + r}V${700 - i - r}A${r} ${r} 0 0 1 ${500 - i - r} ${700 - i}H${i + r}A${r} ${r} 0 0 1 ${i} ${700 - i - r}V${i + r}A${r} ${r} 0 0 1 ${i + r} ${i}Z`;
+// The designer's own artwork (assets/cards): frames for the tiers he has drawn, backgrounds for some versions.
+// Single-file copies carry them in CARD_ART_DATA (preview) or load them from ../assets (backups)
+const CARD_FRAME_IMG = { legend: 'frame-legend', diamond: 'frame-diamond' };
+const CARD_BG_IMG = { award: 'bg-award', champ: 'bg-award', roy: 'bg-award', base: 'bg-base' };
+const cardArtSrc = f => new URL((window.CARD_ART_DATA && window.CARD_ART_DATA[f]) || (window.LOGO_BASE ? window.LOGO_BASE.replace(/logos\/$/, 'cards/') : 'assets/cards/') + f + '.webp', document.baseURI).href;
 function cardFrame(tier) {
   return cached('cardFrame|' + tier, () => {
+    if (CARD_FRAME_IMG[tier]) return `<img class="gc-frame" src="${cardArtSrc(CARD_FRAME_IMG[tier])}" alt="" draggable="false">`;
     const c = CARD_FRAME_COLORS[tier] || CARD_FRAME_COLORS.bronze;
     const brackets = 'M8 130V62L62 8H150M350 8H438L492 62V130M492 570V638L438 692H350M150 692H62L8 638V570';
     return `<svg class="gc-facets" viewBox="0 0 500 700" preserveAspectRatio="none" aria-hidden="true">
@@ -395,7 +402,7 @@ function cardBack(c) {
   const facts = [['Draft', d ? (d.kind === 'pick' ? `${d.year} · ${d.round ? 'R' + d.round : ''}${d.pick ? ' #' + d.pick : ''}` : `${d.year} · ${d.kind === 'territorial' ? 'Territorial' : 'Undrafted'}`) : '–'],
     ['Legacy', rank ? `#${rank} all-time` : '–'], ['Era', era ? era.name : '–'], ['Hall of Fame', hof.in ? 'Inducted' : hof.active ? 'Active' : '–']];
   const teams = [...new Set(playerTeams(p))];
-  return `<div class="gc gc-back gc-${c.tier} gk-${c.kind === 'rookie' && c.roty ? 'roy' : c.kind} gc-big" style="--tc:${cardColor(c.team)}">
+  return `<div class="gc gc-back gc-${c.tier} gk-${c.kind === 'rookie' && c.roty ? 'roy' : c.kind}${CARD_FRAME_IMG[c.tier] ? ' gf-img' : ''} gc-big" style="--tc:${cardColor(c.team)}">
     <div class="gc-art"></div>
     <div class="gcb-body">
     <div class="gcb-head"><b>${p.Player}</b><span>${p.Position || ''} · ${c.label}</span></div>
