@@ -218,8 +218,10 @@ function cardTag(c) {
 function cardFace(c, big) {
   const words = String(c.p.Player).split(' '), first = words.length > 1 ? words.slice(0, -1).join(' ') : '', last = words[words.length - 1];
   const look = c.kind === 'rookie' && c.roty ? 'roy' : c.kind, trophy = c.award ? `;--trophy-img:${trophyUrl(c.award)}` : '';
-  const bg = CARD_BG_IMG[look] ? `;--art-img:url('${cardArtSrc(CARD_BG_IMG[look])}')${look === 'rookie' ? `;--art-filter:${cardHueFilter(cardColor(c.team))}` : ''}` : '';
-  return `<div class="gc gc-${c.tier} gk-${look}${bg ? ' gc-img' : ''}${big ? ' gc-big' : ''}" style="--tc:${cardColor(c.team)}${trophy}${bg}">
+  const own = look === 'champ' ? champArt(c.team) : null, art = own || CARD_BG_IMG[look];
+  const bg = art ? `;--art-img:url('${cardArtSrc(art)}')${look === 'rookie' ? `;--art-filter:${cardHueFilter(cardColor(c.team))}` : ''}` : '';
+  const tc = look === 'champ' ? champTone(cardColor(c.team)) : cardColor(c.team);
+  return `<div class="gc gc-${c.tier} gk-${look}${bg ? ' gc-img' : ''}${own ? ' gc-own' : ''}${big ? ' gc-big' : ''}" style="--tc:${tc}${trophy}${bg}">
     <div class="gc-art">${c.team ? teamLogo(c.team, 'gc-logo', true) : ''}<span class="gc-ini">${cardInitials(c.p.Player)}</span></div>
     <div class="gc-top"><b class="gc-ovr">${c.ovr}</b><span class="gc-pos">${c.p.Position || ''}</span>${isActive(c.p) ? '<span class="gc-active">Active</span>' : ''}</div>
     ${cardTag(c) ? `<span class="gc-tag">${cardTag(c)}</span>` : ''}
@@ -236,6 +238,16 @@ function cardFace(c, big) {
 // Single-file copies carry them in CARD_ART_DATA (preview) or load them from ../assets (backups)
 const CARD_BG_IMG = { award: 'bg-award', champ: 'bg-award', roy: 'bg-award', base: 'bg-base', rookie: 'bg-rookie' };
 const cardArtSrc = f => new URL((window.CARD_ART_DATA && window.CARD_ART_DATA[f]) || (window.LOGO_BASE ? window.LOGO_BASE.replace(/logos\/$/, 'cards/') : 'assets/cards/') + f + '.webp', document.baseURI).href;
+// Champion cards: the designer paints one background per team (assets/cards/champ-<code>.webp, with no
+// frame, logo, trophy or text). Add the code here when one arrives; other teams get the team colour and rays.
+const CHAMP_ART = new Set([]);
+const champArt = team => { if (!team) return null; const k = 'champ-' + String(teamCode(team)).toLowerCase(); return (window.CARD_ART_DATA && window.CARD_ART_DATA[k]) || CHAMP_ART.has(k) ? k : null; };
+// Black or grey team colours would make a black card: lift them to a steel grey
+function champTone(hex) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex || ''); if (!m) return hex;
+  const [r, g, b] = [0, 2, 4].map(i => parseInt(m[1].slice(i, i + 2), 16) / 255), mx = Math.max(r, g, b);
+  return mx - Math.min(r, g, b) < 0.12 || mx < 0.22 ? '#5a6474' : hex;
+}
 const cardFrame = tier => `<img class="gc-frame" src="${cardArtSrc('frame-' + tier)}" alt="" draggable="false">`;
 // Rookie art is drawn in red: turn it to the team's colour (grey for black or grey teams)
 function cardHueFilter(hex) {
@@ -406,7 +418,7 @@ function renderCardView() {
   const pillName = o => dup(nameOf(o)) && o.team ? `${nameOf(o)} ${teamCode(o.team)}` : nameOf(o);
   const badges = cardBadges(c);
   v.innerHTML = `<div class="cgv-panel" role="dialog" aria-label="${c.p.Player} card">
-    <div class="cgv-head"><span class="cgv-tier">✦ ${cardTier(c.ovr)[1]} · ${cardKindName(c.kind)} ✦</span><button class="cgv-close" onclick="closeCardView()" aria-label="Close">✕</button></div>
+    <div class="cgv-head"><span class="cgv-tier">✦ ${cardTier(c.ovr)[1]} · ${cardKindName(c.kind)}${c.kind === 'champ' && c.team ? ' · ' + teamCode(c.team) : ''} ✦</span><button class="cgv-close" onclick="closeCardView()" aria-label="Close">✕</button></div>
     <button class="gc-flip gt-${c.tier}${cgState.flip ? ' flipped' : ''}" onclick="flipCard()" aria-label="Flip card"><div class="gc-face gc-front">${cardFace(c, true)}</div><div class="gc-face gc-rear">${cardBack(c)}</div></button>
     <div class="cgv-badges">${badges.map(x => badgeChip(x.b, x.lv)).join('')}</div>
     ${others.length > 1 ? `<div class="cgv-vers">${others.map(o => `<button class="cgv-ver gt-${o.tier}${o.id === c.id ? ' on' : ''}" onclick="openCardView('${jsArg(o.id)}')"><b>${o.ovr}</b><span>${o.kind === 'base' ? 'Base' : pillName(o)}</span></button>`).join('')}</div>` : ''}
