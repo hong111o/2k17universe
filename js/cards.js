@@ -279,7 +279,7 @@ function renderCollection() {
 }
 // Long surnames shrink to stay on one line
 function fitCardNames(root) {
-  requestAnimationFrame(() => root.querySelectorAll('.gc-name b, .gc-ver, .gcb-head b').forEach(b => {
+  requestAnimationFrame(() => root.querySelectorAll('.gc-name b, .gc-ver, .gcb-head b, .gcb-ver b').forEach(b => {
     b.style.fontSize = '';
     let size = parseFloat(getComputedStyle(b).fontSize), min = size * 0.55;
     while (b.scrollWidth > b.clientWidth + 1 && size > min) { size -= 0.5; b.style.fontSize = size + 'px'; }
@@ -297,16 +297,42 @@ function openCardView(id) {
 }
 function closeCardView() { cgState.open = null; const v = document.getElementById('cgView'); if (v) { v.hidden = true; v.innerHTML = ''; } }
 function flipCard() { cgState.flip = !cgState.flip; document.querySelector('#cgView .gc-flip')?.classList.toggle('flipped', cgState.flip); }
-// Award trophies drawn on the back of MVP, Finals MVP, DPOY and Rookie of the Year cards
+// Award trophies drawn on the back of MVP, Finals MVP, DPOY and Rookie of the Year cards,
+// simplified from the league's trophies: MVP a bronze figure breaking out of rock to reach a
+// crystal ball on a five-sided base; Finals MVP gold with a silver net and ball shifted forward;
+// DPOY a gold defender (one hand up, one down, knees bent) in a crystal basket; ROY a gold player
+// palming two balls in a crystal basket
+const LIMB = 'fill="none" stroke-linecap="round" stroke-linejoin="round"';
+const crystalBasket = '<path d="M5 7h30l-5 37H10z" fill="url(#gtIce)" stroke="#e8f7ff" stroke-opacity=".8" stroke-width=".8"/><path d="M8 7l6 37M14 7l4 37M20 7v37M26 7l-4 37M32 7l-6 37M6.5 18h27M8 30h24" stroke="#e8f7ff" stroke-opacity=".28" stroke-width=".6" fill="none"/>';
+const trophyBase = '<path d="M9 44h22l2 4H7z" fill="#2b2014"/><rect x="6" y="48" width="28" height="6" rx="1" fill="#1a130b" stroke="url(#gtGold)" stroke-width=".8"/>';
 const TROPHY_ART = {
-  MVP: '<circle cx="20" cy="9" r="6.5"/><path d="M17 15h6l-1 26h-4z"/><path d="M11 41h18l2 6H9z"/><rect x="7" y="47" width="26" height="6" rx="1"/>',
-  'Finals MVP': '<circle cx="20" cy="20" r="12"/><path d="M14 32h12l3 9H11z"/><rect x="8" y="41" width="24" height="5" rx="1"/><rect x="10" y="46" width="20" height="7" rx="1"/>',
-  DPOY: '<path d="M20 4l13 5v11c0 9-5.6 15.5-13 18.5C12.6 35.5 7 29 7 20V9z"/><path d="M16 38h8l1 5h-10z"/><rect x="9" y="43" width="22" height="10" rx="1.5"/>',
-  ROY: '<path d="M10 6h20v6c0 8-4 13-10 14C14 25 10 20 10 12z"/><path d="M10 9H5c0 6 2.5 9 6 10M30 9h5c0 6-2.5 9-6 10" fill="none" stroke="url(#gtGold)" stroke-width="2.4"/><path d="M18 26h4v10h-4z"/><path d="M12 36h16l2 6H10z"/><rect x="8" y="42" width="24" height="11" rx="1.5"/>',
+  MVP: `<path d="M7 53l3-6h20l3 6z" fill="#3a2610"/><path d="M10 47h20l-2-3H12z" fill="#55381a"/><path d="M20 47l-1-3" stroke="#2a1a08" stroke-width=".6"/>
+    <path d="M9 44c1-5 4-9 7-9l3 2 3-3c4 0 7 4 9 10z" fill="url(#gtRock)"/>
+    <g stroke="url(#gtBronze)" ${LIMB}><path d="M20 39V27" stroke-width="4"/><path d="M21 28l2.5-8.5L22.5 13" stroke-width="2.4"/><path d="M19.5 29l-4.5 5" stroke-width="2.2"/></g>
+    <circle cx="20.5" cy="24" r="2.6" fill="url(#gtBronze)"/>
+    <circle cx="22.5" cy="8" r="5.6" fill="url(#gtIce)" stroke="#eefaff" stroke-width=".7"/><path d="M17 8h11M22.5 2.4v11.2M18.5 4.2l8 7.6M26.5 4.2l-8 7.6" stroke="#eefaff" stroke-opacity=".6" stroke-width=".5"/>`,
+  'Finals MVP': `<rect x="12" y="49" width="16" height="5" rx="1" fill="#1a130b" stroke="url(#gtGold)" stroke-width=".8"/><path d="M14 49h12l-3-21h-6z" fill="url(#gtGold)"/>
+    <path d="M17 28l2 6M20 28v7M23 28l-2 6" stroke="#d9dee6" stroke-width=".7" fill="none"/>
+    <ellipse cx="20" cy="27" rx="7.5" ry="1.8" fill="none" stroke="#e7ebf1" stroke-width="1.3"/>
+    <path d="M13 27l3 7M27 27l-3 7M16 34h8" stroke="#e7ebf1" stroke-width=".9" fill="none"/>
+    <circle cx="23" cy="17" r="7.5" fill="url(#gtGold)"/><path d="M15.6 17.5h14.8M23 9.5v15M18 11.5c3 3 3 8 0 11M28 11.5c-3 3-3 8 0 11" stroke="#eef1f5" stroke-width=".8" fill="none"/>`,
+  DPOY: `${crystalBasket}${trophyBase}
+    <g stroke="url(#gtGold)" ${LIMB}><path d="M20 21v8" stroke-width="3.6"/><path d="M19.5 22.5L14 18l-1-6" stroke-width="2.2"/><path d="M20.5 22.5L26 26l2 5" stroke-width="2.2"/><path d="M20 29l-5 4-1.5 6M20 29l5 4 1.5 6" stroke-width="2.4"/></g>
+    <circle cx="20" cy="18" r="2.5" fill="url(#gtGold)"/>`,
+  ROY: `${crystalBasket}${trophyBase}
+    <g stroke="url(#gtGold)" ${LIMB}><path d="M20 19v10" stroke-width="3.6"/><path d="M19.5 20.5L13.5 20 11 16.5M20.5 20.5l6 -.5 2.5-3.5" stroke-width="2.2"/><path d="M20 29l-3 10M20 29l3 10" stroke-width="2.4"/></g>
+    <circle cx="20" cy="15.5" r="2.5" fill="url(#gtGold)"/>
+    <circle cx="9.5" cy="12.5" r="3.4" fill="url(#gtGold)"/><circle cx="30.5" cy="12.5" r="3.4" fill="url(#gtGold)"/>
+    <path d="M6.1 12.5h6.8M9.5 9.1v6.8M27.1 12.5h6.8M30.5 9.1v6.8" stroke="#5a4008" stroke-width=".5"/>`,
 };
 const AWARD_FULL = { MVP: 'Most Valuable Player', 'Finals MVP': 'Finals MVP', DPOY: 'Defensive Player of the Year', ROY: 'Rookie of the Year' };
 function trophySvg(award) {
-  return `<svg class="gcb-trophy" viewBox="0 0 40 56" aria-hidden="true"><defs><linearGradient id="gtGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".45" stop-color="#e2b33c"/><stop offset="1" stop-color="#8a6212"/></linearGradient></defs><g fill="url(#gtGold)">${TROPHY_ART[award]}</g></svg>`;
+  return `<svg class="gcb-trophy" viewBox="0 0 40 56" aria-hidden="true"><defs>
+    <linearGradient id="gtGold" gradientUnits="userSpaceOnUse" x1="4" y1="4" x2="36" y2="52"><stop offset="0" stop-color="#fff3b0"/><stop offset=".45" stop-color="#e2b33c"/><stop offset="1" stop-color="#8a6212"/></linearGradient>
+    <linearGradient id="gtBronze" gradientUnits="userSpaceOnUse" x1="0" y1="44" x2="0" y2="10"><stop offset="0" stop-color="#6b4420"/><stop offset=".6" stop-color="#c08a3e"/><stop offset="1" stop-color="#ffe08a"/></linearGradient>
+    <linearGradient id="gtRock" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#3b2612"/><stop offset="1" stop-color="#7a5328"/></linearGradient>
+    <linearGradient id="gtIce" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4fbff" stop-opacity=".75"/><stop offset=".5" stop-color="#9fd8f5" stop-opacity=".35"/><stop offset="1" stop-color="#dff4ff" stop-opacity=".6"/></linearGradient>
+  </defs>${TROPHY_ART[award]}</svg>`;
 }
 function cardBack(c) {
   const p = c.p, n = k => Math.max(0, cardNum(p, k) || 0), pg = k => { const v = perGame(p, k); return v === null ? '–' : v.toFixed(1); };
