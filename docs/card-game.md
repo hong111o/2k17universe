@@ -65,7 +65,7 @@ Every rating mixes production and awards at a set ratio.
 | Champion | one per title season in which he is a listed champion star (NBA History "Champion Stars", up to 3 per title); other title seasons get none | career +3 | championship look, CHAMP tag, championship trophy on the back |
 | Team | multi-team careers only (a one-team career's Base card already is his team card); a team he had a great run with: his number retired there, or 3+ seasons with an All-Star, All-NBA or title there (read from the workbook as titles as a listed star, MVP, Finals MVP, DPOY or stat titles with that team) | career, −4 to +3 by what he won there | pinstripes, big logo, team code tag |
 
-Award and Champion cards use the trophy art as their front background and a trophy panel on the back.
+Award and Champion cards use the trophy art as their front background and a trophy panel on the back. Trophies follow the NBA's own designs (Michael Jordan, Bill Russell, Hakeem Olajuwon, Wilt Chamberlain trophies and the Larry O'Brien Trophy), supplied by the designer as transparent PNGs; the drawn SVG trophies stay as the fallback until then.
 
 Back of every card: career line, honours, the version's season or team, draft, Legacy rank, era,
 Hall of Fame and the teams he played for.
