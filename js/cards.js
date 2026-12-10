@@ -382,7 +382,10 @@ function cardBack(c) {
   const era = playerEra(p), rank = legacyRankOf(p), hof = hofStatus(p), d = draftInfo(p);
   const facts = [['Draft', d ? (d.kind === 'pick' ? `${d.year} · ${d.round ? 'R' + d.round : ''}${d.pick ? ' #' + d.pick : ''}` : `${d.year} · ${d.kind === 'territorial' ? 'Territorial' : 'Undrafted'}`) : '–'],
     ['Legacy', rank ? `#${rank} all-time` : '–'], ['Era', era ? era.name : '–'], ['Hall of Fame', hof.in ? 'Inducted' : hof.active ? 'Active' : '–']];
-  const teams = [...new Set(playerTeams(p))];
+  // Base shows every team; other versions show only the team(s) of that card.
+  const own = c.kind === 'base' ? playerTeams(p) : c.team ? [c.team]
+    : (c.yrs || (c.yr ? [c.yr] : [])).map(y => teamAt(p, y));
+  const teams = [...new Set(own.filter(Boolean))];
   return `<div class="gc gc-back gc-${c.tier} gk-${c.kind === 'rookie' && c.roty ? 'roy' : c.kind} gc-big" style="--tc:${cardColor(c.team)}">
     <div class="gc-art"></div>
     <div class="gcb-body">
