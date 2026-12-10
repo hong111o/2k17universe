@@ -62,7 +62,10 @@ Every rating mixes production and awards at a set ratio.
 | ROY | Rookie of the Year winners, in place of RC | career level; badges a level lower | teal stripes, ROY tag, trophy on the back |
 | Peak | players with an All-NBA team and no MVP | career +3, year of the best All-NBA season | purple rings, PEAK tag |
 | MVP / Finals MVP / DPOY | one per award season | career +3 (MVP lifts OFF, DPOY lifts DEF) | gold rays, award tag, trophy on the back |
+| Champion | one per title season, for players we can place on the champion that season (a listed champion star, or his team that season from the Season and Team columns) | career +3 | championship look, CHAMP tag, championship trophy on the back |
 | Team | multi-team careers only (a one-team career's Base card already is his team card); a team he had a great run with: his number retired there, or 3+ seasons with an All-Star, All-NBA or title there (read from the workbook as titles as a listed star, MVP, Finals MVP, DPOY or stat titles with that team) | career, −4 to +3 by what he won there | pinstripes, big logo, team code tag |
+
+Award and Champion cards use the trophy art as their front background and a trophy panel on the back.
 
 Back of every card: career line, honours, the version's season or team, draft, Legacy rank, era,
 Hall of Fame and the teams he played for.
