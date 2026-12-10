@@ -762,7 +762,30 @@ label.check input{width:16px;height:16px;accent-color:var(--link);}
 .fx-star i{font-style:normal;color:var(--ink-3);font-size:12px;margin-left:6px;}
 .fx-fmvp{margin-top:6px;font-size:12px;color:var(--champ-ink);}
 .fx-more{justify-self:center;}
-.fx-count{margin:6px 0 10px;font-size:13px;}
+.fx-count{font-size:13px;white-space:nowrap;margin-left:auto;}
+.fx-tabs{margin-bottom:14px;background:var(--surface);}
+.fx-tabs.dr-tabs{display:grid;grid-template-columns:repeat(var(--n),1fr);width:100%;max-width:640px;border-radius:12px;}
+.fx-tabs.dr-tabs button{padding:9px 4px;border-top:0 !important;white-space:nowrap;}
+.fx-caret{display:none;}
+.fx-meta{float:right;display:grid;text-align:right;font-size:12px;color:var(--ink-3);margin:0 0 6px 12px;line-height:1.3;}
+.fx-meta b{color:var(--ink);font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;}
+@media (max-width:700px){
+  .fx-tabs.dr-tabs button{font-size:13px;}
+  .fx-card{padding:12px 14px;}
+  .fx-head{cursor:pointer;margin-bottom:0;flex-wrap:nowrap !important;}
+  .fx-card:not(.open) .fx-sides{display:none;}
+  .fx-team{flex-wrap:nowrap;}
+  .fx-card.open .fx-head{flex-wrap:wrap !important;margin-bottom:10px;}
+  .fx-score{font-size:14px;color:var(--ink);font-weight:600;margin-left:auto !important;}
+  .fx-caret{display:inline-block;color:var(--ink-3);font-size:12px;width:12px;text-align:center;}
+  .fx-caret::before{content:'▾';} .fx-card.open .fx-caret::before{content:'▴';}
+  .fx-list{gap:8px;}
+}
+.fx-toolbar{display:flex;align-items:center;gap:12px;flex-wrap:nowrap;margin-bottom:12px !important;}
+.fx-toolbar .search-wrap{flex:1;min-width:0;}
+@media (min-width:1000px){.fx-list{grid-template-columns:1fr 1fr;}}
+.fx-rank{max-width:760px;}
+@media (max-width:700px){#finalsContent .fx-tiles{display:none;}}
 .fx-note{font-size:12px;margin:4px 0 8px;}
 .fx-toolbar{margin-bottom:0;}
 .fx-grid > div:last-child .chart-card{margin-bottom:14px;}
@@ -784,7 +807,8 @@ label.check input{width:16px;height:16px;accent-color:var(--link);}
 .pf-rivals{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:13px;}
 .pf-rivals > span:first-child{color:var(--ink-3);font-size:12px;font-weight:600;margin-right:4px;}
 .fx-power{color:var(--ink-3);font-size:12px;white-space:nowrap;}
-@media (max-width:640px){.fx-head{flex-wrap:wrap;}.fx-power{order:3;width:100%;}}
+.fx-power{margin-left:auto;} .fx-power + .fx-score{margin-left:14px;}
+@media (max-width:640px){.fx-head{flex-wrap:wrap;}.fx-power{order:3;width:100%;text-align:right;margin-left:0;}}
 .ha-name.fit-wrap,.value-name.fit-wrap{white-space:normal;}
 .ha-name.fit-wrap .player-link,.ha-name.fit-wrap .team-link,.ha-name.fit-wrap .name-plain,.value-name.fit-wrap .player-link,.value-name.fit-wrap .team-link,.value-name.fit-wrap .name-plain{white-space:normal;}
 .hero-award .ha-rec{font-family:var(--font-display);font-weight:700;font-size:20px;line-height:1.15;color:var(--on-brand);}
@@ -1000,13 +1024,24 @@ label.check input{width:16px;height:16px;accent-color:var(--link);}
 button.bd-count.on{background:var(--ink);color:var(--surface);border-color:var(--ink);}
 button.bd-count:focus-visible{outline:2px solid var(--link);outline-offset:2px;}
 .bd-chips > span:not([hidden]){display:contents;}
-.bd-groups{flex-wrap:wrap;margin-bottom:12px;}
 .bd-list{display:grid;gap:8px;}
 .bd-row{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px;}
-.bd-row-head{display:flex;gap:12px;align-items:flex-start;cursor:pointer;}
-.bd-row-head > div{flex:1;min-width:0;}
-.bd-group{font-size:12px;margin-left:4px;} .bd-desc{font-size:12px;margin-top:2px;}
-.bd-total{font-family:var(--font-display);font-weight:800;font-size:20px;color:var(--ink-2);}
+.bd-row-head{display:flex;gap:8px;align-items:baseline;cursor:pointer;}
+.bd-name{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
+.bd-group{font-size:12px;white-space:nowrap;}
+.bd-total{margin-left:auto;font-family:var(--font-display);font-weight:800;font-size:18px;color:var(--ink-2);}
+.bd-switch{display:none;}
+@media (max-width:700px){
+  .bd-switch{display:grid;grid-template-columns:1fr 1fr;width:100%;margin-bottom:10px;}
+  .bd-switch button{padding:9px 4px;font-size:14px;}
+  .bd-view-list > div:last-child{display:none;}
+  .bd-view-rank .bd-main{display:none;}
+}
+.bd-caret{color:var(--ink-3);font-size:12px;width:12px;text-align:center;}
+.bd-groups.dr-tabs{display:grid;grid-template-columns:repeat(6,1fr);width:100%;border-radius:12px;margin-bottom:12px;background:var(--surface);}
+.bd-groups.dr-tabs button{padding:8px 4px;white-space:nowrap;}
+
+@media (max-width:700px){.bd-groups.dr-tabs{grid-template-columns:repeat(3,1fr);} .bd-groups.dr-tabs button:nth-child(n+4){border-top:1px solid var(--line);}}
 .bd-levels{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
 .bd-level{font-size:12px;} .bd-level em{font-style:normal;color:var(--ink-3);margin-left:2px;}
 .bd-holders{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);display:grid;gap:8px;font-size:13px;line-height:1.7;}
@@ -1448,6 +1483,96 @@ button.bd-chip:focus-visible{outline:2px solid var(--link);outline-offset:2px;}
 /* Last 10 Seasons: bar height true to wins (82 = full), labels outside the bar area */
 .th-bars{--bh:110px;height:auto;} .th-bar{height:auto;} .th-bar i{flex:none;height:calc(var(--bh) * var(--h,0));}
 @media (max-width:640px){.th-bars{--bh:90px;height:auto;}}
+
+/* Draft class rankings */
+.dc-line{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:0 0 12px;font-size:14px;color:var(--ink-2);}
+.dc-line b{font-family:var(--font-display);font-size:18px;color:var(--ink);}
+.dc-line span{color:var(--ink-3);margin-left:auto;}
+.dc-row{cursor:pointer;}
+.dc-row:hover .rb-main{color:var(--accent);}
+.dc-names{font-weight:500;color:var(--ink-2);margin-left:8px;}
+@media (max-width:700px){.dc-line span{margin-left:0;width:100%;}}
+.dr-tabs{display:flex;width:max-content;max-width:100%;}
+.dr-tabs button{font-size:13px;padding:7px 14px;}
+.dr-cols{columns:2 380px;column-gap:32px;} .dr-cols .rb-row{break-inside:avoid;}
+.dr-pager{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:14px;font-weight:700;color:var(--ink-2);font-variant-numeric:tabular-nums;}
+@media (max-width:700px){
+  .dr-tabs{display:grid;grid-template-columns:repeat(3,1fr);width:100%;border-radius:12px;}
+  .dr-tabs button{padding:9px 4px;font-size:12.5px;white-space:nowrap;}
+  .dr-tabs button:nth-child(n+4){border-top:1px solid var(--line);}
+  #draftContent .stats-cards{grid-template-columns:1fr 1fr;gap:10px;}
+  #draftContent .stat-card .value{font-size:28px;}
+  #draftContent .stat-card .value-name{font-size:18px;}
+}
+.rec-tabs{margin-bottom:14px;}
+#recordsContent .rb-section-sub{margin:0 0 4px;}
+#recordsContent .rb-grid{margin-top:8px;}
+.rb-paged{display:flex;flex-direction:column;}
+.rb-paged .dr-pager{margin-top:auto;padding-top:12px;}
+.rb-paged .dr-pager .icon-btn{min-width:44px;}
+.ring-tabs{margin-bottom:14px;}
+@media (min-width:900px){
+  .ring-one{grid-template-columns:1fr;}
+  .ring-one .rb-paged{display:grid;grid-template-columns:1fr 1fr;column-gap:40px;align-content:start;}
+  .ring-one .rb-paged > .chart-title, .ring-one .rb-paged > .dr-pager{grid-column:1/-1;}
+  .ring-one .rb-paged > .rb-row:nth-last-child(2){border-bottom:1px solid var(--line);}
+}
+.ring-team-title .team-link, .ring-team-title a{font-size:inherit;}
+#ringContent .ring-team{border:none;padding:0;background:none;}
+#ringContent .ring-team-head{display:none;}
+#ringContent .ring-list.searching .ring-team{border:1px solid var(--line);padding:12px 14px;border-radius:10px;}
+#ringContent .ring-list.searching .ring-team-head{display:block;}
+.ring-count:empty{display:none;}
+@media (max-width:700px){#ringContent .stat-card .value{font-size:28px;}}
+#historyView .toolbar{flex-wrap:nowrap;}
+#historyView .toolbar .search-wrap{flex:1 1 0;min-width:0;}
+#histDecade{flex:none;}
+.hist-row{cursor:pointer;}
+.hist-row:hover td{background:var(--surface-2,rgba(127,127,127,.06));}
+.hist-cards{flex-direction:column;gap:0;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:0 14px;}
+.hrow{padding:11px 0;border-bottom:1px solid var(--line);cursor:pointer;}
+.hrow:last-child{border-bottom:none;}
+.hr-top{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;}
+.hr-season{font-family:var(--font-display);font-weight:800;font-size:17px;color:var(--accent);}
+.hr-champ{font-weight:700;font-size:14px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.hr-champ .tm-logo, .hr-aw .tm-logo{margin-right:5px;}
+.hr-score{font-size:13px;color:var(--ink-3);font-variant-numeric:tabular-nums;}
+.hr-aw{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin-top:4px;padding-left:0;color:var(--ink-2);}
+.hr-aw em{font-style:normal;font-weight:700;color:var(--ink-3);font-size:11px;margin-right:2px;}
+.stand-seg button{font-size:13px;padding:6px 14px;}
+
+/* Decade Teams: one decade at a time */
+.decade-one{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start;}
+.decade-side{margin:0;}
+.decade-pick{display:grid;grid-template-columns:56px minmax(0,1fr);column-gap:10px;row-gap:1px;cursor:pointer;border-radius:8px;padding:8px 10px;border-bottom:1px solid var(--line);}
+.decade-pick:last-child{border-bottom:0;}
+.decade-pick b{grid-row:span 2;font-family:var(--font-display);font-size:18px;align-self:center;}
+.dp-era{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.dp-top{font-size:13px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;} .dp-top em{font-style:normal;margin-left:4px;}
+.decade-pick:hover{background:var(--surface-2);} .decade-pick.on{background:var(--surface-2);box-shadow:inset 3px 0 0 var(--link);}
+@media (max-width:1000px){.decade-one{grid-template-columns:1fr;} .decade-side{display:none;}}
+.decade-nav{display:flex;gap:8px;margin-bottom:14px;}
+.decade-nav select{flex:1;min-width:0;}
+.decade-one .decade-card{min-height:0;}
+@media (max-width:700px){
+  .decade-one .decade-name{font-size:22px;margin-bottom:10px;}
+  .decade-one .decade-nav{margin-bottom:10px;}
+  .decade-one .decade-card{padding:12px 16px;}
+  .decade-one .decade-label{margin:7px 0 4px;font-size:11.5px;}
+  .decade-one .decade-label:first-of-type{margin-top:0;}
+  .decade-one .decade-player-chips{gap:6px;}
+  .decade-one .decade-chip{font-size:13.5px;padding:4px 9px;}
+  .decade-one .decade-chip .chip-pos{margin-right:5px;font-size:11px;}
+  .decade-one .dc-glory{margin-top:10px;} .decade-one .dc-glory-list{font-size:13.5px;gap:2px 12px;}
+  .decade-one .decade-card > *:nth-last-child(2){margin-bottom:8px;}
+  .decade-one .decade-info{grid-template-columns:1fr;gap:0;margin-top:8px;padding-top:4px;}
+  .decade-one .decade-info-item{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:baseline;gap:8px;background:none;padding:6px 0;border-radius:0;border-bottom:1px solid var(--line);}
+  .decade-one .decade-info-item:last-child{border-bottom:0;padding-bottom:0;}
+  .decade-one .decade-info-item .di-label{font-size:10.5px;letter-spacing:.3px;margin:0;}
+  .decade-one .decade-info-item .di-val{font-size:14px;line-height:1.45;display:grid;}
+  .decade-one .di-val > span{display:inline-flex !important;gap:4px !important;}
+}
+.allnba-slot.hit .allnba-player a, .allnba-slot.hit .allnba-player{background:var(--champ-tint);border-radius:4px;padding:0 4px;}
 </style>
 </head>
 <body>
@@ -1532,8 +1657,7 @@ button.bd-chip:focus-visible{outline:2px solid var(--link);outline-offset:2px;}
     <button data-sec="teams" data-group="teams" onclick="showSection('teams')">Franchises</button>
     <button data-sec="ring" data-group="teams" onclick="showSection('ring')">Ring of Honor</button>
     <button data-sec="team" data-group="teams" class="nav-ghost" tabindex="-1" aria-hidden="true">Team</button>
-    <button data-sec="season" data-group="seasons" onclick="openSeason()">Season Hub</button>
-    <button data-sec="history" data-group="seasons" onclick="showSection('history')">League History</button>
+    <button data-sec="season" data-group="seasons" onclick="openSeason()">League History</button>
     <button data-sec="finals" data-group="seasons" onclick="showSection('finals')">Finals</button>
     <button data-sec="eastwest" data-group="seasons" onclick="showSection('eastwest')">East vs West</button>
     <button data-sec="awards" data-group="seasons" onclick="showSection('awards')">Awards</button>
@@ -1586,7 +1710,6 @@ button.bd-chip:focus-visible{outline:2px solid var(--link);outline-offset:2px;}
 <!-- FINALS -->
 <div id="sec-finals" class="section">
   <div class="section-title">Finals</div>
-  <div class="section-sub">Every Finals head to head: both teams' stars, upsets, repeat matchups and rivalries</div>
   <div id="finalsContent"></div>
 </div>
 
@@ -1728,48 +1851,27 @@ button.bd-chip:focus-visible{outline:2px solid var(--link);outline-offset:2px;}
 </div>
 
 <!-- HISTORY -->
-<div id="sec-history" class="section">
-  <div class="section-title">League History</div>
-  <div class="section-sub">Season-by-Season Awards & Champions</div>
-  <div class="sub-tabs" style="margin-bottom:18px;">
-    <button class="sub-tab active" onclick="switchHistView('history')">League History</button>
-    <button class="sub-tab" onclick="switchHistView('standings')">Season Standings</button>
-  </div>
+<div id="sec-season" class="section">
   <div id="historyView" class="has-cards">
     <div class="toolbar">
-      <div class="search-wrap"><span class="icon"><svg class="ic"><use href="#i-search"/></svg></span><input type="text" id="histSearch" placeholder="Search season, player, team..." oninput="filterHistory()"></div>
+      <div class="search-wrap"><span class="icon"><svg class="ic"><use href="#i-search"/></svg></span><input type="text" id="histSearch" placeholder="Search season, team, MVP..." oninput="filterHistory()"></div>
+      <select id="histDecade" class="tb-keep" onchange="setHistDecade(this.value)" aria-label="Decade"><option value="">All decades</option></select>
     </div>
+    <div id="histResults" hidden>
     <div class="table-wrap"><table>
       <thead><tr>
         <th class="stick-1" onclick="sortHist('Season')">Season</th>
         <th>Champion</th><th>Finals</th>
-        <th onclick="sortHist('FMVP')">Finals MVP</th>
         <th onclick="sortHist('MVP')">MVP</th>
-        <th onclick="sortHist('DPOY')">DPOY</th>
-        <th onclick="sortHist('ROTY')">ROTY</th>
-        <th>Champion Star 1</th><th>Star 2</th><th>Star 3</th><th class="hist-ru-h">Runner-up Stars</th>
+        <th onclick="sortHist('FMVP')">Finals MVP</th>
       </tr></thead>
       <tbody id="histBody"></tbody>
     </table></div>
     <div class="pcards hist-cards" id="histCards"></div>
     <div class="pagination" id="histPag"></div>
-  </div>
-  <div id="standingsView" style="display:none;">
-    <div class="toolbar">
-      <select id="standingsSeason" onchange="renderStandings()" style="font-size:14px;padding:9px 14px;"></select>
-      <select id="standingsConf" onchange="renderStandings()">
-        <option value="">Full League</option>
-        <option value="SPLIT">East + West (split)</option>
-        <option value="EAST">East only</option>
-        <option value="WEST">West only</option>
-      </select>
     </div>
-    <div id="standingsContent"></div>
   </div>
-</div>
-
-<!-- SEASON DETAIL -->
-<div id="sec-season" class="section">
+  <div id="seasonBrowse">
   <div class="season-head">
     <div>
       <div class="section-title" id="seasonTitle">Season</div>
@@ -1783,12 +1885,12 @@ button.bd-chip:focus-visible{outline:2px solid var(--link);outline-offset:2px;}
     </div>
   </div>
   <div id="seasonContent"></div>
+  </div>
 </div>
 
 <!-- RECORD BOOK -->
 <div id="sec-records" class="section">
   <div class="section-title">Record Book</div>
-  <div class="section-sub" id="recordsSub">League records from your history</div>
   <div id="recordsContent"></div>
 </div>
 
@@ -1839,14 +1941,12 @@ button.bd-chip:focus-visible{outline:2px solid var(--link);outline-offset:2px;}
 <!-- DECADE TEAMS -->
 <div id="sec-decades" class="section">
   <div class="section-title">Decade Teams</div>
-  <div class="section-sub">Best Players of Each Era</div>
-  <div class="decade-grid bal-grid" id="decadeGrid"></div>
+  <div class="decade-one" id="decadeGrid"></div>
 </div>
 
 <!-- COMPARE -->
 <div id="sec-badges" class="section">
   <div class="section-title">Badges</div>
-  <div class="section-sub">Career milestones and feats, each with Bronze, Silver, Gold and Legendary levels set for this league</div>
   <div id="badgesContent"></div>
 </div>
 <div id="sec-compare" class="section">
@@ -3140,9 +3240,11 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(queueBalan
 // =====================================================================
 // SECTION NAVIGATION
 // =====================================================================
-const SECTIONS = ['overview','players','top20','bypos','current','draft','compare','badges','hof','player','legacy','settings','teams','team','awards','finals','eastwest','ring','season','history','statleaders','allnba','decades','records','leaders'];
+const SECTIONS = ['overview','players','top20','bypos','current','draft','compare','badges','hof','player','legacy','settings','teams','team','awards','finals','eastwest','ring','season','statleaders','allnba','decades','records','leaders'];
 function showSection(id) {
   queueBalance();
+  if (id === 'history') id = 'season'; // League History and Season Hub are one page now
+  if (id === 'season' && !seasonState.yr && dataLoaded) return openSeason();
   if (!SECTIONS.includes(id)) id = 'overview';
   if (id !== 'settings' && typeof settingsLeave === 'function') settingsLeave();
   document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
@@ -3185,7 +3287,7 @@ function showSection(id) {
 function setupToolbarToggles() {
   document.querySelectorAll('.toolbar').forEach(tb => {
     if (tb.dataset.toggle || !tb.querySelector('.search-wrap')) return;
-    const controls = [...tb.children].filter(c => c.matches('select, button, label.check'));
+    const controls = [...tb.children].filter(c => c.matches('select, button, label.check') && !c.classList.contains('tb-keep'));
     if (!controls.length) return;
     tb.dataset.toggle = '1'; tb.classList.add('has-toggle');
     const btn = document.createElement('button');
@@ -3668,7 +3770,7 @@ function renderTeamPage() {
   if (runs.length) C.runs = (`<div class="chart-card rb-card"><div class="chart-title">${icon('star')} Best Runs</div>
     ${runs.map(({ len, r }) => `<div class="rb-row"><span class="rb-rank"></span><span class="rb-main">${len} seasons</span><span class="rb-val">${r.titles} title${r.titles > 1 ? 's' : ''}</span>
       <span class="rb-sub">${runLabel(r)}</span></div>`).join('')}
-    <button class="card-link" onclick="showSection('records');setTimeout(()=>document.getElementById('rb-dynasties')?.scrollIntoView(),50)">All dynasties</button></div>`);
+    <button class="card-link" onclick="showSection('records');setRecTab('rb-dynasties')">All dynasties</button></div>`);
   const seasonRow = si => `<div class="rb-row"><span class="rb-rank"></span><span class="rb-main">${seasonLink(si.yr)}</span><span class="rb-val">${si.w}-${si.l}</span>
     <span class="rb-sub">${si.isChamp ? 'Won the title' : si.isRU ? 'Conf. Champion' : si.madePlayoffs === false ? `Missed the playoffs (#${si.confRk})` : `#${si.confRk} in the ${confName(si.conf)}`}${si.label ? ` · ${si.label}` : ''}</span></div>`;
   if (seasonInfo.length) {
@@ -4119,34 +4221,7 @@ window.addEventListener('resize', () => { if (document.getElementById('winChart'
 // =====================================================================
 // HISTORY
 // =====================================================================
-let histState = { filtered: [], page: 1, perPage: 40, sort: {col:'Season', dir:-1} };
-function switchHistView(view) {
-  document.getElementById('historyView').style.display = view === 'history' ? '' : 'none';
-  document.getElementById('standingsView').style.display = view === 'standings' ? '' : 'none';
-  document.querySelectorAll('#sec-history .sub-tab').forEach((b, i) =>
-    b.classList.toggle('active', (i === 0 && view === 'history') || (i === 1 && view === 'standings')));
-  if (view === 'standings') initStandings();
-}
-
-function initStandings() {
-  const sel = document.getElementById('standingsSeason');
-  if (!sel) return;
-  if (sel.options.length > 0) { renderStandings(); return; }
-  const allSeasons = new Set();
-  DB.teams.forEach(t => {
-    Object.keys(t.seasonRecords || {}).forEach(s => allSeasons.add(String(s)));
-  });
-  const seasons = [...allSeasons].sort((a,b) => Number(b)-Number(a));
-  if (!seasons.length) {
-    document.getElementById('standingsContent').innerHTML =
-      '<p style="color:var(--text3);padding:20px">Season records load after dropping your Excel file.</p>';
-    return;
-  }
-  sel.innerHTML = seasons.map(s =>
-    `<option value="${s}">${seasonLabel(s)}</option>`).join('');
-  renderStandings();
-}
-
+let histState = { filtered: [], page: 1, perPage: 10, decade: '', sort: {col:'Season', dir:-1} };
 function buildStandingsTable(teamsArr, season, champFull, ruFull, topN, showConf) {
   topN = topN || 8;
   showConf = showConf !== undefined ? showConf : true;
@@ -4191,36 +4266,43 @@ function splitStandingsHtml(season) {
     </div>`; };
   return `<div class="split-standings${confs.length > 2 ? ' three' : ''}">${confs.map(block).join('')}</div>`;
 }
-function renderStandings() {
-  const season = document.getElementById('standingsSeason').value;
-  const conf = document.getElementById('standingsConf').value;
-  if (!season) return;
-
-  const { champ: champFull, ru: ruFull } = finalsTeams(season);
-  const allTeams = DB.teams.filter(t => t.seasonRecords?.[season]);
-  const byRaw = t => t.seasonRecords[season].rawW;
-  const confOf = t => t.seasonRecords[season].conf || t.Conference;
-
-  if (conf === 'SPLIT') {
-    document.getElementById('standingsContent').innerHTML = splitStandingsHtml(season);
-  } else {
-    let teams = conf ? allTeams.filter(t => confOf(t) === conf) : allTeams;
-    teams = [...teams].sort((a,b)=>byRaw(b)-byRaw(a));
-    const topN = conf ? 8 : 16;
-    const showC = !conf; // show Conf column only in Full League view
-    document.getElementById('standingsContent').innerHTML = `
-      <div style="overflow-x:auto"><table class="standings-table">${standingsHead(showC)}<tbody>${buildStandingsTable(teams,season,champFull,ruFull,topN,showC)}</tbody></table></div>`;
-  }
+// Season Hub standings: both conferences side by side, one conference, or the whole league
+let seasonStandView = 'ALL';
+function seasonStandViews(season) {
+  const confs = ['EAST', 'WEST', 'CENTRAL'].filter(c => DB.teams.some(t => t.seasonRecords?.[season] && (t.seasonRecords[season].conf || t.Conference) === c));
+  return [['ALL', 'League'], ...confs.map(c => [c, c[0] + c.slice(1).toLowerCase()])];
 }
-
+function seasonStandingsHtml(season, view) {
+  if (view === 'BOTH') return splitStandingsHtml(season);
+  const { champ, ru } = finalsTeams(season);
+  const confOf = t => t.seasonRecords[season].conf || t.Conference;
+  const teams = DB.teams.filter(t => t.seasonRecords?.[season] && (view === 'ALL' || confOf(t) === view)).sort((a, b) => b.seasonRecords[season].rawW - a.seasonRecords[season].rawW);
+  const all = view === 'ALL';
+  return `${all ? '' : `<div class="conf-title">${confTitle(view, season)}</div>`}<div style="overflow-x:auto"><table class="standings-table">${standingsHead(all)}<tbody>${buildStandingsTable(teams, season, champ, ru, all ? 16 : 8, all)}</tbody></table></div>`;
+}
+function setSeasonStand(view, season) {
+  seasonStandView = view;
+  document.getElementById('seasonStand').innerHTML = seasonStandingsHtml(season, view);
+  document.querySelectorAll('.stand-seg button').forEach(b => b.classList.toggle('active', b.dataset.k === view));
+}
 function filterHistory() {
+  histDecadeOptions();
   const q = document.getElementById('histSearch').value.toLowerCase();
-  histState.filtered = DB.history.filter(h =>
+  const dec = histState.decade;
+  histState.filtered = DB.history.filter(h => (!dec || Math.floor(Number(h.Season) / 10) * 10 === Number(dec)) && (
     !q || String(h.Season).includes(q) ||
-    ['MVP','FMVP','DPOY','ROTY','Finals','Star1','Star2','Star3','RU1','RU2','RU3'].some(k => String(h[k]||'').toLowerCase().includes(q)) ||
-    fullTeamName(extractChampTeam(h.Finals||'')).toLowerCase().includes(q));
+    ['MVP','FMVP','Finals'].some(k => String(h[k]||'').toLowerCase().includes(q)) ||
+    fullTeamName(extractChampTeam(h.Finals||'')).toLowerCase().includes(q)));
   histState.page = 1;
+  // Empty search and no decade: the season page; otherwise the list of matching seasons
+  const searching = !!(q || dec);
+  document.getElementById('histResults').hidden = !searching;
+  document.getElementById('seasonBrowse').hidden = searching;
   renderHistory();
+}
+function clearHistSearch() {
+  const i = document.getElementById('histSearch'); if (i) i.value = '';
+  histState.decade = ''; filterHistory();
 }
 function sortHist(col) {
   toggleSortState('hist', col);
@@ -4232,49 +4314,42 @@ function renderHistory() {
   const s = sortStates.hist || {col:'Season',dir:-1};
   const sorted = [...filtered].sort((a,b) => (getNum(a[s.col])-getNum(b[s.col]))*s.dir || String(a[s.col]||'').localeCompare(String(b[s.col]||''))*s.dir);
   const slice = sorted.slice((page-1)*perPage, page*perPage);
+  // One line per season; the full details live in Season Hub, which a tap opens
+  const who = (name, team, yr) => (!name || name === '-') ? '<span class="muted">—</span>' : `${team ? teamLogo(team) : ''}${nameLink(name, { season: yr })}`;
   document.getElementById('histBody').innerHTML = slice.map(h => {
-    const champAbbr = extractChampTeam(h.Finals||'');
-    // Winner's name, with the team logo from the NBA History sheet in front of it
-    const histName = (name, team) => (!name || name === '-')
-      ? '<td class="muted">—</td>'
-      : `<td class="nowrap">${team ? teamLogo(team) : ''}${nameLink(name, {season: h.Season})}</td>`;
-    // "Name (97)" -> linked name plus its rating
-    const starCell = name => {
-      if (!name) return '<td class="muted">—</td>';
-      const clean = String(name).replace(/\s*\(\d+\)\s*$/, '').trim();
-      const rating = String(name).match(/\((\d+)\)$/)?.[1] || '';
-      return `<td>${nameLink(clean, {season: h.Season})}${rating ? ` <span class="muted">${rating}</span>` : ''}</td>`;
-    };
-    return `<tr>
+    const champAbbr = extractChampTeam(h.Finals || '');
+    return `<tr class="hist-row" onclick="openSeason(${Number(h.Season)})">
       <td class="stick-1">${seasonLink(h.Season, seasonLabel(h.Season))}</td>
-      <td><span class="hist-champion">${champAbbr ? icon('trophy','ic-champ') + ' ' + teamIn(fullTeamName(champAbbr), h.Season) : '—'}</span></td>
-      <td class="muted">${h.Finals||'—'}</td>
-      ${histName(h.FMVP, h.FMVPTeam)}
-      ${histName(h.MVP, h.MVPTeam)}
-      ${histName(h.DPOY, h.DPOYTeam)}
-      ${histName(h.ROTY, h.ROTYTeam)}
-      ${starCell(h.Star1)}${starCell(h.Star2)}${starCell(h.Star3)}
-      ${DB.historyRuCols && DB.historyRuCols.length ? `<td class="hist-ru">${[h.RU1, h.RU2, h.RU3].filter(Boolean).map(s => { const r = String(s).match(/\((\d+)\)$/)?.[1]; return `${nameLink(String(s).replace(/\s*\(\d+\)\s*$/, '').trim(), {season: h.Season})}${r ? ` <span class="muted">${r}</span>` : ''}`; }).join(', ') || '<span class="muted">—</span>'}</td>` : ''}
+      <td><span class="hist-champion">${champAbbr ? icon('trophy', 'ic-champ') + ' ' + teamIn(fullTeamName(champAbbr), h.Season) : '<span class="muted">—</span>'}</span></td>
+      <td class="muted nowrap">${h.Finals || '—'}</td>
+      <td class="nowrap">${who(h.MVP, h.MVPTeam, h.Season)}</td>
+      <td class="nowrap">${who(h.FMVP, h.FMVPTeam, h.Season)}</td>
     </tr>`;
   }).join('');
-  // Phones: one card per season instead of the nine-column table
-  const nm = (name, h) => String(name).replace(/\s*\(\d+\)\s*$/, '').trim();
+  // Phones: two short lines per season
   document.getElementById('histCards').innerHTML = slice.map(h => {
-    const champAbbr = extractChampTeam(h.Finals || ''), { ru } = finalsTeams(h.Season);
-    const award = (label, name, team) => name && name !== '-' ? `<div class="hc-award"><span>${label}</span><b>${team ? teamLogo(team) : ''}${nameLink(name, { season: h.Season })}</b></div>` : '';
-    const stars = [h.Star1, h.Star2, h.Star3].filter(Boolean).map(s => { const r = String(s).match(/\((\d+)\)$/)?.[1]; return `${nameLink(nm(s), { season: h.Season })}${r ? ` <span class="muted">${r}</span>` : ''}`; });
-    return `<div class="hcard">
-      <div class="hc-top"><span class="hc-season">${seasonLink(h.Season)}</span><span class="hc-score">${h.Finals || ''}</span></div>
-      <div class="hc-champ">${champAbbr ? `${icon('trophy', 'ic-champ')} ${teamIn(fullTeamName(champAbbr), h.Season)}${ru ? ` <span class="muted nowrap">over ${teamLink(ru, teamCode(ru))}</span>` : ''}` : '<span class="muted">Champion not recorded</span>'}</div>
-      <div class="hc-awards">${award('Finals MVP', h.FMVP, h.FMVPTeam)}${award('MVP', h.MVP, h.MVPTeam)}${award('DPOY', h.DPOY, h.DPOYTeam)}${award('ROTY', h.ROTY, h.ROTYTeam)}</div>
-      ${stars.length ? `<div class="hc-stars"><span>Champion stars</span> ${stars.join(' · ')}</div>` : ''}
-      ${(() => { const rs = [h.RU1, h.RU2, h.RU3].filter(Boolean).map(s => { const r = String(s).match(/\((\d+)\)$/)?.[1]; return `${nameLink(nm(s), { season: h.Season })}${r ? ` <span class="muted">${r}</span>` : ''}`; });
-        return rs.length ? `<div class="hc-stars hc-ru"><span>Runner-up stars</span> ${rs.join(' · ')}</div>` : ''; })()}
+    const champAbbr = extractChampTeam(h.Finals || '');
+    const aw = [['MVP', h.MVP, h.MVPTeam], ['FMVP', h.FMVP, h.FMVPTeam]].filter(([, n]) => n && n !== '-');
+    return `<div class="hrow" role="button" tabindex="0" onclick="openSeason(${Number(h.Season)})" onkeydown="if(event.key==='Enter')this.click()">
+      <div class="hr-top"><span class="hr-season">${seasonLabel(h.Season)}</span>
+        <span class="hr-champ">${champAbbr ? `${teamLogo(fullTeamName(champAbbr))}${fullTeamName(champAbbr)}` : '<span class="muted">Not decided</span>'}</span>
+        <span class="hr-score">${h.Finals ? String(h.Finals).replace(/^\S+\s+/, '').replace(/\s+\S+$/, '') : ''}</span></div>
+      ${aw.length ? `<div class="hr-aw">${aw.map(([l, n, t]) => `<span><em>${l}</em> ${t ? teamLogo(t) : ''}${String(n)}</span>`).join('')}</div>` : ''}
     </div>`;
   }).join('');
   renderPag('histPag', filtered.length, perPage, page, 'goHistPage');
 }
-function goHistPage(p) { histState.page = p; renderHistory(); }
+function goHistPage(p) {
+  histState.page = p; renderHistory();
+  const t = document.querySelector('#historyView .toolbar'); if (t && t.getBoundingClientRect().top < 0) scrollTo({ top: scrollY + t.getBoundingClientRect().top - 140 });
+}
+function setHistDecade(d) { histState.decade = d; filterHistory(); }
+// Decade picker: every decade the NBA History sheet covers, newest first
+function histDecadeOptions() {
+  const decs = [...new Set(DB.history.map(h => Math.floor(Number(h.Season) / 10) * 10).filter(Number.isFinite))].sort((a, b) => b - a);
+  const el = document.getElementById('histDecade'); if (!el) return;
+  el.innerHTML = `<option value="">All decades</option>` + decs.map(d => `<option value="${d}"${String(d) === String(histState.decade) ? ' selected' : ''}>${d}s</option>`).join('');
+}
 
 // =====================================================================
 // SEASON STANDINGS (shared by team popup, season page and record book)
@@ -4673,6 +4748,7 @@ function openSeasonFromHash() {
 }
 function openSeason(yr) {
   closeModal();
+  if (document.getElementById('histSearch')?.value || histState.decade) clearHistSearch();
   seasonState.list = allSeasonYears();
   if (!seasonState.list.length) { showSection('season'); return; }
   yr = Number(yr) || seasonState.yr || seasonState.list[0];
@@ -4734,8 +4810,11 @@ function renderSeason() {
 
   const split = splitStandingsHtml(yr);
   const firstStandings = standingsSeasons()[0];
-  sections.push(`<div class="chart-card"><div class="chart-title">${icon('list')} Standings</div>${split ||
-    `<p class="muted">No team records for this season${firstStandings ? ` (Team Record starts in ${seasonLabel(firstStandings)})` : ''}.</p>`}</div>`);
+  const views = split ? seasonStandViews(yr) : [];
+  if (!views.some(([k]) => k === seasonStandView)) seasonStandView = 'ALL';
+  sections.push(`<div class="chart-card"><div class="card-head card-head-wrap"><div class="chart-title">${icon('list')} Standings</div>${views.length > 2 ? `<div class="seg stand-seg">${views.map(([k, l]) => `<button data-k="${k}" class="${k === seasonStandView ? 'active' : ''}" onclick="setSeasonStand('${k}', ${yr})">${l}</button>`).join('')}</div>` : ''}</div>
+    <div id="seasonStand">${split ? seasonStandingsHtml(yr, seasonStandView) :
+    `<p class="muted">No team records for this season${firstStandings ? ` (Team Record starts in ${seasonLabel(firstStandings)})` : ''}.</p>`}</div></div>`);
 
   const an = DB.allNbaSeasons.find(x => Number(x.season) === yr);
   sections.push(`<div class="chart-card"><div class="chart-title">${icon('star')} All-NBA Teams</div>${an ? allNbaTeamsHtml(an)
@@ -4756,7 +4835,30 @@ function withRanks(items, valueOf) {
     .map((it, i, arr) => ({ ...it, rank: it.rank ?? arr.slice(0, i).reverse().find(x => x.rank)?.rank }));
 }
 // show: rows after this many are extras, shown only when the card has room beside a taller one
+// Record Book: one section at a time, 10 rows per card with a pager
+const REC_PAGE = 10, recState = { tab: null };
+let recordPaging = false;
+function rbPage(btn, d) {
+  const card = btn.closest('.rb-card'), rows = [...card.querySelectorAll(':scope > .rb-row')], pages = Math.ceil(rows.length / REC_PAGE);
+  const pg = Math.min(Math.max(0, Number(card.dataset.page || 0) + d), pages - 1); card.dataset.page = pg;
+  rows.forEach((r, i) => r.hidden = Math.floor(i / REC_PAGE) !== pg);
+  const [prev, label, next] = card.querySelector('.dr-pager').children;
+  prev.disabled = pg === 0; next.disabled = pg === pages - 1; label.textContent = `${pg + 1} / ${pages}`;
+}
+function setRecTab(id) {
+  recState.tab = id;
+  document.querySelectorAll('#recordsContent .rb-section').forEach(s => s.hidden = s.id !== id);
+  document.querySelectorAll('#recordsContent .rec-tabs button').forEach(b => b.classList.toggle('active', b.dataset.id === id));
+  queueBalance();
+}
 function recordCard(title, rows, note, empty, show = Infinity) {
+  if (recordPaging) {
+    const pages = Math.ceil(rows.length / REC_PAGE);
+    const body = rows.length ? rows.map((r, i) => `<div class="rb-row"${i >= REC_PAGE ? ' hidden' : ''}>
+      <span class="rb-rank">${r.rank ?? ''}</span><span class="rb-main">${r.main}</span><span class="rb-val">${r.val}</span>${r.sub ? `<span class="rb-sub">${r.sub}</span>` : ''}</div>`).join('') : `<p class="muted">${empty || 'Nothing recorded yet.'}</p>`;
+    const pager = pages > 1 ? `<div class="dr-pager"><button class="icon-btn" onclick="rbPage(this,-1)" disabled aria-label="Previous page">←</button><span>1 / ${pages}</span><button class="icon-btn" onclick="rbPage(this,1)" aria-label="Next page">→</button></div>` : '';
+    return `<div class="chart-card rb-card rb-paged"><div class="chart-title">${title}</div>${body}${pager}</div>`;
+  }
   const body = rows.length ? rows.map((r, i) => `<div class="rb-row${i >= show ? ' fill-x' : ''}"${i >= show ? ' hidden' : ''}>
       <span class="rb-rank">${r.rank ?? ''}</span>
       <span class="rb-main">${r.main}</span>
@@ -4795,8 +4897,10 @@ function renderRecords() {
   const finalsYrs = finals.map(f => f.yr);
   const histSpan = finalsYrs.length ? `${seasonLabel(Math.min(...finalsYrs))} to ${seasonLabel(Math.max(...finalsYrs))}` : '';
   const teamSpan = yrs.length ? `${seasonLabel(yrs[0])} to ${seasonLabel(yrs[yrs.length-1])}` : '';
-  const out = [];
-  const section = (title, sub, cards) => out.push(`<div class="rb-section" id="rb-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}"><div class="rb-section-title">${title}</div>${sub ? `<div class="rb-section-sub">${sub}</div>` : ''}<div class="rb-grid">${cards.join('')}</div></div>`);
+  const out = [], tabs = [];
+  recordPaging = true;
+  const section = (title, sub, cards) => { const id = 'rb-' + title.toLowerCase().replace(/[^a-z0-9]+/g, '-'); tabs.push([id, title]);
+    out.push(`<div class="rb-section" id="${id}">${sub ? `<div class="rb-section-sub">${sub}</div>` : ''}<div class="rb-grid">${cards.join('')}</div></div>`); };
   const resultIcon = (team, yr) => { const f = finals.find(x => x.yr === yr); return ' ' + resultMark(f?.champ === team, f?.ru === team, false); };
 
   // ----- Team seasons
@@ -4966,7 +5070,10 @@ function renderRecords() {
   const mostFinals = Object.entries(appear).sort((x,y) => (y[1].w + y[1].l) - (x[1].w + x[1].l))[0];
   if (mostFinals) homeHighlights.push({ label: 'Most Finals appearances', main: teamLink(mostFinals[0]), val: `${mostFinals[1].w + mostFinals[1].l}`, sub: `${mostFinals[1].w} won · ${mostFinals[1].l} lost` });
 
-  document.getElementById('recordsContent').innerHTML = out.join('');
+  recordPaging = false;
+  if (!tabs.some(([id]) => id === recState.tab)) recState.tab = tabs[0]?.[0];
+  document.getElementById('recordsContent').innerHTML = `<div class="seg stat-tabs dr-tabs rec-tabs">${tabs.map(([id, t]) => `<button data-id="${id}" onclick="setRecTab('${id}')">${t}</button>`).join('')}</div>` + out.join('');
+  setRecTab(recState.tab);
 }
 
 // =====================================================================
@@ -5109,18 +5216,23 @@ function goCurPage(p) { curState.page = p; renderCurrent(); }
 // ALL-NBA TEAMS
 // =====================================================================
 let allNbaState = { filtered: [], page: 1, perPage: 8 };
+// A listed name ("M.Jordan") plus the full name it belongs to, for search
+function allNbaNames(name, season) {
+  return cached('anbName|' + name + '|' + season, () => { const p = resolvePlayer(name, Number(season)); return (name + ' ' + (p ? p.Player : '')).toLowerCase(); });
+}
+function allNbaHit(name, season) { const q = (document.getElementById('allnbaSearch')?.value || '').trim().toLowerCase(); return q.length > 1 && !/^\d/.test(q) && allNbaNames(name, season).includes(q); }
 function filterAllNba() {
   const q = document.getElementById('allnbaSearch').value.toLowerCase();
   allNbaState.filtered = DB.allNbaSeasons.filter(s =>
-    !q || String(s.season).includes(q) ||
-    s.teams.some(t => t.slots.some(sl => sl.player.toLowerCase().includes(q))));
+    !q || String(s.season).includes(q) || seasonLabel(s.season).includes(q.replace(/-/g, '–')) ||
+    s.teams.some(t => t.slots.some(sl => allNbaNames(sl.player, s.season).includes(q))));
   allNbaState.page = 1;
   renderAllNba();
 }
 function allNbaTeamsHtml(s) {
   return s.teams.map(t => `<div class="allnba-team-row">
     <div class="allnba-team-label">${['1ST TEAM','2ND TEAM','3RD TEAM'][t.team-1]||t.team+'TH'}</div>
-    <div>${t.slots.map(sl => `<div class="allnba-slot">
+    <div>${t.slots.map(sl => `<div class="allnba-slot${allNbaHit(sl.player, s.season) ? ' hit' : ''}">
       <span class="allnba-pos">${sl.pos}</span>
       <span class="allnba-player">${nameLink(sl.player, {season: s.season})}</span>
     </div>`).join('')}</div>
@@ -5156,9 +5268,22 @@ function decadeInfoItem(label, vals) {
     <div class="di-val">${validVals.map(v=>formatDecadeVal(v)).join('')}</div>
   </div>`;
 }
+// One decade at a time, newest first, with older / newer arrows
+const decadeState = { i: 0 };
+function setDecade(i) { decadeState.i = Number(i); initDecades(); }
 function initDecades() {
-  // Newest decade first
-  document.getElementById('decadeGrid').innerHTML = [...DB.decades].sort((a, b) => (decadeStart(b) || 0) - (decadeStart(a) || 0)).map(d => {
+  const el = document.getElementById('decadeGrid'); if (!el) return;
+  const list = [...DB.decades].sort((a, b) => (decadeStart(b) || 0) - (decadeStart(a) || 0));
+  if (!list.length) { el.innerHTML = ''; return; }
+  const i = decadeState.i = Math.min(Math.max(decadeState.i, 0), list.length - 1);
+  const nav = `<div class="season-nav decade-nav"><button class="icon-btn" onclick="setDecade(${i + 1})" ${i === list.length - 1 ? 'disabled' : ''} aria-label="Older decade">←<span class="nav-word"> Older</span></button>
+    <select onchange="setDecade(this.value)" aria-label="Decade">${list.map((d, j) => `<option value="${j}"${j === i ? ' selected' : ''}>${d.decade}${d.era ? ' — ' + d.era : ''}</option>`).join('')}</select>
+    <button class="icon-btn" onclick="setDecade(${i - 1})" ${i === 0 ? 'disabled' : ''} aria-label="Newer decade"><span class="nav-word">Newer </span>→</button></div>`;
+  // Side list (desktop): every decade with its Glory Score leader
+  const side = `<div class="chart-card rb-card decade-side"><div class="chart-title">${icon('calendar')} All Decades</div>${list.map((d, j) => {
+    const st = decadeStart(d), top = st === null || isNaN(st) ? null : decadeRace(Math.min(st + 9, DB.latestSeason || st + 9)).list[0];
+    return `<div class="decade-pick${j === i ? ' on' : ''}" role="button" tabindex="0" onclick="if(!event.target.closest('a'))setDecade(${j})" onkeydown="if(event.key==='Enter')setDecade(${j})"><b>${String(d.decade).replace(/\s*Era$/i, '')}</b><span class="dp-era">${d.era || ''}</span>${top ? `<span class="dp-top">${nameLink(top.p.Player)} <em>${top.score}</em></span>` : ''}</div>`; }).join('')}</div>`;
+  el.innerHTML = `<div class="decade-main">` + nav + [list[i]].map(d => {
     const chip = (name, cls, posLabel) => {
       const p = resolvePlayer(name);
       const click = p ? ` onclick="openPlayerModal('${jsArg(p.Player)}')"` : '';
@@ -5181,7 +5306,7 @@ function initDecades() {
         return r.length ? `<div class="dc-glory"><div class="dc-glory-list"><span class="dc-glory-k">Glory Score</span>${r.slice(0, 3).map((e, i) => `<span><b>${i + 1}</b> ${nameLink(e.p.Player)} <em>${e.score}</em></span>`).join('')}</div></div>` : ''; })()}
       ${infoHtml ? `<div class="decade-info">${infoHtml}</div>` : ''}
     </div>`;
-  }).join('');
+  }).join('') + `</div>` + side;
 }
 </script>
 <script>
@@ -6368,7 +6493,30 @@ function draftCareer(p) {
   const n = k => { const v = getNum(p[k]); return v === -Infinity ? 0 : v; };
   return [[n('Champions'), 'title'], [n('MVP'), 'MVP'], [n('All Stars'), 'All-Star']].filter(([v]) => v > 0).map(([v, l]) => `${v} ${l}${v > 1 && l !== 'MVP' ? 's' : ''}`).join(' · ') || '—';
 }
+const DRAFT_PAGE = 10, draftState = { tab: 'class', page: 0 };
 function setDraftYear(y) { draftYear = Number(y); renderDraft(); }
+function setDraftTab(t) { draftState.tab = t; draftState.page = 0; renderDraft(); }
+function setDraftPage(d) {
+  draftState.page += d; renderDraft();
+  const t = document.querySelector('#draftContent .dr-tabs'); if (t && t.getBoundingClientRect().top < 0) scrollTo({ top: scrollY + t.getBoundingClientRect().top - 140 });
+}
+// Every draft class ranked by the total Legacy of its players, with its MVPs, Hall of Famers and All-Stars
+function draftClassRanks() {
+  return cached('draftClassRanks', () => {
+    const by = {};
+    for (const r of draftRows()) (by[r.d.year] ||= []).push(r);
+    const n = (p, k) => { const v = getNum(p[k]); return v === -Infinity ? 0 : v; };
+    const list = Object.entries(by).map(([y, rs]) => {
+      const ps = rs.map(r => r.p).sort((a, b) => legacy(b).total - legacy(a).total);
+      return { year: Number(y), ps, score: ps.reduce((t, p) => t + legacy(p).total, 0),
+        mvp: ps.reduce((t, p) => t + n(p, 'MVP'), 0), hof: ps.filter(p => { const h = hofStatus(p); return h.in || h.lock; }).length,
+        as: ps.reduce((t, p) => t + n(p, 'All Stars'), 0), titles: ps.reduce((t, p) => t + n(p, 'Champions'), 0) };
+    }).sort((a, b) => b.score - a.score);
+    return withRanks(list, c => Math.round(c.score));
+  });
+}
+const classHonors = c => [[c.hof, 'Hall of Famer', 'Hall of Famers'], [c.mvp, 'MVP', 'MVPs'], [c.as, 'All-Star', 'All-Stars'], [c.titles, 'Title', 'Titles']]
+  .filter(([v]) => v > 0).map(([v, one, many]) => `${v} ${v === 1 ? one : many}`).join(' · ') || '—';
 function renderDraft() {
   const rows = draftRows();
   const years = [...new Set(rows.map(r => r.d.year))].sort((a, b) => b - a);
@@ -6376,33 +6524,52 @@ function renderDraft() {
   if (!years.includes(draftYear)) draftYear = years[0];
   const classRows = rows.filter(r => r.d.year === draftYear);
   const firsts = rows.filter(r => r.d.pick === 1 && r.d.round === 1 && r.d.league === 'NBA');
-  const steals = rows.filter(r => r.d.kind === 'undrafted' || r.d.round > 1 || r.d.pick >= 10).sort((a, b) => legacy(b.p).total - legacy(a.p).total).slice(0, 80);
+  const steals = rows.filter(r => r.d.kind === 'undrafted' || r.d.round > 1 || r.d.pick >= 10).sort((a, b) => legacy(b.p).total - legacy(a.p).total).slice(0, 100);
   const bestByClass = years.map(y => rows.filter(r => r.d.year === y).sort((a, b) => legacy(b.p).total - legacy(a.p).total)[0]);
-  const deepest = years.map(y => ({ y, n: rows.filter(r => r.d.year === y).length })).sort((a, b) => b.n - a.n)[0];
+  const ranks = draftClassRanks(), cur = ranks.find(c => c.year === draftYear);
   const tr = r => `<tr><td class="num">${r.d.year}</td><td>${pickLabel(r.d)}</td><td class="stick-1">${nameLink(r.p.Player)}</td><td>${posBadge(r.p.Position)}</td>
     <td class="num">${Math.round(legacy(r.p).total).toLocaleString()}</td><td>${draftCareer(r.p)}</td></tr>`;
-  const table = (list, cols) => `<div class="table-wrap"><table><thead><tr><th class="num">Year</th><th>Pick</th><th class="stick-1">Player</th><th>Pos</th><th class="num">Legacy</th><th>Career honors</th></tr></thead><tbody>${list.map(tr).join('')}</tbody></table></div>`;
+  const table = list => `<div class="table-wrap"><table><thead><tr><th class="num">Year</th><th>Pick</th><th class="stick-1">Player</th><th>Pos</th><th class="num">Legacy</th><th>Career honors</th></tr></thead><tbody>${list.map(tr).join('')}</tbody></table></div>`;
+  const surname = n => n.split(' ').filter(w => !/^(jr\.?|sr\.?|ii|iii|iv)$/i.test(w)).slice(-1)[0];
+  const row = (rank, main, val, sub, extra = '') => `<div class="rb-row${extra}"><span class="rb-rank">${rank}</span><span class="rb-main">${main}</span><span class="rb-val">${val}</span><span class="rb-sub">${sub}</span></div>`;
+  const lg = p => Math.round(legacy(p).total).toLocaleString();
+  // Each tab: [label, list, how one item is drawn, years in the rank column?]
+  const TABS = {
+    class: ['Draft Class'],
+    ranks: ['Class Rankings', ranks, c => `<div class="rb-row dc-row" role="button" tabindex="0" onclick="draftState.tab='class';setDraftYear(${c.year})" onkeydown="if(event.key==='Enter')this.click()"><span class="rb-rank">${c.rank}</span><span class="rb-main">${c.year}<span class="dc-names">${c.ps.slice(0, 3).map(p => surname(p.Player)).join(', ')}</span></span><span class="rb-val">${Math.round(c.score).toLocaleString()}</span><span class="rb-sub">${classHonors(c)}</span></div>`],
+    firsts: ['#1 Picks', firsts, r => row(r.d.year, nameLink(r.p.Player), lg(r.p), draftCareer(r.p)), true],
+    steals: ['Steals', withRanks(steals, r => legacy(r.p).total), r => row(r.rank, nameLink(r.p.Player), lg(r.p), `${draftLabel(r.d)} · ${draftCareer(r.p)}`)],
+    best: ['Best of Each Class', bestByClass, r => row(r.d.year, nameLink(r.p.Player), lg(r.p), `${pickLabel(r.d)} · ${draftCareer(r.p)}`), true],
+    all: ['All Picks', rows],
+  };
+  if (!TABS[draftState.tab]) draftState.tab = 'class';
+  const [label, list, draw, yrs] = TABS[draftState.tab];
+  const pages = list ? Math.max(1, Math.ceil(list.length / DRAFT_PAGE)) : 1;
+  draftState.page = Math.min(Math.max(0, draftState.page), pages - 1);
+  const slice = list ? list.slice(draftState.page * DRAFT_PAGE, (draftState.page + 1) * DRAFT_PAGE) : [];
+  const pager = pages > 1 ? `<div class="dr-pager"><button class="icon-btn" onclick="setDraftPage(-1)" ${draftState.page ? '' : 'disabled'} aria-label="Previous page">←<span class="nav-word"> Prev</span></button>
+    <span>${draftState.page + 1} / ${pages}</span>
+    <button class="icon-btn" onclick="setDraftPage(1)" ${draftState.page < pages - 1 ? '' : 'disabled'} aria-label="Next page"><span class="nav-word">Next </span>→</button></div>` : '';
+  const body = draftState.tab === 'class' ? `<div class="chart-card"><div class="card-head card-head-wrap"><div class="chart-title">${icon('calendar')} Draft Class</div>
+      <div class="season-nav"><button class="icon-btn" onclick="setDraftYear(${years[Math.min(years.indexOf(draftYear) + 1, years.length - 1)]})" ${years.indexOf(draftYear) === years.length - 1 ? 'disabled' : ''} aria-label="Older draft">←<span class="nav-word"> Older</span></button>
+        <select onchange="setDraftYear(this.value)" aria-label="Draft year">${years.map(y => `<option value="${y}"${y === draftYear ? ' selected' : ''}>${y} draft</option>`).join('')}</select>
+        <button class="icon-btn" onclick="setDraftYear(${years[Math.max(years.indexOf(draftYear) - 1, 0)]})" ${years.indexOf(draftYear) === 0 ? 'disabled' : ''} aria-label="Newer draft"><span class="nav-word">Newer </span>→</button></div></div>
+      ${cur ? `<div class="dc-line"><b>#${cur.rank}</b> of ${ranks.length} classes<span>${classHonors(cur)}</span></div>` : ''}
+      <div class="draft-class">${classRows.map(r => `<div class="draft-pick" role="button" tabindex="0" onclick="openPlayerModal('${jsArg(r.p.Player)}')" onkeydown="if(event.key==='Enter')this.click()">
+        <div class="dp-slot">${r.d.pick ? '#' + r.d.pick : r.d.kind === 'territorial' ? 'T' : r.d.kind === 'undrafted' ? 'UD' : 'R' + r.d.round}</div>
+        <div><div class="dp-name">${r.p.Player} ${posBadge(r.p.Position)}</div><div class="dp-sub">${pickLabel(r.d)} · ${draftCareer(r.p)}</div></div>
+        <div class="dp-legacy"><b>${Math.round(legacy(r.p).total).toLocaleString()}</b><span>legacy</span></div></div>`).join('')}</div></div>`
+    : draftState.tab === 'all' ? `<div class="chart-card"><div class="chart-title">${icon('list')} All Picks</div>${table(slice)}${pager}</div>`
+    : `<div class="chart-card rb-card dr-list${yrs ? ' rb-years' : ''}"><div class="chart-title">${label}</div><div class="dr-cols">${slice.map(draw).join('')}</div>${pager}</div>`;
   document.getElementById('draftContent').innerHTML = `
     <div class="stats-cards">
       <div class="stat-card"><div class="label">Draft classes</div><div class="value">${years.length}</div><div class="sub">${years[years.length - 1]} to ${years[0]}</div></div>
       <div class="stat-card"><div class="label">Number 1 picks</div><div class="value">${firsts.length}</div><div class="sub">in your database</div></div>
       <div class="stat-card"><div class="label">Biggest steal</div><div class="value value-name">${steals[0] ? nameLink(steals[0].p.Player) : '—'}</div><div class="sub">${steals[0] ? draftLabel(steals[0].d) : ''}</div></div>
-      <div class="stat-card"><div class="label">Deepest class</div><div class="value">${deepest.y}</div><div class="sub">${deepest.n} players in your database</div></div>
+      <div class="stat-card"><div class="label">Best class</div><div class="value">${ranks[0].year}</div><div class="sub">${classHonors(ranks[0]).split(' · ').slice(0, 2).join(' · ')}</div></div>
     </div>
-    <div class="chart-card"><div class="card-head card-head-wrap"><div class="chart-title">${icon('calendar')} Draft Class</div>
-      <div class="season-nav"><button class="icon-btn" onclick="setDraftYear(${years[Math.min(years.indexOf(draftYear) + 1, years.length - 1)]})" ${years.indexOf(draftYear) === years.length - 1 ? 'disabled' : ''} aria-label="Older draft">←<span class="nav-word"> Older</span></button>
-        <select onchange="setDraftYear(this.value)" aria-label="Draft year">${years.map(y => `<option value="${y}"${y === draftYear ? ' selected' : ''}>${y} draft</option>`).join('')}</select>
-        <button class="icon-btn" onclick="setDraftYear(${years[Math.max(years.indexOf(draftYear) - 1, 0)]})" ${years.indexOf(draftYear) === 0 ? 'disabled' : ''} aria-label="Newer draft"><span class="nav-word">Newer </span>→</button></div></div>
-      <div class="draft-class">${classRows.map(r => `<div class="draft-pick" role="button" tabindex="0" onclick="openPlayerModal('${jsArg(r.p.Player)}')" onkeydown="if(event.key==='Enter')this.click()">
-        <div class="dp-slot">${r.d.pick ? '#' + r.d.pick : r.d.kind === 'territorial' ? 'T' : r.d.kind === 'undrafted' ? 'UD' : 'R' + r.d.round}</div>
-        <div><div class="dp-name">${r.p.Player} ${posBadge(r.p.Position)}</div><div class="dp-sub">${pickLabel(r.d)} · ${draftCareer(r.p)}</div></div>
-        <div class="dp-legacy"><b>${Math.round(legacy(r.p).total).toLocaleString()}</b><span>legacy</span></div></div>`).join('')}</div></div>
-    <div class="rb-grid">
-      <div class="chart-card rb-card rb-years"><div class="chart-title">Every #1 Pick</div>${firsts.map(r => `<div class="rb-row"><span class="rb-rank">${r.d.year}</span><span class="rb-main">${nameLink(r.p.Player)}</span><span class="rb-val">${Math.round(legacy(r.p).total).toLocaleString()}</span><span class="rb-sub">${draftCareer(r.p)}</span></div>`).join('')}</div>
-      <div class="chart-card rb-card"><div class="chart-title">Biggest Steals</div>${withRanks(steals, r => legacy(r.p).total).map((r, i) => `<div class="rb-row${i >= 10 ? ' fill-x' : ''}"${i >= 10 ? ' hidden' : ''}><span class="rb-rank">${r.rank}</span><span class="rb-main">${nameLink(r.p.Player)}</span><span class="rb-val">${Math.round(legacy(r.p).total).toLocaleString()}</span><span class="rb-sub">${draftLabel(r.d)} · ${draftCareer(r.p)}</span></div>`).join('')}</div>
-      <div class="chart-card rb-card rb-years"><div class="chart-title">Best Player of Each Class</div>${bestByClass.map((r, i) => `<div class="rb-row${i >= 15 ? ' fill-x' : ''}"${i >= 15 ? ' hidden' : ''}><span class="rb-rank">${r.d.year}</span><span class="rb-main">${nameLink(r.p.Player)}</span><span class="rb-val">${Math.round(legacy(r.p).total).toLocaleString()}</span><span class="rb-sub">${pickLabel(r.d)} · ${draftCareer(r.p)}</span></div>`).join('')}</div>
-    </div>
-    <div class="chart-card"><div class="chart-title">${icon('list')} Every Draft Pick</div>${table(rows)}</div>`;
+    <div class="seg stat-tabs dr-tabs">${Object.entries(TABS).map(([k, [l]]) => `<button class="${draftState.tab === k ? 'active' : ''}" onclick="setDraftTab('${k}')">${l}</button>`).join('')}</div>
+    ${body}`;
 }
 
 // =====================================================================
@@ -6605,10 +6772,21 @@ function finalsByFranchise() {
   });
 }
 
-const finalsState = { filter: 'all', q: '', shown: 20 };
-function setFinalsFilter(f) { finalsState.filter = f; finalsState.shown = 20; renderFinals(); }
-function onFinalsSearch(v) { finalsState.q = v.toLowerCase(); finalsState.shown = 20; renderFinalsList(); }
-function moreFinals() { finalsState.shown += 30; renderFinalsList(); }
+// Finals page: tabs, 10 rows a page
+const FINALS_PAGE = 10;
+const finalsState = { tab: 'all', q: '', page: 0 };
+function setFinalsTab(t) { finalsState.tab = t; finalsState.page = 0; renderFinals(); }
+function setFinalsFilter(f) { setFinalsTab(f === 'upsets' ? 'upsets' : 'all'); }
+function onFinalsSearch(v) { finalsState.q = v.toLowerCase(); finalsState.page = 0; renderFinalsList(); }
+function setFinalsPage(d) {
+  finalsState.page += d; renderFinalsList();
+  const t = document.querySelector('#finalsContent .fx-tabs'); if (t && t.getBoundingClientRect().top < 0) scrollTo({ top: scrollY + t.getBoundingClientRect().top - 140 });
+}
+function finalsPager(pages) {
+  return pages > 1 ? `<div class="dr-pager"><button class="icon-btn" onclick="setFinalsPage(-1)" ${finalsState.page ? '' : 'disabled'} aria-label="Previous page">←<span class="nav-word"> Prev</span></button>
+    <span>${finalsState.page + 1} / ${pages}</span>
+    <button class="icon-btn" onclick="setFinalsPage(1)" ${finalsState.page < pages - 1 ? '' : 'disabled'} aria-label="Next page"><span class="nav-word">Next </span>→</button></div>` : '';
+}
 
 // Star chips for one side of a Finals, each with the role the legacy score gives it
 function finalsStars(list, yr, roleMap) {
@@ -6618,66 +6796,69 @@ function finalsStars(list, yr, roleMap) {
     return `<span class="fx-star">${nameLink(s.name, { season: yr })}${s.r !== null ? ` <b>${s.r}</b>` : ''}${role ? `<i>${role.label}</i>` : ''}</span>`;
   }).join('');
 }
+// One team's record and star power, shown beside its name
+function finalsMeta(f, power, rec) {
+  if (!(f.cs.length && f.rs.length) && !rec) return '';
+  return `<div class="fx-meta">${rec ? `<b>${rec.w}-${rec.l}</b>` : ''}${f.cs.length && f.rs.length ? `<span>star power ${power}</span>` : ''}</div>`;
+}
 function finalsCard(f) {
   return `<div class="fx-card${f.upset ? ' fx-upset' : ''}">
-    <div class="fx-head"><span class="fx-season">${seasonLink(f.yr)}</span>${f.upset ? `<span class="fx-badge" title="The runner-up was the favorite by ${f.upset} (half star power, half record)">Upset</span>` : ''}${f.cs.length && f.rs.length ? `<span class="fx-power" title="Star power: each listed star adds their rating above 80, the 3rd star half">star power ${f.cp} vs ${f.rp}${f.cr && f.rr ? ` · ${f.cr.w}-${f.cr.l} vs ${f.rr.w}-${f.rr.l}` : ''}</span>` : ''}<span class="fx-score">${f.h.Finals || ''}</span></div>
+    <div class="fx-head" onclick="if(!event.target.closest('a'))this.parentNode.classList.toggle('open')"><span class="fx-season">${seasonLink(f.yr)}</span>${f.upset ? `<span class="fx-badge" title="The runner-up was the favorite by ${f.upset} (half star power, half record)">Upset</span>` : ''}<span class="fx-score">${f.h.Finals || ''}</span><span class="fx-caret" aria-hidden="true"></span></div>
     <div class="fx-sides">
-      <div class="fx-side fx-win"><div class="fx-team">${icon('trophy', 'ic-champ')} ${teamIn(f.champ, f.yr)}</div><div class="fx-stars">${finalsStars(f.cs, f.yr, 'roles')}</div>
+      <div class="fx-side fx-win">${finalsMeta(f, f.cp, f.cr)}<div class="fx-team">${icon('trophy', 'ic-champ')} ${teamIn(f.champ, f.yr)}</div><div class="fx-stars">${finalsStars(f.cs, f.yr, 'roles')}</div>
         ${f.fmvp ? `<div class="fx-fmvp">Finals MVP · ${nameLink(f.fmvp, { season: f.yr })}</div>` : ''}</div>
-      <div class="fx-side fx-lose"><div class="fx-team">${icon('trophy', 'ic-silver')} ${teamIn(f.ru, f.yr)}</div><div class="fx-stars">${finalsStars(f.rs, f.yr, 'ruRoles')}</div></div>
+      <div class="fx-side fx-lose">${finalsMeta(f, f.rp, f.rr)}<div class="fx-team">${icon('trophy', 'ic-silver')} ${teamIn(f.ru, f.yr)}</div><div class="fx-stars">${finalsStars(f.rs, f.yr, 'ruRoles')}</div></div>
     </div></div>`;
 }
 function finalsMatches(f) {
   const q = finalsState.q;
-  if (finalsState.filter === 'upsets' && !f.upset) return false;
+  if (finalsState.tab === 'upsets' && !f.upset) return false;
   if (!q) return true;
   return String(f.yr).includes(q) || seasonLabel(f.yr).includes(q) || [f.champ, f.ru].some(t => t.toLowerCase().includes(q)) ||
     [...f.cs, ...f.rs].some(s => s.name.toLowerCase().includes(q)) || String(f.h.Finals || '').toLowerCase().includes(q);
 }
-function renderFinalsList() {
-  const list = finalsData().filter(finalsMatches), shown = list.slice(0, finalsState.shown);
-  document.getElementById('finalsCount').textContent = `${list.length} Finals`;
-  document.getElementById('finalsList').innerHTML = shown.map(finalsCard).join('') +
-    (list.length > shown.length ? `<button class="icon-btn fx-more" onclick="moreFinals()">Show more (${list.length - shown.length} left)</button>` : '') +
-    (list.length ? '' : '<p class="muted">No Finals match.</p>');
-}
-function renderFinals() {
-  const all = finalsData();
-  if (!all.length) { document.getElementById('finalsContent').innerHTML = '<p class="muted">No Finals in NBA History yet.</p>'; return; }
-  const upsets = all.filter(f => f.upset), riv = finalsRivalries(), mu = finalsMatchups(), fr = finalsByFranchise();
-  const hasRu = all.some(f => f.rs.length);
-  const tile = (label, value, sub) => `<div class="stat-card"><div class="label">${label}</div><div class="value value-name">${value}</div><div class="sub">${sub || '&nbsp;'}</div></div>`;
-  const biggest = [...upsets].sort((a, b) => b.upset - a.upset || b.yr - a.yr)[0];
+// The current tab's rows: Finals cards, or one of the ranked lists
+function finalsTabRows() {
   const rivRow = e => { const [a, b] = [e.x, e.y]; return `<div class="rb-row"><span class="rb-rank">${e.n}</span><span class="rb-main">${nameLink(a)} <span class="muted">vs</span> ${nameLink(b)}</span>
     <span class="rb-val">${e.wins[a]}–${e.wins[b]}</span><span class="rb-sub">${e.yrs.slice().sort((p, q) => p - q).map(y => seasonLink(y)).join(', ')}</span></div>`; };
   const muRow = e => `<div class="rb-row"><span class="rb-rank">${e.n}</span><span class="rb-main">${teamLink(e.x, teamCode(e.x))} <span class="muted">vs</span> ${teamLink(e.y, teamCode(e.y))}</span>
     <span class="rb-val">${e.wins[e.x]}–${e.wins[e.y]}</span><span class="rb-sub">last met ${seasonLabel(Math.max(...e.yrs))}</span></div>`;
+  const t = finalsState.tab;
+  if (t === 'rivals') return { title: `${icon('people')} Finals Rivalries`, rows: finalsRivalries().map(rivRow), none: 'No two stars have met twice yet.' };
+  if (t === 'matchups') return { title: `${icon('trophy', 'ic-champ')} Most Common Finals`, rows: finalsMatchups().map(muRow), none: 'No repeat matchups yet.' };
+  if (t === 'teams') return { title: `${icon('list')} Finals Record by Franchise`, rows: finalsByFranchise().map((r, i) => `<div class="rb-row"><span class="rb-rank">${i + 1}</span><span class="rb-main">${teamLink(r.team)}</span><span class="rb-val">${r.w}–${r.l}</span><span class="rb-sub">${r.w + r.l} Finals</span></div>`), none: 'No Finals yet.' };
+  return { cards: true, rows: finalsData().filter(finalsMatches).map(finalsCard), none: 'No Finals match.' };
+}
+function renderFinalsList() {
+  const el = document.getElementById('finalsList'); if (!el) return;
+  const { cards, title, rows, none } = finalsTabRows(), pages = Math.max(1, Math.ceil(rows.length / FINALS_PAGE));
+  finalsState.page = Math.min(Math.max(finalsState.page, 0), pages - 1);
+  const page = rows.slice(finalsState.page * FINALS_PAGE, (finalsState.page + 1) * FINALS_PAGE).join('') || `<p class="muted">${none}</p>`;
+  const cnt = document.getElementById('finalsCount'); if (cnt) cnt.textContent = `${rows.length} Finals`;
+  el.innerHTML = (cards ? `<div class="fx-list">${page}</div>` : `<div class="chart-card rb-card fx-rank"><div class="chart-title">${title}</div>${page}</div>`) + finalsPager(pages);
+}
+function renderFinals() {
+  const all = finalsData();
+  if (!all.length) { document.getElementById('finalsContent').innerHTML = '<p class="muted">No Finals in NBA History yet.</p>'; return; }
+  const upsets = all.filter(f => f.upset), riv = finalsRivalries(), mu = finalsMatchups();
+  const hasRu = all.some(f => f.rs.length);
+  const tile = (label, value, sub) => `<div class="stat-card"><div class="label">${label}</div><div class="value value-name">${value}</div><div class="sub">${sub || '&nbsp;'}</div></div>`;
+  const biggest = [...upsets].sort((a, b) => b.upset - a.upset || b.yr - a.yr)[0];
+  const tabs = [['all', 'All'], ...(hasRu ? [['upsets', 'Upsets'], ['rivals', 'Rivals']] : []), ['matchups', 'Matchups'], ['teams', 'Teams']];
+  if (!tabs.some(t => t[0] === finalsState.tab)) finalsState.tab = 'all';
+  const listTab = finalsState.tab === 'all' || finalsState.tab === 'upsets';
   document.getElementById('finalsContent').innerHTML = `
-    <div class="stats-cards">
+    <div class="stats-cards fx-tiles">
       ${tile('Finals played', all.length, `${seasonLabel(all[all.length - 1].yr)} to ${seasonLabel(all[0].yr)}`)}
-      ${hasRu ? tile('Upsets', upsets.length, biggest ? `biggest: ${seasonLabel(biggest.yr)}, ${teamCode(biggest.champ)} over ${teamCode(biggest.ru)} (runner-up favored by ${biggest.upset})` : '') : ''}
+      ${hasRu ? tile('Upsets', upsets.length, biggest ? `biggest: ${seasonLabel(biggest.yr)}, ${teamCode(biggest.champ)} over ${teamCode(biggest.ru)}` : '') : ''}
       ${mu[0] ? tile('Most common Finals', `${teamCode(mu[0].x)} vs ${teamCode(mu[0].y)}`, `${mu[0].n} times`) : ''}
       ${riv[0] ? (() => { const sx = riv[0].x.split(' ').pop(), sy = riv[0].y.split(' ').pop(), same = sx === sy;
         return tile('Top Finals rivalry', same ? `${riv[0].x} vs ${riv[0].y}` : `${sx} vs ${sy}`, `${riv[0].n} Finals, ${riv[0].wins[riv[0].x]}–${riv[0].wins[riv[0].y]}`); })() : ''}
     </div>
-    <div class="player-grid fx-grid list-side">
-      <div>
-        <div class="toolbar fx-toolbar"><div class="search-wrap"><span class="icon"><svg class="ic"><use href="#i-search"/></svg></span><input type="text" placeholder="Search season, team, player..." value="${finalsState.q}" oninput="onFinalsSearch(this.value)" aria-label="Search Finals"></div>
-          <div class="seg">${[['all', 'All Finals'], ['upsets', 'Upsets']].map(([k, l]) => `<button class="${finalsState.filter === k ? 'active' : ''}" onclick="setFinalsFilter('${k}')">${l}</button>`).join('')}</div></div>
-        <div class="muted fx-count" id="finalsCount"></div>
-        <div id="finalsList" class="fx-list"></div>
-      </div>
-      <div>
-        ${hasRu ? `<div class="chart-card rb-card"><div class="chart-title">${icon('people')} Finals Rivalries</div>
-          <p class="muted fx-note">Each team's top star against the other's, met in two or more Finals, with each one's wins.</p>
-          ${riv.length ? riv.slice(0, 15).map(rivRow).join('') : '<p class="muted">No two stars have met twice yet.</p>'}</div>` : ''}
-        <div class="chart-card rb-card"><div class="chart-title">${icon('trophy', 'ic-champ')} Most Common Finals</div>
-          ${mu.slice(0, 10).map(muRow).join('') || '<p class="muted">No repeat matchups yet.</p>'}</div>
-        <div class="chart-card rb-card"><div class="chart-title">${icon('list')} Finals Record by Franchise</div>
-          ${fr.slice(0, 15).map((r, i) => `<div class="rb-row"><span class="rb-rank">${i + 1}</span><span class="rb-main">${teamLink(r.team)}</span><span class="rb-val">${r.w}–${r.l}</span><span class="rb-sub">${r.w + r.l} Finals</span></div>`).join('')}</div>
-        ${hasRu ? `<p class="muted fx-note">Star power: each listed star adds the points they're rated above 80 (a 95 adds 15); the 3rd star counts half. Favorite edge = half the star power gap + half the regular-season win gap (stars only when there's no team record). Upset: the runner-up was favored by ${UPSET_EDGE} or more.</p>` : ''}
-      </div>
-    </div>`;
+    <div class="seg dr-tabs fx-tabs" style="--n:${tabs.length}">${tabs.map(([k, l]) => `<button class="${finalsState.tab === k ? 'active' : ''}" onclick="setFinalsTab('${k}')">${l}</button>`).join('')}</div>
+    ${listTab ? `<div class="toolbar fx-toolbar"><div class="search-wrap"><span class="icon"><svg class="ic"><use href="#i-search"/></svg></span><input type="text" placeholder="Search season, team, player..." value="${finalsState.q}" oninput="onFinalsSearch(this.value)" aria-label="Search Finals"></div>
+      <span class="muted fx-count" id="finalsCount"></span></div>` : ''}
+    <div id="finalsList"></div>`;
   renderFinalsList();
 }
 
@@ -6766,8 +6947,10 @@ function renderEastWest() {
 function ringData() {
   return cached('ringData', () => DB.teams.filter(t => !t.defunct).flatMap(t => retiredForTeam(t.Team).map(r => ({ ...r, team: t.Team, numKey: String(r.num).trim() }))));
 }
-const ringState = { q: '', team: '', kind: 'players' };
+const ringState = { q: '', team: '', kind: 'players', tab: 'team' };
 function setRingKind(k) { ringState.kind = k; renderRingList(); document.querySelectorAll('#ringKind button').forEach(b => b.classList.toggle('active', b.dataset.k === k)); }
+function setRingTab(t) { ringState.tab = t; renderRing(); }
+function setRingTeam(t) { ringState.team = t; renderRing(); }
 function renderRing() {
   const all = ringData(), players = all.filter(r => r.type === 'Player');
   const el = document.getElementById('ringContent');
@@ -6784,8 +6967,33 @@ function renderRing() {
   const byNum = {};
   players.filter(r => /^\d+$/.test(r.numKey)).forEach(r => (byNum[r.numKey] = byNum[r.numKey] || []).push(r));
   const nums = Object.entries(byNum).sort((a, b) => b[1].length - a[1].length || Number(a[0]) - Number(b[0]));
-  const gameEra = players.filter(r => { const y = String(r.years || '').match(/\d{4}/g); return y && y.some(v => Number(v) > 2016); }).length;
   const tile = (label, value) => `<div class="stat-card"><div class="label">${label}</div><div class="value">${value}</div></div>`;
+  const names = teams.map(([t]) => t).sort();
+  if (!names.includes(ringState.team)) ringState.team = teams[0][0];
+  const i = names.indexOf(ringState.team);
+  const TABS = [['team', 'By Team'], ['multi', 'Honored by 2+ Teams'], ['most', 'Most Retired']];
+  let body;
+  recordPaging = true;
+  if (ringState.tab === 'multi') {
+    body = `<div class="rb-grid ring-one">${recordCard(`${icon('people')} Honored by 2+ Teams`, multi.map(m => ({ rank: m.teams,
+      main: m.rs.some(r => r.linked) ? nameLink(m.player) : `<span class="name-plain">${m.player}</span>`, val: '',
+      sub: m.rs.map(r => `#${r.num} ${teamLink(r.team, teamCode(r.team))}`).join(' · ') })), '', 'No player is honored by two teams yet.')}</div>`;
+  } else if (ringState.tab === 'most') {
+    body = `<div class="rb-grid">${recordCard(`${icon('jersey')} Most Retired Numbers`, withRanks(teams.map(([t, v]) => ({ t, v })), x => x.v.players).map(x => ({ rank: x.rank, main: teamLink(x.t), val: String(x.v.players),
+        sub: x.v.all > x.v.players ? `+${x.v.all - x.v.players} coaches and others` : '' })))}
+      ${recordCard(`${icon('jersey')} Most-Retired Jersey Numbers`, withRanks(nums.map(([n, rs]) => ({ n, rs })), x => x.rs.length).map(x => ({ rank: x.rank, main: '#' + x.n, val: String(x.rs.length),
+        sub: `${x.rs.slice(0, 4).map(r => r.player).join(', ')}${x.rs.length > 4 ? ` and ${x.rs.length - 4} more` : ''}` })))}</div>`;
+  } else {
+    body = `<div class="chart-card"><div class="card-head card-head-wrap"><div class="chart-title ring-team-title">${teamLink(ringState.team)}</div>
+      <div class="season-nav"><button class="icon-btn" onclick="setRingTeam('${jsArg(names[Math.max(i - 1, 0)])}')" ${i === 0 ? 'disabled' : ''} aria-label="Previous team">←</button>
+        <select onchange="setRingTeam(this.value)" aria-label="Team">${names.map(t => `<option value="${t}"${t === ringState.team ? ' selected' : ''}>${t}</option>`).join('')}</select>
+        <button class="icon-btn" onclick="setRingTeam('${jsArg(names[Math.min(i + 1, names.length - 1)])}')" ${i === names.length - 1 ? 'disabled' : ''} aria-label="Next team">→</button></div></div>
+      <div class="toolbar ring-toolbar"><div class="search-wrap"><span class="icon"><svg class="ic"><use href="#i-search"/></svg></span><input type="text" placeholder="Search every team: player, number..." value="${ringState.q.replace(/"/g, '&quot;')}" oninput="ringState.q=this.value.toLowerCase();renderRingList()" aria-label="Search retired numbers"></div>
+        <div class="seg" id="ringKind">${[['players', 'Players'], ['all', 'Everyone'], ['game', 'Game era']].map(([k, l]) => `<button data-k="${k}" class="${ringState.kind === k ? 'active' : ''}" onclick="setRingKind('${k}')">${l}</button>`).join('')}</div></div>
+      <div class="muted ring-count" id="ringCount"></div>
+      <div id="ringList" class="ring-list"></div></div>`;
+  }
+  recordPaging = false;
   el.innerHTML = `
     <div class="stats-cards ring-tiles">
       ${tile('Retired numbers', players.length)}
@@ -6793,36 +7001,21 @@ function renderRing() {
       ${tile('Honored by 2+ teams', multi.length)}
       ${tile('Honored by 3+ teams', multi.filter(m => m.teams >= 3).length)}
     </div>
-    <div class="player-grid ring-grid list-side">
-      <div>
-        <div class="toolbar ring-toolbar"><div class="search-wrap"><span class="icon"><svg class="ic"><use href="#i-search"/></svg></span><input type="text" placeholder="Search player, number..." oninput="ringState.q=this.value.toLowerCase();renderRingList()" aria-label="Search retired numbers"></div>
-          <select onchange="ringState.team=this.value;renderRingList()" aria-label="Team"><option value="">All franchises</option>${teams.map(([t]) => t).sort().map(t => `<option value="${t}">${t}</option>`).join('')}</select>
-          <div class="seg" id="ringKind">${[['players', 'Players'], ['all', 'Everyone'], ['game', 'Game era']].map(([k, l]) => `<button data-k="${k}" class="${ringState.kind === k ? 'active' : ''}" onclick="setRingKind('${k}')">${l}</button>`).join('')}</div></div>
-        <div class="muted ring-count" id="ringCount"></div>
-        <div id="ringList" class="ring-list"></div>
-      </div>
-      <div>
-        <div class="chart-card rb-card"><div class="chart-title">${icon('people')} Honored by 2+ Teams</div>
-          ${multi.length ? multi.map(m => `<div class="rb-row"><span class="rb-rank">${m.teams}</span><span class="rb-main">${m.rs.some(r => r.linked) ? nameLink(m.player) : `<span class="name-plain">${m.player}</span>`}</span><span class="rb-val"></span>
-            <span class="rb-sub">${m.rs.map(r => `#${r.num} ${teamLink(r.team, teamCode(r.team))}`).join(' · ')}</span></div>`).join('') : '<p class="muted">No player is honored by two teams yet.</p>'}</div>
-        <div class="chart-card rb-card"><div class="chart-title">${icon('jersey')} Most Retired Numbers</div>
-          ${teams.slice(0, 10).map(([t, v], i) => `<div class="rb-row"><span class="rb-rank">${i + 1}</span><span class="rb-main">${teamLink(t)}</span><span class="rb-val">${v.players}</span>${v.all > v.players ? `<span class="rb-sub">+${v.all - v.players} coaches and others</span>` : ''}</div>`).join('')}</div>
-        <div class="chart-card rb-card"><div class="chart-title">${icon('jersey')} Most-Retired Jersey Numbers</div>
-          ${nums.slice(0, 10).map(([n, rs], i) => `<div class="rb-row"><span class="rb-rank">${i + 1}</span><span class="rb-main">#${n}</span><span class="rb-val">${rs.length}</span>
-            <span class="rb-sub">${rs.slice(0, 4).map(r => r.player).join(', ')}${rs.length > 4 ? ` and ${rs.length - 4} more` : ''}</span></div>`).join('')}</div>
-        ${gameEra ? `<p class="muted fx-note">${gameEra} of the ${players.length} player numbers were earned in the game era (after 2016).</p>` : ''}
-      </div>
-    </div>`;
-  renderRingList();
+    <div class="seg stat-tabs dr-tabs ring-tabs">${TABS.map(([k, l]) => `<button class="${ringState.tab === k ? 'active' : ''}" onclick="setRingTab('${k}')">${l}</button>`).join('')}</div>
+    ${body}`;
+  if (ringState.tab === 'team') renderRingList();
+  queueBalance();
 }
 function renderRingList() {
   const q = ringState.q, isGame = r => { const y = String(r.years || '').match(/\d{4}/g); return !!y && y.some(v => Number(v) > 2016); };
-  const list = ringData().filter(r => (ringState.kind === 'all' || r.type === 'Player') && (ringState.kind !== 'game' || isGame(r)) && (!ringState.team || r.team === ringState.team) &&
+  const list = ringData().filter(r => (ringState.kind === 'all' || r.type === 'Player') && (ringState.kind !== 'game' || isGame(r)) && (q ? true : r.team === ringState.team) &&
     (!q || String(r.player).toLowerCase().includes(q) || ('#' + r.num).includes(q) || String(r.num) === q || r.team.toLowerCase().includes(q)));
   const groups = {};
   list.forEach(r => (groups[r.team] = groups[r.team] || []).push(r));
-  document.getElementById('ringCount').textContent = `${list.length} honored · ${Object.keys(groups).length} franchises`;
-  document.getElementById('ringList').innerHTML = Object.entries(groups).sort((a, b) => a[0].localeCompare(b[0])).map(([t, rs]) => `<div class="ring-team">
+  const cnt = document.getElementById('ringCount'); if (!cnt) return;
+  cnt.textContent = q ? `${list.length} found · ${Object.keys(groups).length} franchises` : '';
+  const listEl = document.getElementById('ringList'); listEl.classList.toggle('searching', !!q);
+  listEl.innerHTML = Object.entries(groups).sort((a, b) => a[0].localeCompare(b[0])).map(([t, rs]) => `<div class="ring-team">
     <div class="ring-team-head">${teamLink(t)} <span class="muted">${rs.length}</span></div>
     <div class="ring-items">${rs.sort((a, b) => (parseInt(a.num) || 999) - (parseInt(b.num) || 999)).map(r => `<div class="ring-item">
       <span class="ring-num">${r.type === 'Player' ? r.num : '—'}</span>
@@ -7420,26 +7613,48 @@ function badgeLevelFilter(btn) {
   hideBadgeTip();
   card.querySelectorAll('.bd-chips > [data-lv]').forEach(c => c.hidden = lv && Number(c.dataset.lv) !== lv);
 }
-// Badges page: every badge, its levels and how many players reach each
-const badgeState = { group: '', open: null };
+// Badges page: category tabs, 10 badges per page; tap a badge for its holders
+const BADGE_PAGE = 10;
+const badgeState = { group: '', open: null, page: 0, rank: 'all', view: 'list' };
+// Page tabs: the badge categories folded into five
+const BADGE_TABS = [['Offense', ['Scoring', 'Shooting', 'Playmaking']], ['Defense', ['Rebounding', 'Defense']], ['All-Around', ['All-Around', 'Durability']], ['Honors', ['Honors', 'Titles', 'Season Feats']], ['Legacy', ['Legacy']]];
+const badgeTabOf = g => (BADGE_TABS.find(t => t[1].includes(g)) || [g])[0];
+function setBadgeView(v) { badgeState.view = v; renderBadges(); }
+function setBadgeRank(r) { badgeState.rank = r; renderBadges(); }
+function setBadgeGroup(g) { badgeState.group = g; badgeState.page = 0; badgeState.open = null; renderBadges(); }
+function setBadgePage(d) {
+  badgeState.page += d; badgeState.open = null; renderBadges();
+  const t = document.querySelector('#badgesContent .bd-groups'); if (t && t.getBoundingClientRect().top < 0) scrollTo({ top: scrollY + t.getBoundingClientRect().top - 140 });
+}
 function renderBadges() {
   const H = badgeHolders(), el = document.getElementById('badgesContent'); if (!el) return;
-  const groups = BADGE_GROUPS.filter(g => activeBadges().some(b => b.group === g));
-  const shown = activeBadges().filter(b => !badgeState.group || b.group === badgeState.group);
-  // Players with the most badges, weighted by level
-  const top = everyPlayer().map(p => { const l = playerBadges(p); return { p, n: l.length, score: l.reduce((a, x) => a + (x.lv === 5 ? 0 : x.lv), 0), leg: l.filter(x => x.lv === 4).length, grand: l.filter(x => x.lv === 5).length }; })
-    .sort((a, b) => b.score - a.score || b.leg - a.leg).slice(0, 10);
-  el.innerHTML = `<div class="player-grid"><div>
-      <div class="seg bd-groups"><button class="${badgeState.group ? '' : 'active'}" onclick="badgeState.group='';renderBadges()">All ${activeBadges().length}</button>${groups.map(g => `<button class="${badgeState.group === g ? 'active' : ''}" onclick="badgeState.group='${g}';renderBadges()">${g}</button>`).join('')}</div>
-      <div class="bd-list">${shown.map(b => { const h = H[b.id], total = h.reduce((a, x) => a + x.length, 0), open = badgeState.open === b.id;
-        return `<div class="bd-row${open ? ' open' : ''}"><div class="bd-row-head" role="button" tabindex="0" onclick="badgeState.open=${open ? 'null' : `'${b.id}'`};renderBadges()">
-          <div><b>${b.name}</b> <span class="muted bd-group">${b.group}</span><div class="muted bd-desc">${b.desc}</div></div><span class="bd-total">${total}</span></div>
+  const groups = BADGE_TABS.map(t => t[0]).filter(t => activeBadges().some(b => badgeTabOf(b.group) === t));
+  if (badgeState.group && !groups.includes(badgeState.group)) badgeState.group = '';
+  const inTab = b => !badgeState.group || badgeTabOf(b.group) === badgeState.group;
+  const shown = activeBadges().filter(inTab).sort((a, c) => BADGE_GROUPS.indexOf(a.group) - BADGE_GROUPS.indexOf(c.group));
+  const pages = Math.max(1, Math.ceil(shown.length / BADGE_PAGE));
+  badgeState.page = Math.min(Math.max(badgeState.page, 0), pages - 1);
+  const pageList = shown.slice(badgeState.page * BADGE_PAGE, (badgeState.page + 1) * BADGE_PAGE);
+  // Players with the most badges in this tab: by count, or by Legendary count
+  const leg = badgeState.rank === 'leg';
+  const top = everyPlayer().map(p => { const l = playerBadges(p).filter(x => inTab(x.b)); return { p, n: l.length, score: l.reduce((a, x) => a + (x.lv === 5 ? 0 : x.lv), 0), leg: l.filter(x => x.lv === 4).length, gold: l.filter(x => x.lv === 3).length }; })
+    .filter(x => leg ? x.leg : x.n).sort((a, b) => leg ? b.leg - a.leg || b.score - a.score : b.n - a.n || b.score - a.score).slice(0, 10);
+  const rankTitle = badgeState.group ? `Most ${badgeState.group} Badges` : 'Most Decorated';
+  const pager = pages > 1 ? `<div class="dr-pager"><button class="icon-btn" onclick="setBadgePage(-1)" ${badgeState.page ? '' : 'disabled'} aria-label="Previous page">←<span class="nav-word"> Prev</span></button>
+    <span>${badgeState.page + 1} / ${pages}</span>
+    <button class="icon-btn" onclick="setBadgePage(1)" ${badgeState.page < pages - 1 ? '' : 'disabled'} aria-label="Next page"><span class="nav-word">Next </span>→</button></div>` : '';
+  el.innerHTML = `<div class="player-grid bd-page bd-view-${badgeState.view}"><div>
+      <div class="seg bd-switch"><button class="${badgeState.view === 'list' ? 'active' : ''}" onclick="setBadgeView('list')">Badges</button><button class="${badgeState.view === 'rank' ? 'active' : ''}" onclick="setBadgeView('rank')">Leaders</button></div>
+      <div class="seg dr-tabs bd-groups"><button class="${badgeState.group ? '' : 'active'}" onclick="setBadgeGroup('')">All</button>${groups.map(g => `<button class="${badgeState.group === g ? 'active' : ''}" onclick="setBadgeGroup('${g}')">${g}</button>`).join('')}</div>
+      <div class="bd-list bd-main">${pageList.map(b => { const h = H[b.id], total = h.reduce((a, x) => a + x.length, 0), open = badgeState.open === b.id;
+        return `<div class="bd-row${open ? ' open' : ''}"><div class="bd-row-head" role="button" tabindex="0" aria-expanded="${open}" onclick="badgeState.open=${open ? 'null' : `'${b.id}'`};renderBadges()" onkeydown="if(event.key==='Enter')this.click()">
+          <b class="bd-name">${b.name}</b>${badgeState.group && badgeTabOf(b.group) === b.group ? '' : `<span class="muted bd-group">${b.group}</span>`}<span class="bd-total">${total}</span><span class="bd-caret" aria-hidden="true">${open ? '▴' : '▾'}</span></div>
           <div class="bd-levels">${[0, 1, 2, 3, 4].filter(i => b.tierText[i]).map(i => `<span class="bd-level ${tierClass(i + 1)}"><i></i>${b.kind === 'flag' ? BADGE_TIERS[i] : b.tierText[i]} <em>${h[i].length}</em></span>`).join('')}</div>
-          ${open ? `<div class="bd-holders">${[4, 3, 2, 1, 0].filter(i => h[i].length).map(i => `<div><span class="bd-count ${tierClass(i + 1)}"><i></i>${BADGE_TIERS[i]}</span> ${h[i].map(p => nameLink(p.Player)).join(', ')}</div>`).join('') || '<span class="muted">Nobody yet.</span>'}</div>` : ''}
-        </div>`; }).join('')}</div></div>
-    <div><div class="chart-card rb-card"><div class="chart-title">${icon('star')} Most Decorated</div>
-      ${top.map((x, i) => `<div class="rb-row"><span class="rb-rank">${i + 1}</span><span class="rb-main">${nameLink(x.p.Player)}</span><span class="rb-val">${x.n}</span><span class="rb-sub">${x.leg} Legendary · ${x.grand} Grand · level points ${x.score}</span></div>`).join('')}
-      <p class="muted fx-note">Level points: Bronze 1, Silver 2, Gold 3, Legendary 4.</p></div></div></div>`;
+          ${open ? `<div class="bd-holders"><div class="muted">${b.desc}</div>${[4, 3, 2, 1, 0].filter(i => h[i].length).map(i => `<div><span class="bd-count ${tierClass(i + 1)}"><i></i>${BADGE_TIERS[i]}</span> ${h[i].map(p => nameLink(p.Player)).join(', ')}</div>`).join('') || '<span class="muted">Nobody yet.</span>'}</div>` : ''}
+        </div>`; }).join('')}</div><div class="bd-main">${pager}</div></div>
+    <div><div class="chart-card rb-card bd-rank"><div class="card-head card-head-wrap"><div class="chart-title nowrap">${icon('star')} ${rankTitle}</div>
+      <div class="seg stand-seg"><button class="${leg ? '' : 'active'}" onclick="setBadgeRank('all')">Total</button><button class="${leg ? 'active' : ''}" onclick="setBadgeRank('leg')">Legendary</button></div></div>
+      ${top.map((x, i) => `<div class="rb-row"><span class="rb-rank">${i + 1}</span><span class="rb-main">${nameLink(x.p.Player)}</span><span class="rb-val">${leg ? x.leg : x.n}</span><span class="rb-sub">${(leg ? [`${x.n} badges`, x.gold && `${x.gold} Gold`] : [x.leg && `${x.leg} Legendary`, x.gold && `${x.gold} Gold`]).filter(Boolean).join(' · ')}</span></div>`).join('') || '<p class="muted">Nobody yet.</p>'}</div></div></div>`;
 }
 </script>
 <script>
@@ -7897,9 +8112,6 @@ function initDashboard() {
   try { updateRecap(); } catch (e) { console.warn('Could not build the update recap:', e); }
   renderHome();
   updateDataCheckDot();
-  // Season list is rebuilt from the new file next time standings are opened
-  document.getElementById('standingsSeason').innerHTML = '';
-  if (document.getElementById('standingsView').style.display !== 'none') initStandings();
   restoreSection();
 }
 

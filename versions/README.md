@@ -10,7 +10,6 @@ they are still in the git history if ever needed.
 |---|---|---|
 | `v20.html` | v20: phone app, custom icon, locked table headers | player pages, compare v2, draft, legacy ranking, search, data check |
 | `v22.html` | v22: player pages, compare v2, draft, simple legacy formula, search, data check | points-system legacy formula |
-| `v110.html` | v110: Last 10 Seasons bars true to scale | Draft tabs with 10-row pages, Draft Class Rankings |
 | `v111.html` | v111: Draft tabs with 10-row pages, Draft Class Rankings | Record Book tabs with 10-row pages |
 | `v112.html` | v112: Record Book tabs with 10-row pages | Ring of Honor tabs, one team at a time |
 | `v113.html` | v113: Ring of Honor tabs, one team at a time | League History and Season Hub merged, slim season index, League/East/West standings |
@@ -20,6 +19,7 @@ they are still in the git history if ever needed.
 | `v117.html` | v117: Decade Teams one decade at a time | Decade Teams fits one phone screen |
 | `v118.html` | v118: Decade Teams fits one phone screen | All-NBA search by full name, match highlighted |
 | `v53.2.html` | v53.2 (was v119): All-NBA search by full name | Record Book without the subtitle line |
+| `v53.3.html` | v53.3: Record Book without the subtitle line | Data Check skips stats not recorded in early eras, ABA/NBL years |
 
 Numbering: from v53.3 on, a big release (new page, new feature, page rebuilt) gets the next whole number and a small one adds a decimal.
 v119 was renamed v53.2: v20 plus the 33 big releases since, and two small ones. Older backups keep their old names.

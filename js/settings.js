@@ -29,10 +29,14 @@ function runDataCheck() {
     if (lastF[t.Team] && getNum(t['Last Finals']) !== -Infinity && Number(t['Last Finals']) !== lastF[t.Team]) add('error', 'Team Record', 'J' + t._row, `${t.Team}: Last Finals is ${t['Last Finals']}, but NBA History has their latest Finals in ${lastF[t.Team]}.`);
   });
   // 3. Player rows that contradict themselves
+  // Stats the NBA only started recording later (first season, by end year); a career that began
+  // earlier has totals for part of it only. ABA careers mix ABA games into the totals.
+  const TRACKED_FROM = { REB: 1951, MIN: 1952, STL: 1974, BLK: 1974, TO: 1978 };
   DB.allPlayers.forEach(r => {
-    const gp = num(r, 'GP');
+    const gp = num(r, 'GP'), start = careerSpan(r.Season)?.[0], aba = /\(ABA\)/.test(String(r.Draft || ''));
     [['PTS','APG','points per game'],['REB','ARG','rebounds per game'],['AST','AAG','assists per game'],['STL','ASG','steals per game'],['BLK','ABG','blocks per game'],['TO','TOV','turnovers per game'],['MIN','MPG','minutes per game']].forEach(([t, a, label]) => {
       const tv = num(r, t), av = num(r, a);
+      if (aba || (TRACKED_FROM[t] && start && start < TRACKED_FROM[t])) return;
       if (gp && tv !== null && av !== null && Math.abs(tv / gp - av) > 0.15) add('warn', 'All Players', cellOf(r, a), `${r.Player}: ${label} is ${av}, but ${t} ${tv.toLocaleString()} ÷ ${gp.toLocaleString()} games = ${(tv / gp).toFixed(1)}.`);
     });
     [['FG%','FGM','FGA'],['3P%','3PM','3PA'],['FT%','FTM','FTA']].forEach(([pc, m, a]) => {
@@ -137,7 +141,9 @@ function runDataCheck() {
     const sp = careerSpan(p.Season), yrs = (String(r.years || '').match(/\d{4}/g) || []).map(Number);
     if (sp && yrs.length) {
       const from = Math.min(...yrs) + 1, to = Math.max(...yrs);
-      if (from < sp[0] || (sp[1] !== Infinity && to > sp[1])) add('warn', 'Retired #', 'G' + r._row, `${p.Player}: Years with Franchise ${r.years} go outside the career in All Players (${p.Season}).`);
+      // Years before the NBA career are fine when they're NBL/BAA-era or with an ex-ABA team
+      const before = from < sp[0] && !(from < 1950 || (from < 1977 && ['Brooklyn Nets', 'Denver Nuggets', 'Indiana Pacers', 'San Antonio Spurs'].includes(t.Team)));
+      if (before || (sp[1] !== Infinity && to > sp[1])) add('warn', 'Retired #', 'G' + r._row, `${p.Player}: Years with Franchise ${r.years} go outside the career in All Players (${p.Season}).`);
     }
     if (isActive(p)) return;
     const has = retiredNums(p).some(v => { const [n, ...rest] = String(v).trim().split(/\s+/); return String(n) === String(r.num) && teamByCode(rest.join(' '))?.Team === t.Team; });
