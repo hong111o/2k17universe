@@ -114,12 +114,13 @@ function allNbaOf(p) {
   return map.get(p) || [];
 }
 const awardSeasons = (p, key) => cached(`cardAward|${key}|${p.Player}`, () => DB.history.filter(h => h[key] && h[key] !== '-' && coNames(h[key]).some(nm => resolvePlayer(nm, h.Season) === p)).map(h => Number(h.Season)).filter(y => !isNaN(y)));
+const champStarSeasons = p => cached('cardChamp|' + p.Player, () => DB.history.filter(h => [h.Star1, h.Star2, h.Star3].some(x => x && x !== '-' && resolvePlayer(String(x).replace(/\s*\(\d+\)\s*$/, '').trim(), h.Season) === p)).map(h => Number(h.Season)).filter(y => !isNaN(y)));
 const wonTitle = (p, yr) => { const c = finalsTeams(yr).champ; return !!c && ((legacyContext().roles[p.Player] || []).some(r => r.yr === yr) || teamAt(p, yr) === c); };
 // =====================================================================
 // VERSIONS: Base, Rookie, Peak, MVP / Finals MVP / DPOY seasons, Team
 // =====================================================================
 const CARD_BOOST = 3;   // a special version plays this much above the career
-const CARD_KINDS = [['base', 'Base'], ['rookie', 'Rookie'], ['peak', 'Peak'], ['award', 'Awards'], ['team', 'Team']];
+const CARD_KINDS = [['base', 'Base'], ['rookie', 'Rookie'], ['peak', 'Peak'], ['award', 'Awards'], ['champ', 'Champion'], ['team', 'Team']];
 const yrShort = y => String(y).slice(-2);
 const spanText = (a, b) => b === null || b === undefined || b === Infinity ? `${a}–` : a === b ? String(a) : `${a}–${yrShort(b)}`;
 function shiftRatings(b, d, extra = {}) {
@@ -146,6 +147,10 @@ function playerCards(p) {
     awards.forEach(([key, col, name, extra]) => awardSeasons(p, col).forEach(yr => {
       cards.push(makeCard(p, 'award', `${key}-${yr}`, `${name} · ${seasonLabel(yr)}`, b.ovr + CARD_BOOST, shiftRatings(b, CARD_BOOST, extra), { yr, award: name, champ: wonTitle(p, yr), team: teamAt(p, yr) || undefined }));
     }));
+    // Champion: one per title season in which he is a listed champion star (NBA History, up to 3 a title), +3 over the career
+    champStarSeasons(p).forEach(yr => {
+      cards.push(makeCard(p, 'champ', `champ-${yr}`, `Champion · ${seasonLabel(yr)}`, b.ovr + CARD_BOOST, shiftRatings(b, CARD_BOOST), { yr, award: 'Champion', fmvp: awardSeasons(p, 'FMVP').includes(yr), team: finalsTeams(yr).champ || teamAt(p, yr) || undefined }));
+    });
     // Peak: the best All-NBA season of a player who never won MVP, +3 over the career
     const nba = allNbaOf(p);
     if (nba.length && !n('MVP') && !awardSeasons(p, 'MVP').length) {
@@ -197,12 +202,14 @@ function cardTag(c) {
   if (c.kind === 'rookie') return c.roty ? 'ROY' : 'RC';
   if (c.kind === 'award') return AWARD_TAG[c.award] || '';
   if (c.kind === 'peak') return 'PEAK';
+  if (c.kind === 'champ') return 'CHAMP';
   if (c.kind === 'team') return teamCode(c.team);
   return '';
 }
 function cardFace(c, big) {
   const words = String(c.p.Player).split(' '), first = words.length > 1 ? words.slice(0, -1).join(' ') : '', last = words[words.length - 1];
-  return `<div class="gc gc-${c.tier} gk-${c.kind}${big ? ' gc-big' : ''}" style="--tc:${cardColor(c.team)}">
+  const look = c.kind === 'rookie' && c.roty ? 'roy' : c.kind, trophy = c.award ? `;--trophy-img:${trophyUrl(c.award)}` : '';
+  return `<div class="gc gc-${c.tier} gk-${look}${big ? ' gc-big' : ''}" style="--tc:${cardColor(c.team)}${trophy}">
     <div class="gc-art">${c.team ? teamLogo(c.team, 'gc-logo', true) : ''}<span class="gc-ini">${cardInitials(c.p.Player)}</span></div>
     <div class="gc-top"><b class="gc-ovr">${c.ovr}</b><span class="gc-pos">${c.p.Position || ''}</span>${isActive(c.p) ? '<span class="gc-active">Active</span>' : ''}</div>
     ${cardTag(c) ? `<span class="gc-tag">${cardTag(c)}</span>` : ''}
@@ -246,7 +253,7 @@ function renderCardGame() {
 // =====================================================================
 // COLLECTION: every card, with filters; tap a card to open it large
 // =====================================================================
-const KIND_ORDER = { award: 0, peak: 1, team: 2, base: 3, rookie: 4 };
+const KIND_ORDER = { award: 0, champ: 1, peak: 2, team: 3, base: 4, rookie: 5 };
 function collectionList() {
   const q = normName(cgState.q || '');
   const list = allCards().filter(c => (!cgState.kind || c.kind === cgState.kind) && (!cgState.pos || c.p.Position === cgState.pos)
@@ -279,7 +286,7 @@ function renderCollection() {
 }
 // Long surnames shrink to stay on one line
 function fitCardNames(root) {
-  requestAnimationFrame(() => root.querySelectorAll('.gc-name b, .gc-ver, .gcb-head b, .gcb-ver b').forEach(b => {
+  requestAnimationFrame(() => root.querySelectorAll('.gc-name b, .gc-ver, .gcb-head b, .gc-back-award-title').forEach(b => {
     b.style.fontSize = '';
     let size = parseFloat(getComputedStyle(b).fontSize), min = size * 0.55;
     while (b.scrollWidth > b.clientWidth + 1 && size > min) { size -= 0.5; b.style.fontSize = size + 'px'; }
@@ -325,9 +332,18 @@ const TROPHY_ART = {
     <circle cx="9.5" cy="12.5" r="3.4" fill="url(#gtGold)"/><circle cx="30.5" cy="12.5" r="3.4" fill="url(#gtGold)"/>
     <path d="M6.1 12.5h6.8M9.5 9.1v6.8M27.1 12.5h6.8M30.5 9.1v6.8" stroke="#5a4008" stroke-width=".5"/>`,
 };
-const AWARD_FULL = { MVP: 'Most Valuable Player', 'Finals MVP': 'Finals MVP', DPOY: 'Defensive Player of the Year', ROY: 'Rookie of the Year' };
-function trophySvg(award) {
-  return `<svg class="gcb-trophy" viewBox="0 0 40 56" aria-hidden="true"><defs>
+TROPHY_ART.Champion = `<rect x="11" y="48" width="18" height="6" rx="1" fill="#1a130b" stroke="url(#gtGold)" stroke-width=".8"/>
+    <path d="M13 48h14l-1.5-3h-11z" fill="url(#gtGold)"/><path d="M16.5 45h7l-2-18h-3z" fill="url(#gtGold)"/>
+    <path d="M12 27.5c2 1.2 14 1.2 16 0l-3 7.5h-10z" fill="url(#gtGold)"/><path d="M15 29.5l2 5.5M20 29.8v5.2M25 29.5l-2 5.5M13.5 31h13" stroke="#8a6212" stroke-width=".55" fill="none"/>
+    <ellipse cx="20" cy="27.3" rx="8.3" ry="1.7" fill="none" stroke="#fff0a0" stroke-width="1.1"/>
+    <circle cx="23.5" cy="17.8" r="7.6" fill="url(#gtGold)"/><path d="M16 18.3h15M23.5 10.2v15.2M18.5 12.3c3 3 3 8 0 11M28.5 12.3c-3 3-3 8 0 11" stroke="#8a6212" stroke-width=".7" fill="none"/>`;
+const AWARD_FULL = { MVP: 'Most Valuable Player', 'Finals MVP': 'Finals MVP', DPOY: 'Defensive Player of the Year', ROY: 'Rookie of the Year', Champion: 'NBA Champion' };
+// Trophy art: the designer's PNG when it's in img/trophies, else the drawn one
+const TROPHY_PNG = {};
+const trophyUrl = award => cached('trophyUrl|' + award, () => TROPHY_PNG[award] ? `url('${TROPHY_PNG[award]}')` : `url('data:image/svg+xml,${encodeURIComponent(trophySvg(award).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '))}')`);
+function trophySvg(award, cls = 'gc-back-trophy') {
+  if (TROPHY_PNG[award]) return `<img class="${cls}" src="${TROPHY_PNG[award]}" alt="">`;
+  return `<svg class="${cls}" viewBox="0 0 40 56" aria-hidden="true"><defs>
     <linearGradient id="gtGold" gradientUnits="userSpaceOnUse" x1="4" y1="4" x2="36" y2="52"><stop offset="0" stop-color="#fff3b0"/><stop offset=".45" stop-color="#e2b33c"/><stop offset="1" stop-color="#8a6212"/></linearGradient>
     <linearGradient id="gtBronze" gradientUnits="userSpaceOnUse" x1="0" y1="44" x2="0" y2="10"><stop offset="0" stop-color="#6b4420"/><stop offset=".6" stop-color="#c08a3e"/><stop offset="1" stop-color="#ffe08a"/></linearGradient>
     <linearGradient id="gtRock" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#3b2612"/><stop offset="1" stop-color="#7a5328"/></linearGradient>
@@ -347,6 +363,9 @@ function cardBack(c) {
   } else if (c.kind === 'award' || (c.kind === 'rookie' && c.roty)) {
     title = AWARD_FULL[c.award];
     sub = [`${seasonLabel(c.yr)} season`, c.team ? shortTeam(c.team) : '', c.champ ? 'Champion' : ''];
+  } else if (c.kind === 'champ') {
+    title = 'NBA Champion';
+    sub = [`${seasonLabel(c.yr)} season`, c.team ? shortTeam(c.team) : '', c.fmvp ? 'Finals MVP' : ''];
   } else if (c.kind === 'peak') {
     title = `All-NBA ${['1st', '2nd', '3rd'][c.allNba - 1]} Team`;
     sub = [`${seasonLabel(c.yr)} season`, c.team ? shortTeam(c.team) : '', c.champ ? 'Champion' : ''];
@@ -362,9 +381,9 @@ function cardBack(c) {
   const facts = [['Draft', d ? (d.kind === 'pick' ? `${d.year} · ${d.round ? 'R' + d.round : ''}${d.pick ? ' #' + d.pick : ''}` : `${d.year} · ${d.kind === 'territorial' ? 'Territorial' : 'Undrafted'}`) : '–'],
     ['Legacy', rank ? `#${rank} all-time` : '–'], ['Era', era ? era.name : '–'], ['Hall of Fame', hof.in ? 'Inducted' : hof.active ? 'Active' : '–']];
   const teams = [...new Set(playerTeams(p))];
-  return `<div class="gc gc-back gc-${c.tier} gk-${c.kind} gc-big" style="--tc:${cardColor(c.team)}">
+  return `<div class="gc gc-back gc-${c.tier} gk-${c.kind === 'rookie' && c.roty ? 'roy' : c.kind} gc-big" style="--tc:${cardColor(c.team)}">
     <div class="gcb-head"><b>${p.Player}</b><span>${p.Position || ''} · ${c.label}</span></div>
-    <div class="gcb-ver${c.award ? ' has-trophy' : ''}">${c.award ? trophySvg(c.award) : ''}<div><b>${title}</b>${sub.filter(Boolean).join(' · ')}</div></div>
+    <div class="gc-back-panel">${c.award ? trophySvg(c.award, 'gc-back-trophy') : ''}<div class="gc-back-award-meta"><b class="gc-back-award-title">${title}</b><span class="gc-back-award-sub">${sub.filter(Boolean).join(' · ')}</span></div></div>
     <div class="gcb-line">${line.map(([k, v]) => `<span><b>${v}</b><i>${k}</i></span>`).join('')}</div>
     <div class="gcb-hon">${hon.map(([v, t]) => `<span><b>${v}</b>${t}</span>`).join('') || '<span>No major honours</span>'}</div>
     <div class="gcb-facts">${facts.map(([k, v]) => `<span><i>${k}</i><b>${v}</b></span>`).join('')}</div>
