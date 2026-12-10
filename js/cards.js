@@ -227,7 +227,7 @@ function cardFace(c, big) {
     ${cardTag(c) ? `<span class="gc-tag">${cardTag(c)}</span>` : ''}
     ${cardFrame(c.tier)}
     <div class="gc-foot">
-      <div class="gc-ver">${c.kind === 'award' || c.kind === 'champ' ? (c.team ? shortTeam(c.team) : '') : c.label}</div>
+      <div class="gc-ver">${c.kind === 'award' || c.kind === 'champ' ? '' : c.kind === 'team' ? c.run.years : c.label}</div>
       <div class="gc-name"><small>${first}</small><b>${last}</b></div>
       <div class="gc-rt">${CARD_RATINGS.map(([k, l]) => `<span><b>${c[k]}</b><i>${l}</i></span>`).join('')}</div>
     </div>

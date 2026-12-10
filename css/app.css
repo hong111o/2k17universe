@@ -1653,7 +1653,7 @@ body.cg-open .bd-tip{z-index:700;}
 .gc-ver{font-weight:800;font-size:5cqw;letter-spacing:.02em;text-transform:uppercase;color:#efc75e;white-space:nowrap;overflow:hidden;max-width:100%;line-height:1.1;text-shadow:0 .4cqw 1cqw rgba(0,0,0,.9);}
 .gk-base .gc-ver,.gk-team .gc-ver,.gk-rookie .gc-ver{color:#f2f2f2;}
 .gc-name{width:100%;display:flex;flex-direction:column;align-items:center;margin:.8cqw 0 2.6cqw;}
-.gc-name small{display:block;max-width:100%;font-size:5.4cqw;font-weight:500;line-height:1.15;color:#c9c9c9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1.15em;}
+.gc-name small{text-shadow:0 0 1.6cqw rgba(0,0,0,.95),0 .4cqw 1cqw rgba(0,0,0,.9);display:block;max-width:100%;font-size:5.4cqw;font-weight:500;line-height:1.15;color:#c9c9c9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1.15em;}
 .gc-name b{display:block;max-width:100%;font-family:'Barlow Condensed',var(--font-display);font-weight:800;font-size:12cqw;line-height:.95;letter-spacing:.01em;text-transform:uppercase;white-space:nowrap;overflow:hidden;}
 .gc-rt{width:100%;display:grid;grid-template-columns:repeat(4,1fr);background:rgba(44,52,66,.7);border:.35cqw solid rgba(255,255,255,.2);border-radius:2.6cqw;padding:2cqw 0 1.8cqw;}
 .gc-rt span{display:flex;flex-direction:column;align-items:center;position:relative;}
