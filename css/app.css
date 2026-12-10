@@ -1617,6 +1617,7 @@ body.cg-open .bd-tip{z-index:700;}
   radial-gradient(circle at 50% 40%,rgba(255,236,190,.5) 0%,#4a3a1a 30%,#17150f 65%,#0d0e12 100%);}
 .gk-team .gc-art::before{background:radial-gradient(circle at 80% 22%,transparent 18cqw,rgba(255,255,255,.12) 18.3cqw,transparent 18.8cqw),
   linear-gradient(180deg,color-mix(in srgb,var(--tc) 80%,#fff 14%) 0%,var(--tc) 38%,color-mix(in srgb,var(--tc) 40%,#07080b) 72%,#07080b 100%);}
+.gk-award .gc-art::after,.gk-champ .gc-art::after,.gk-roy .gc-art::after{opacity:.38;}
 .gk-team .gc-logo{display:block;width:78cqw;height:78cqw;top:6cqw;right:-18cqw;opacity:.38;}
 .gk-team .gc-ini{color:#fff;}
 /* top: OVR, position, Active, version tag */
