@@ -75,13 +75,14 @@ function updateSubnavFade() {
 document.addEventListener('DOMContentLoaded', () => { document.getElementById('mainNav')?.addEventListener('scroll', updateSubnavFade, { passive: true }); });
 window.addEventListener('resize', () => updateSubnavFade());
 function restoreSection() {
+  if (location.hash === '#cards') { cardGameFromHash(); return; }
   if (openSeasonFromHash() || openPlayerFromHash() || openTeamFromHash()) return;
   let id = location.hash.slice(1);
   if (!SECTIONS.includes(id)) { try { id = localStorage.getItem('nba2k17-tab'); } catch(e) { id = null; } }
   showSection(id || 'overview');
 }
 // Back/forward and edited addresses: reopen whatever the address points at
-const followHash = () => { if (dataLoaded && !openSeasonFromHash() && !openPlayerFromHash() && !openTeamFromHash()) showSection(location.hash.slice(1)); };
+const followHash = () => { if (dataLoaded && !cardGameFromHash() && !openSeasonFromHash() && !openPlayerFromHash() && !openTeamFromHash()) showSection(location.hash.slice(1)); };
 window.addEventListener('hashchange', followHash);
 window.addEventListener('popstate', followHash);
 

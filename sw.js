@@ -9,7 +9,7 @@ const APP_SHELL = [
   './index.html',
   './css/app.css',
   './js/data.js', './js/helpers.js', './js/nav-players.js', './js/teams.js', './js/league.js',
-  './js/player.js', './js/engine.js', './js/finals.js', './js/ring.js', './js/viz.js', './js/badges.js', './js/settings.js', './js/main.js',
+  './js/player.js', './js/engine.js', './js/finals.js', './js/ring.js', './js/viz.js', './js/badges.js', './js/settings.js', './js/cards.js', './js/main.js',
   './manifest.webmanifest?v=2',
   './icons/icon-192.png?v=2',
   './icons/icon-512.png?v=2',
