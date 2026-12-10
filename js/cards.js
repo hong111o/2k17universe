@@ -150,7 +150,7 @@ function playerCards(p) {
     if (span[0]) cards.push(makeCard(p, 'rookie', 'rookie', `${roty ? 'ROY' : 'Rookie'} · ${seasonLabel(span[0])}`, b.ovr + rDrop, shiftRatings(b, rDrop), { yr: span[0], roty, award: roty ? 'ROY' : null }));
     // Award cards: one per team he won MVP, Finals MVP or DPOY with (Jordan: one MVP card, Bulls;
     // LeBron: two, Cavaliers and Heat), +3 over the career; the card names the team, not how many times
-    const label = (name, g) => `${name} · ${g.team ? shortTeam(g.team) : spanText(g.yrs[0], g.yrs[g.yrs.length - 1])}`;
+    const label = (name, g) => g.team ? `${name} · ${shortTeam(g.team)}` : name;
     const awards = [['mvp', 'MVP', 'MVP', { off: 2 }], ['fmvp', 'FMVP', 'Finals MVP', {}], ['dpoy', 'DPOY', 'DPOY', { def: 3, off: -3 }]];
     awards.forEach(([key, col, name, extra]) => byTeam(awardSeasons(p, col), yr => teamAt(p, yr)).forEach(g => {
       cards.push(makeCard(p, 'award', `${key}-${g.team ? teamCode(g.team) : g.yrs[0]}`, label(name, g), b.ovr + CARD_BOOST, shiftRatings(b, CARD_BOOST, extra), { yr: g.yrs[0], yrs: g.yrs, award: name, team: g.team || undefined }));
@@ -225,7 +225,7 @@ function cardFace(c, big) {
     ${cardTag(c) ? `<span class="gc-tag">${cardTag(c)}</span>` : ''}
     ${cardFrame(c.tier)}
     <div class="gc-foot">
-      <div class="gc-ver">${c.label}</div>
+      <div class="gc-ver">${c.kind === 'award' || c.kind === 'champ' ? (c.team ? shortTeam(c.team) : '') : c.label}</div>
       <div class="gc-name"><small>${first}</small><b>${last}</b></div>
       <div class="gc-rt">${CARD_RATINGS.map(([k, l]) => `<span><b>${c[k]}</b><i>${l}</i></span>`).join('')}</div>
     </div>
@@ -337,6 +337,19 @@ const trophySrc = award => { const f = TROPHY_FILE[award]; return (window.TROPHY
 // a full address: inside a CSS variable a relative path would be read from the css folder
 const trophyUrl = award => `url('${new URL(trophySrc(award), document.baseURI).href}')`;
 const trophyImg = (award, cls = 'gc-back-trophy') => `<img class="${cls}" src="${trophySrc(award)}" alt="">`;
+// His era, as the Decade Teams name them: his own era if one is named after him, else the decade he made the
+// Decade Team in (a starter before a bench spot), else the decade he played the most seasons in
+function playerEra(p) {
+  return cached('cardEra|' + p.Player, () => {
+    const dec = playerDecades(p), own = dec.find(d => d.era), team = dec.find(d => d.role === 'starter') || dec[0];
+    if (own || team) return seasonEra((own || team).start);
+    const st = cardStints(p), span = careerSpan(p.Season), count = {};
+    const add = (a, b) => { for (let y = a; y <= b; y++) { const d = Math.floor(y / 10) * 10; count[d] = (count[d] || 0) + 1; } };
+    if (st) st.forEach(x => add(x.from, x.to)); else if (span && span[0]) add(span[0], span[1] === Infinity ? (DB.latestSeason || span[0]) : span[1]);
+    const best = Object.entries(count).sort((a, b) => b[1] - a[1] || a[0] - b[0])[0];
+    return best ? seasonEra(Number(best[0])) : null;
+  });
+}
 function cardBack(c) {
   const p = c.p, n = k => Math.max(0, cardNum(p, k) || 0), pg = k => { const v = perGame(p, k); return v === null ? '–' : v.toFixed(1); };
   const pct = k => { const v = cardNum(p, k); return v === null ? '–' : v.toFixed(1); };
@@ -346,11 +359,12 @@ function cardBack(c) {
   if (c.kind === 'team') {
     const r = c.run, h = r.honors;
     title = c.team;
-    sub = [r.seasons ? `${r.seasons} seasons` : '', ...[[r.titles, r.titles === 1 ? 'title' : 'titles'], [h.MVP, 'MVP'], [h.FMVP, 'Finals MVP'], [h.DPOY, 'DPOY'], [r.nbaHere, 'All-NBA']].filter(([v]) => v).map(([v, t]) => `${v} ${t}`), r.retired ? 'Number retired' : ''];
+    // his best three things with this team, most important first
+    sub = [r.titles ? `${r.titles} ${r.titles === 1 ? 'title' : 'titles'}` : '', h.MVP ? `${h.MVP} MVP` : '', h.FMVP ? `${h.FMVP} Finals MVP` : '', h.DPOY ? `${h.DPOY} DPOY` : '',
+      r.retired ? 'Number retired' : '', r.nbaHere ? `${r.nbaHere} All-NBA` : '', r.seasons ? `${r.seasons} seasons` : ''].filter(Boolean).slice(0, 3);
   } else if (c.kind === 'award' || c.kind === 'champ') {
-    const n = c.yrs.length;
     title = AWARD_FULL[c.award];
-    sub = [c.team ? shortTeam(c.team) : '', n > 2 ? `${seasonLabel(c.yrs[0])} to ${seasonLabel(c.yrs[n - 1])}` : c.yrs.map(y => seasonLabel(y)).join(', '), c.fmvps ? 'Finals MVP' : ''];
+    sub = [c.yrs.join(', ')];
   } else if (c.kind === 'rookie' && c.roty) {
     title = AWARD_FULL[c.award];
     sub = [`${seasonLabel(c.yr)} season`, c.team ? shortTeam(c.team) : ''];
@@ -363,9 +377,9 @@ function cardBack(c) {
     sub = [rt ? `All-Rookie ${rt} Team` : ''];
   } else {
     title = 'Career';
-    sub = [c.team ? shortTeam(c.team) : '', spanText(...((careerSpan(p.Season) || ['', '']).map((y, i) => i && (y === Infinity || isActive(p)) ? null : y)))];
+    sub = [spanText(...((careerSpan(p.Season) || ['', '']).map((y, i) => i && (y === Infinity || isActive(p)) ? null : y)))];
   }
-  const era = seasonEra(c.yr || startYr(p)), rank = legacyRankOf(p), hof = hofStatus(p), d = draftInfo(p);
+  const era = playerEra(p), rank = legacyRankOf(p), hof = hofStatus(p), d = draftInfo(p);
   const facts = [['Draft', d ? (d.kind === 'pick' ? `${d.year} · ${d.round ? 'R' + d.round : ''}${d.pick ? ' #' + d.pick : ''}` : `${d.year} · ${d.kind === 'territorial' ? 'Territorial' : 'Undrafted'}`) : '–'],
     ['Legacy', rank ? `#${rank} all-time` : '–'], ['Era', era ? era.name : '–'], ['Hall of Fame', hof.in ? 'Inducted' : hof.active ? 'Active' : '–']];
   const teams = [...new Set(playerTeams(p))];
@@ -373,7 +387,7 @@ function cardBack(c) {
     <div class="gc-art"></div>
     <div class="gcb-body">
     <div class="gcb-head"><b>${p.Player}</b><span>${p.Position || ''} · ${c.label}</span></div>
-    <div class="gc-back-panel">${c.award ? trophyImg(c.award) : ''}<div class="gc-back-award-meta"><b class="gc-back-award-title">${title}</b><span class="gc-back-award-sub">${sub.filter(Boolean).join(' · ')}</span></div></div>
+    <div class="gc-back-panel">${c.award ? trophyImg(c.award) : ''}<div class="gc-back-award-meta"><b class="gc-back-award-title">${title}</b><span class="gc-back-award-sub">${sub.filter(Boolean).map(t => c.kind === 'team' ? `<i class="gc-nw">${t}</i>` : t).join(' · ')}</span></div></div>
     <div class="gcb-line">${line.map(([k, v]) => `<span><b>${v}</b><i>${k}</i></span>`).join('')}</div>
     <div class="gcb-hon">${hon.map(([v, t]) => `<span><b>${v}</b>${t}</span>`).join('') || '<span>No major honours</span>'}</div>
     <div class="gcb-facts">${facts.map(([k, v]) => `<span><i>${k}</i><b>${v}</b></span>`).join('')}</div>
@@ -385,12 +399,14 @@ function cardBack(c) {
 function renderCardView() {
   const c = allCards().find(x => x.id === cgState.open), v = document.getElementById('cgView'); if (!c || !v) return;
   const others = playerCards(c.p);
+  const nameOf = o => o.label.split(' · ')[0], dup = n => others.filter(o => o.kind !== 'base' && nameOf(o) === n).length > 1;
+  const pillName = o => dup(nameOf(o)) && o.team ? `${nameOf(o)} ${teamCode(o.team)}` : nameOf(o);
   const badges = cardBadges(c);
   v.innerHTML = `<div class="cgv-panel" role="dialog" aria-label="${c.p.Player} card">
     <div class="cgv-head"><span class="cgv-tier">✦ ${cardTier(c.ovr)[1]} · ${cardKindName(c.kind)} ✦</span><button class="cgv-close" onclick="closeCardView()" aria-label="Close">✕</button></div>
     <button class="gc-flip gt-${c.tier}${cgState.flip ? ' flipped' : ''}" onclick="flipCard()" aria-label="Flip card"><div class="gc-face gc-front">${cardFace(c, true)}</div><div class="gc-face gc-rear">${cardBack(c)}</div></button>
     <div class="cgv-badges">${badges.map(x => badgeChip(x.b, x.lv)).join('')}</div>
-    ${others.length > 1 ? `<div class="cgv-vers">${others.map(o => `<button class="cgv-ver gt-${o.tier}${o.id === c.id ? ' on' : ''}" onclick="openCardView('${jsArg(o.id)}')"><b>${o.ovr}</b><span>${o.kind === 'base' ? 'Base' : o.label.split(' · ')[0]}</span></button>`).join('')}</div>` : ''}
+    ${others.length > 1 ? `<div class="cgv-vers">${others.map(o => `<button class="cgv-ver gt-${o.tier}${o.id === c.id ? ' on' : ''}" onclick="openCardView('${jsArg(o.id)}')"><b>${o.ovr}</b><span>${o.kind === 'base' ? 'Base' : pillName(o)}</span></button>`).join('')}</div>` : ''}
     <div class="cgv-actions"><button class="cgv-btn" onclick="flipCard()">Flip</button><button class="cgv-btn" onclick="cardToPlayer('${jsArg(c.p.Player)}')">Player page</button></div>
   </div>`;
   fitCardNames(v);
