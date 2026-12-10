@@ -115,6 +115,12 @@ function allNbaOf(p) {
 }
 const awardSeasons = (p, key) => cached(`cardAward|${key}|${p.Player}`, () => DB.history.filter(h => h[key] && h[key] !== '-' && coNames(h[key]).some(nm => resolvePlayer(nm, h.Season) === p)).map(h => Number(h.Season)).filter(y => !isNaN(y)));
 const champStarSeasons = p => cached('cardChamp|' + p.Player, () => DB.history.filter(h => [h.Star1, h.Star2, h.Star3].some(x => x && x !== '-' && resolvePlayer(String(x).replace(/\s*\(\d+\)\s*$/, '').trim(), h.Season) === p)).map(h => Number(h.Season)).filter(y => !isNaN(y)));
+// Seasons grouped by the team he played for, in order of the first season
+function byTeam(yrs, teamOf) {
+  const m = new Map();
+  [...yrs].sort((a, b) => a - b).forEach(y => { const t = teamOf(y) || null; if (!m.has(t)) m.set(t, []); m.get(t).push(y); });
+  return [...m].map(([team, list]) => ({ team, yrs: list }));
+}
 const wonTitle = (p, yr) => { const c = finalsTeams(yr).champ; return !!c && ((legacyContext().roles[p.Player] || []).some(r => r.yr === yr) || teamAt(p, yr) === c); };
 // =====================================================================
 // VERSIONS: Base, Rookie, Peak, MVP / Finals MVP / DPOY seasons, Team
@@ -142,14 +148,17 @@ function playerCards(p) {
     const rt = String(p.RookieTeam ?? p['Rookie Team'] ?? '').trim(), roty = isRoty(p);
     const rDrop = roty ? 0 : -9 + (rt === '1st' ? 2 : rt === '2nd' ? 1 : 0);
     if (span[0]) cards.push(makeCard(p, 'rookie', 'rookie', `${roty ? 'ROY' : 'Rookie'} · ${seasonLabel(span[0])}`, b.ovr + rDrop, shiftRatings(b, rDrop), { yr: span[0], roty, award: roty ? 'ROY' : null }));
-    // Award seasons: one card per MVP, Finals MVP and DPOY season, +3 over the career
+    // Award cards: one per team he won MVP, Finals MVP or DPOY with (Jordan: one MVP card, Bulls;
+    // LeBron: two, Cavaliers and Heat), +3 over the career
+    const label = (name, g) => `${g.yrs.length > 1 ? g.yrs.length + '× ' : ''}${name} · ${g.team ? shortTeam(g.team) : spanText(g.yrs[0], g.yrs[g.yrs.length - 1])}`;
     const awards = [['mvp', 'MVP', 'MVP', { off: 2 }], ['fmvp', 'FMVP', 'Finals MVP', {}], ['dpoy', 'DPOY', 'DPOY', { def: 3, off: -3 }]];
-    awards.forEach(([key, col, name, extra]) => awardSeasons(p, col).forEach(yr => {
-      cards.push(makeCard(p, 'award', `${key}-${yr}`, `${name} · ${seasonLabel(yr)}`, b.ovr + CARD_BOOST, shiftRatings(b, CARD_BOOST, extra), { yr, award: name, champ: wonTitle(p, yr), team: teamAt(p, yr) || undefined }));
+    awards.forEach(([key, col, name, extra]) => byTeam(awardSeasons(p, col), yr => teamAt(p, yr)).forEach(g => {
+      cards.push(makeCard(p, 'award', `${key}-${g.team ? teamCode(g.team) : g.yrs[0]}`, label(name, g), b.ovr + CARD_BOOST, shiftRatings(b, CARD_BOOST, extra), { yr: g.yrs[0], yrs: g.yrs, award: name, team: g.team || undefined }));
     }));
-    // Champion: one per title season in which he is a listed champion star (NBA History, up to 3 a title), +3 over the career
-    champStarSeasons(p).forEach(yr => {
-      cards.push(makeCard(p, 'champ', `champ-${yr}`, `Champion · ${seasonLabel(yr)}`, b.ovr + CARD_BOOST, shiftRatings(b, CARD_BOOST), { yr, award: 'Champion', fmvp: awardSeasons(p, 'FMVP').includes(yr), team: finalsTeams(yr).champ || teamAt(p, yr) || undefined }));
+    // Champion: one per team he won titles with as a listed champion star (NBA History, up to 3 a title), +3 over the career
+    const fmvpYrs = awardSeasons(p, 'FMVP');
+    byTeam(champStarSeasons(p), yr => finalsTeams(yr).champ || teamAt(p, yr)).forEach(g => {
+      cards.push(makeCard(p, 'champ', `champ-${g.team ? teamCode(g.team) : g.yrs[0]}`, label('Champion', g), b.ovr + CARD_BOOST, shiftRatings(b, CARD_BOOST), { yr: g.yrs[0], yrs: g.yrs, award: 'Champion', fmvps: g.yrs.filter(y => fmvpYrs.includes(y)).length, team: g.team || undefined }));
     });
     // Peak: the best All-NBA season of a player who never won MVP, +3 over the career
     const nba = allNbaOf(p);
@@ -364,12 +373,13 @@ function cardBack(c) {
     const r = c.run, h = r.honors;
     title = c.team;
     sub = [r.seasons ? `${r.seasons} seasons` : '', ...[[r.titles, r.titles === 1 ? 'title' : 'titles'], [h.MVP, 'MVP'], [h.FMVP, 'Finals MVP'], [h.DPOY, 'DPOY'], [r.nbaHere, 'All-NBA']].filter(([v]) => v).map(([v, t]) => `${v} ${t}`), r.retired ? 'Number retired' : ''];
-  } else if (c.kind === 'award' || (c.kind === 'rookie' && c.roty)) {
+  } else if (c.kind === 'award' || c.kind === 'champ') {
+    const n = c.yrs.length;
+    title = `${n > 1 ? n + '× ' : ''}${AWARD_FULL[c.award]}`;
+    sub = [c.team ? shortTeam(c.team) : '', n > 2 ? `${seasonLabel(c.yrs[0])} to ${seasonLabel(c.yrs[n - 1])}` : c.yrs.map(y => seasonLabel(y)).join(', '), c.fmvps ? `${c.fmvps > 1 ? c.fmvps + '× ' : ''}Finals MVP` : ''];
+  } else if (c.kind === 'rookie' && c.roty) {
     title = AWARD_FULL[c.award];
-    sub = [`${seasonLabel(c.yr)} season`, c.team ? shortTeam(c.team) : '', c.champ ? 'Champion' : ''];
-  } else if (c.kind === 'champ') {
-    title = 'NBA Champion';
-    sub = [`${seasonLabel(c.yr)} season`, c.team ? shortTeam(c.team) : '', c.fmvp ? 'Finals MVP' : ''];
+    sub = [`${seasonLabel(c.yr)} season`, c.team ? shortTeam(c.team) : ''];
   } else if (c.kind === 'peak') {
     title = `All-NBA ${['1st', '2nd', '3rd'][c.allNba - 1]} Team`;
     sub = [`${seasonLabel(c.yr)} season`, c.team ? shortTeam(c.team) : '', c.champ ? 'Champion' : ''];
