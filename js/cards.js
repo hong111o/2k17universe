@@ -213,12 +213,54 @@ function cardFace(c, big) {
     <div class="gc-art">${c.team ? teamLogo(c.team, 'gc-logo', true) : ''}<span class="gc-ini">${cardInitials(c.p.Player)}</span></div>
     <div class="gc-top"><b class="gc-ovr">${c.ovr}</b><span class="gc-pos">${c.p.Position || ''}</span>${isActive(c.p) ? '<span class="gc-active">Active</span>' : ''}</div>
     ${cardTag(c) ? `<span class="gc-tag">${cardTag(c)}</span>` : ''}
+    ${cardFrame(c.tier)}
     <div class="gc-foot">
       <div class="gc-ver">${c.label}</div>
       <div class="gc-name"><small>${first}</small><b>${last}</b></div>
       <div class="gc-rt">${CARD_RATINGS.map(([k, l]) => `<span><b>${c[k]}</b><i>${l}</i></span>`).join('')}</div>
     </div>
   </div>`;
+}
+
+// The frame: a notched metal ring with corner brackets, two inner lines and hatched corner facets.
+// Drawn on a 500 x 700 box (the card's own shape); the colours live once in cardFrameDefs()
+const CARD_FRAME_COLORS = {
+  bronze: { ring: ['#4a2814', '#b8743f', '#f0c09a', '#8f4d24', '#5c341d', '#d9a074', '#4a2814'], edge: '#f3bd8c', line: '#e8a56f' },
+  silver: { ring: ['#5f6672', '#c9d1db', '#ffffff', '#9aa3b0', '#646c78', '#e8edf3', '#555c66'], edge: '#ffffff', line: '#e6ebf2' },
+  gold: { ring: ['#6b4808', '#d9a52e', '#fff2b0', '#c8961e', '#7a5410', '#ffe07a', '#694508'], edge: '#fff0a8', line: '#f3cf6a' },
+  diamond: { ring: ['#7cc8ea', '#ffffff', '#c7b8ff', '#8fe8ff', '#ffffff', '#ffc8ec', '#6fbde3'], edge: '#ffffff', line: '#bfeeff' },
+  legend: { ring: ['#24262d', '#0f1014', '#1d1f25', '#0b0c10', '#22242b', '#0f1014', '#1a1c22'], edge: '#f3cf6a', line: '#f3cf6a', holo: true },
+};
+function cardFrameDefs() {
+  if (document.getElementById('gcDefs')) return;
+  const stops = c => c.map((x, i) => `<stop offset="${(i / (c.length - 1)).toFixed(2)}" stop-color="${x}"/>`).join('');
+  const defs = Object.entries(CARD_FRAME_COLORS).map(([t, c]) => `<linearGradient id="gfR-${t}" x1="0" y1="0" x2="1" y2="1">${stops(c.ring)}</linearGradient>`).join('')
+    + `<linearGradient id="gfHolo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5eead4"/><stop offset=".3" stop-color="#f3cf6a"/><stop offset=".6" stop-color="#f9a8d4"/><stop offset="1" stop-color="#a5b4fc"/></linearGradient>`
+    + `<pattern id="gfHatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="9" fill="rgba(0,0,0,.35)"/><line x1="0" y1="0" x2="0" y2="9" stroke="rgba(255,255,255,.18)" stroke-width="1.4"/></pattern>`
+    + `<pattern id="gfFacet" width="60" height="60" patternUnits="userSpaceOnUse"><path d="M0 0L60 30L20 60ZM60 0L30 40L60 60Z" fill="rgba(255,255,255,.35)"/><path d="M0 60L30 20L0 0Z" fill="rgba(140,120,255,.18)"/></pattern>`;
+  const el = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  el.id = 'gcDefs'; el.setAttribute('width', '0'); el.setAttribute('height', '0'); el.setAttribute('aria-hidden', 'true');
+  el.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+  el.innerHTML = `<defs>${defs}</defs>`; document.body.appendChild(el);
+}
+const GF_OUTER = 'M36 0H464L500 36V664L464 700H36L0 664V36Z';
+const gfRound = (i, r) => `M${i + r} ${i}H${500 - i - r}A${r} ${r} 0 0 1 ${500 - i} ${i + r}V${700 - i - r}A${r} ${r} 0 0 1 ${500 - i - r} ${700 - i}H${i + r}A${r} ${r} 0 0 1 ${i} ${700 - i - r}V${i + r}A${r} ${r} 0 0 1 ${i + r} ${i}Z`;
+function cardFrame(tier) {
+  return cached('cardFrame|' + tier, () => {
+    const c = CARD_FRAME_COLORS[tier] || CARD_FRAME_COLORS.bronze;
+    const brackets = 'M8 130V62L62 8H150M350 8H438L492 62V130M492 570V638L438 692H350M150 692H62L8 638V570';
+    return `<svg class="gc-facets" viewBox="0 0 500 700" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M320 24H476V196Z" fill="url(#gfHatch)"/><path d="M296 24L476 214" stroke="${c.line}" stroke-opacity=".55" stroke-width="1.6" fill="none"/>
+      <path d="M24 498V676H182Z" fill="url(#gfHatch)"/><path d="M24 478L206 676" stroke="${c.line}" stroke-opacity=".55" stroke-width="1.6" fill="none"/></svg>
+    <svg class="gc-frame" viewBox="0 0 500 700" preserveAspectRatio="none" aria-hidden="true">
+      <path d="${GF_OUTER}${gfRound(24, 20)}" fill="url(#gfR-${tier})" fill-rule="evenodd"/>
+      ${tier === 'diamond' ? `<path d="${GF_OUTER}${gfRound(24, 20)}" fill="url(#gfFacet)" fill-rule="evenodd"/>` : ''}
+      <path d="${GF_OUTER}" fill="none" stroke="${c.edge}" stroke-width="4"/>
+      <path d="M44 9H456L491 44V656L456 691H44L9 656V44Z" fill="none" stroke="${c.edge}" stroke-opacity=".45" stroke-width="1.4"/>
+      <path d="${brackets}" fill="none" stroke="${c.edge}" stroke-width="3.5"/>
+      <path d="${gfRound(24, 20)}" fill="none" stroke="${c.holo ? 'url(#gfHolo)' : c.line}" stroke-width="${c.holo ? 4 : 2.5}"/>
+      <path d="${gfRound(33, 14)}" fill="none" stroke="${c.line}" stroke-opacity=".6" stroke-width="1.3"/></svg>`;
+  });
 }
 
 // =====================================================================
@@ -229,7 +271,7 @@ const cgState = { tab: 'collection', q: '', kind: '', pos: '', tier: '', team: '
 function openCardGame(fromHash) {
   if (!dataLoaded) return;
   const el = document.getElementById('cardGame');
-  el.hidden = false; document.body.classList.add('cg-open');
+  el.hidden = false; document.body.classList.add('cg-open'); cardFrameDefs();
   if (!fromHash && location.hash !== '#cards') history.pushState(null, '', '#cards');
   renderCardGame();
 }
@@ -344,12 +386,16 @@ function cardBack(c) {
     ['Legacy', rank ? `#${rank} all-time` : '–'], ['Era', era ? era.name : '–'], ['Hall of Fame', hof.in ? 'Inducted' : hof.active ? 'Active' : '–']];
   const teams = [...new Set(playerTeams(p))];
   return `<div class="gc gc-back gc-${c.tier} gk-${c.kind === 'rookie' && c.roty ? 'roy' : c.kind} gc-big" style="--tc:${cardColor(c.team)}">
+    <div class="gc-art"></div>
+    <div class="gcb-body">
     <div class="gcb-head"><b>${p.Player}</b><span>${p.Position || ''} · ${c.label}</span></div>
     <div class="gc-back-panel">${c.award ? trophyImg(c.award) : ''}<div class="gc-back-award-meta"><b class="gc-back-award-title">${title}</b><span class="gc-back-award-sub">${sub.filter(Boolean).join(' · ')}</span></div></div>
     <div class="gcb-line">${line.map(([k, v]) => `<span><b>${v}</b><i>${k}</i></span>`).join('')}</div>
     <div class="gcb-hon">${hon.map(([v, t]) => `<span><b>${v}</b>${t}</span>`).join('') || '<span>No major honours</span>'}</div>
     <div class="gcb-facts">${facts.map(([k, v]) => `<span><i>${k}</i><b>${v}</b></span>`).join('')}</div>
     <div class="gcb-teams">${teams.map(t => teamLogo(t, 'gcb-logo')).join('')}</div>
+    </div>
+    ${cardFrame(c.tier)}
   </div>`;
 }
 function renderCardView() {
@@ -357,11 +403,11 @@ function renderCardView() {
   const others = playerCards(c.p);
   const badges = cardBadges(c);
   v.innerHTML = `<div class="cgv-panel" role="dialog" aria-label="${c.p.Player} card">
-    <div class="cgv-head"><span class="cgv-tier gt-${c.tier}">${cardTier(c.ovr)[1]} · ${cardKindName(c.kind)}</span><button class="cgv-close" onclick="closeCardView()" aria-label="Close">✕</button></div>
-    <button class="gc-flip${cgState.flip ? ' flipped' : ''}" onclick="flipCard()" aria-label="Flip card"><div class="gc-face gc-front">${cardFace(c, true)}</div><div class="gc-face gc-rear">${cardBack(c)}</div></button>
+    <div class="cgv-head"><span class="cgv-tier">✦ ${cardTier(c.ovr)[1]} · ${cardKindName(c.kind)} ✦</span><button class="cgv-close" onclick="closeCardView()" aria-label="Close">✕</button></div>
+    <button class="gc-flip gt-${c.tier}${cgState.flip ? ' flipped' : ''}" onclick="flipCard()" aria-label="Flip card"><div class="gc-face gc-front">${cardFace(c, true)}</div><div class="gc-face gc-rear">${cardBack(c)}</div></button>
     <div class="cgv-badges">${badges.map(x => badgeChip(x.b, x.lv)).join('')}</div>
     ${others.length > 1 ? `<div class="cgv-vers">${others.map(o => `<button class="cgv-ver gt-${o.tier}${o.id === c.id ? ' on' : ''}" onclick="openCardView('${jsArg(o.id)}')"><b>${o.ovr}</b><span>${o.kind === 'base' ? 'Base' : o.label.split(' · ')[0]}</span></button>`).join('')}</div>` : ''}
-    <div class="cgv-actions"><button class="icon-btn" onclick="flipCard()">Flip</button><button class="icon-btn" onclick="cardToPlayer('${jsArg(c.p.Player)}')">Player page</button></div>
+    <div class="cgv-actions"><button class="cgv-btn" onclick="flipCard()">Flip</button><button class="cgv-btn" onclick="cardToPlayer('${jsArg(c.p.Player)}')">Player page</button></div>
   </div>`;
   fitCardNames(v);
 }
