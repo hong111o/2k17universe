@@ -1629,6 +1629,10 @@ body.cg-open .bd-tip{z-index:700;}
 .gk-champ .gc-foot{background:linear-gradient(180deg,transparent 0%,color-mix(in srgb,var(--tc) 25%,rgba(8,9,12,.7)) 40%,color-mix(in srgb,var(--tc) 20%,rgba(8,9,12,.88)) 100%);}
 .gk-champ .gc-rt{background:color-mix(in srgb,var(--tc) 60%,rgba(10,12,18,.75));border-color:color-mix(in srgb,var(--tc) 45%,rgba(255,255,255,.5));}
 .gk-champ .gc-rt i{color:rgba(255,255,255,.78);}
+/* Team: the designer's team background, faded over the dark team colour so the initials lead */
+.gk-team.gc-own .gc-art{background:color-mix(in srgb,var(--tc) 30%,#07080b);}
+.gk-team.gc-own .gc-art::before{background:var(--art-img) center/cover;opacity:.55;}
+.gk-team.gc-own .gc-logo{display:none;}
 .gc-ovr,.gc-pos,.gcb-head{text-shadow:0 0 2cqw rgba(0,0,0,.85),0 .6cqw 1.6cqw rgba(0,0,0,.9);}
 .gk-team .gc-logo{display:block;width:78cqw;height:78cqw;top:6cqw;right:-18cqw;opacity:.38;}
 .gk-team .gc-ini{color:#fff;}

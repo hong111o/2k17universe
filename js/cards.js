@@ -218,7 +218,7 @@ function cardTag(c) {
 function cardFace(c, big) {
   const words = String(c.p.Player).split(' '), first = words.length > 1 ? words.slice(0, -1).join(' ') : '', last = words[words.length - 1];
   const look = c.kind === 'rookie' && c.roty ? 'roy' : c.kind, trophy = c.award ? `;--trophy-img:${trophyUrl(c.award)}` : '';
-  const own = look === 'champ' ? champArt(c.team) : null, art = own || CARD_BG_IMG[look];
+  const own = ownArt(look, c.team), art = own || CARD_BG_IMG[look];
   const bg = art ? `;--art-img:url('${cardArtSrc(art)}')${look === 'rookie' ? `;--art-filter:${cardHueFilter(cardColor(c.team))}` : ''}` : '';
   const tc = look === 'champ' ? champTone(cardColor(c.team)) : cardColor(c.team);
   return `<div class="gc gc-${c.tier} gk-${look}${bg ? ' gc-img' : ''}${own ? ' gc-own' : ''}${big ? ' gc-big' : ''}" style="--tc:${tc}${trophy}${bg}">
@@ -238,10 +238,15 @@ function cardFace(c, big) {
 // Single-file copies carry them in CARD_ART_DATA (preview) or load them from ../assets (backups)
 const CARD_BG_IMG = { award: 'bg-award', champ: 'bg-award', roy: 'bg-award', base: 'bg-base', rookie: 'bg-rookie' };
 const cardArtSrc = f => new URL((window.CARD_ART_DATA && window.CARD_ART_DATA[f]) || (window.LOGO_BASE ? window.LOGO_BASE.replace(/logos\/$/, 'cards/') : 'assets/cards/') + f + '.webp', document.baseURI).href;
-// Champion cards: the designer paints one background per team (assets/cards/champ-<code>.webp, with no
-// frame, logo, trophy or text). Add the code here when one arrives; other teams get the team colour and rays.
-const CHAMP_ART = new Set([]);
-const champArt = team => { if (!team) return null; const k = 'champ-' + String(teamCode(team)).toLowerCase(); return (window.CARD_ART_DATA && window.CARD_ART_DATA[k]) || CHAMP_ART.has(k) ? k : null; };
+// The designer's per-team backgrounds: assets/cards/<version>-<code>.webp. Team cards have one for each
+// of the 30 NBA teams; Champion cards will (champ-<code>). Teams without one keep the team-colour art.
+const NBA30 = 'atl bos byn cha chi cle dal den det gsw hou ind lac lal mem mia mil min nop nyk okc orl phi phx por sac sas tor uta was'.split(' ');
+const OWN_ART = new Set(NBA30.map(t => 'team-' + t));
+const ownArt = (look, team) => {
+  if (!team || (look !== 'team' && look !== 'champ')) return null;
+  const k = look + '-' + String(teamCode(team)).toLowerCase();
+  return (window.CARD_ART_DATA ? window.CARD_ART_DATA[k] : OWN_ART.has(k)) ? k : null;
+};
 // Black or grey team colours would make a black card: lift them to a steel grey
 function champTone(hex) {
   const m = /^#?([0-9a-f]{6})$/i.exec(hex || ''); if (!m) return hex;
