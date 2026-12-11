@@ -167,12 +167,13 @@ function playerCards(p) {
       cards.push(makeCard(p, 'peak', `peak-${best.yr}`, `Peak · ${seasonLabel(best.yr)}`, b.ovr + CARD_BOOST, shiftRatings(b, CARD_BOOST), { yr: best.yr, allNba: best.team, champ: wonTitle(p, best.yr), team: teamAt(p, best.yr) || undefined }));
     }
     // Team cards: a franchise he had a great run with (multi-team careers only; the Base card covers one-team careers)
-    teamRuns(p).forEach(r => cards.push(makeCard(p, 'team', 'team-' + teamCode(r.team), `${shortTeam(r.team)} · ${r.years}`, b.ovr + r.delta, shiftRatings(b, r.delta), { team: r.team, run: r })));
+    teamRuns(p).forEach(r => cards.push(makeCard(p, 'team', 'team-' + teamCode(r.team), r.years ? `${shortTeam(r.team)} · ${r.years}` : shortTeam(r.team), b.ovr + r.delta, shiftRatings(b, r.delta), { team: r.team, run: r })));
     return cards;
   });
 }
-// A team counts when his number is retired there, or he spent 3+ seasons there and won a title,
-// made All-NBA or won MVP, Finals MVP or DPOY there
+// A team counts when his number is retired there, or he spent 3+ seasons there and won a title as
+// one of the champion's stars (Star1-3 or Finals MVP), made All-NBA or won MVP, Finals MVP or DPOY there.
+// A title in a role off the bench does not make a Team card.
 function teamRuns(p) {
   const teams = [...new Set(playerTeams(p))];
   if (teams.length < 2) return [];
@@ -181,12 +182,12 @@ function teamRuns(p) {
     const mine = stints ? stints.filter(s => s.team === team) : null;
     const seasons = mine ? mine.reduce((a, s) => a + s.to - s.from + 1, 0) : null;
     const inRun = yr => mine && mine.some(s => yr >= s.from && yr <= s.to);
-    const titles = titlesWithTeam(p, team), h = honorsHere(p, team), nbaHere = mine ? nba.filter(x => inRun(x.yr)).length : 0;
-    const big = titles > 0 || nbaHere > 0 || h.MVP + h.FMVP + h.DPOY > 0;
+    const titles = titlesWithTeam(p, team), starTitles = titlesWithTeamHistory(p, team), h = honorsHere(p, team), nbaHere = mine ? nba.filter(x => inRun(x.yr)).length : 0;
+    const big = starTitles > 0 || nbaHere > 0 || h.MVP + h.FMVP + h.DPOY > 0;
     if (!ret.has(team) && !(big && (seasons === null || seasons >= 3))) return null;
-    const here = titles + h.MVP * 2 + h.FMVP * 1.5 + h.DPOY + nbaHere * 0.5 + (ret.has(team) ? 2 : 0);
+    const here = starTitles + h.MVP * 2 + h.FMVP * 1.5 + h.DPOY + nbaHere * 0.5 + (ret.has(team) ? 2 : 0);
     const years = mine && mine.length ? spanText(Math.min(...mine.map(s => s.from)), isActive(p) && mine.some(s => s.to >= (DB.latestSeason || 0)) ? null : Math.max(...mine.map(s => s.to))) : '';
-    return { team, seasons, titles, honors: h, nbaHere, retired: ret.has(team), delta: Math.max(-4, Math.min(3, Math.round(here - 2))), years: years || 'Legend' };
+    return { team, seasons, titles, honors: h, nbaHere, retired: ret.has(team), delta: Math.max(-4, Math.min(3, Math.round(here - 2))), years };
   }).filter(Boolean);
 }
 function allCards() {
