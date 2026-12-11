@@ -109,5 +109,8 @@ Bronze up to 76 · Silver 77–82 · Gold 83–88 · Diamond 89–94 · Legendar
 
 ## Later (not planned yet)
 
+- Rating system: the owner wants to amend and improve it (some all-time greats rate below their Legacy rank,
+  e.g. Russell 87, Magic 86, Duncan 83, Jordan 92 on the Dec 2026 workbook).
+
 - Daily challenge, era decks.
 - Online play or one collection on several devices: needs a server.
