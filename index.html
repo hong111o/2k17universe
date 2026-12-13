@@ -470,16 +470,17 @@
 
 <!-- CARD GAME: its own screen with a top bar and a bottom bar -->
 <div id="cardGame" class="card-game" hidden>
-  <header class="cg-head"><div class="cg-title"><span class="logo-mark">2K17</span>Cards</div></header>
+  <header class="cg-head"><div class="cg-title"><span class="logo-mark">2K17</span>Cards</div><div class="cg-coins" id="cgCoins"></div></header>
   <div class="cg-main" id="cgMain"></div>
   <nav class="cg-bar" id="cgBar" aria-label="Card game">
     <button data-tab="collection" onclick="setGameTab('collection')"><svg class="ic" aria-hidden="true"><use href="#i-cards"/></svg><span>Collection</span></button>
-    <button data-tab="packs" disabled><svg class="ic" aria-hidden="true"><use href="#i-pack"/></svg><span>Packs</span></button>
+    <button data-tab="packs" onclick="setGameTab('packs')"><svg class="ic" aria-hidden="true"><use href="#i-pack"/></svg><span>Packs</span></button>
     <button data-tab="lineup" disabled><svg class="ic" aria-hidden="true"><use href="#i-people"/></svg><span>Lineup</span></button>
     <button data-tab="play" disabled><svg class="ic" aria-hidden="true"><use href="#i-ball"/></svg><span>Play</span></button>
     <button onclick="closeCardGame()"><svg class="ic" aria-hidden="true"><use href="#i-exit"/></svg><span>Exit</span></button>
   </nav>
   <div class="cg-view" id="cgView" hidden onclick="if(event.target===this)closeCardView()"></div>
+  <div class="cg-view cg-pack" id="cgPack" hidden></div>
 </div>
 
 <script src="js/data.js"></script>
@@ -495,6 +496,7 @@
 <script src="js/badges.js"></script>
 <script src="js/settings.js"></script>
 <script src="js/cards.js"></script>
+<script src="js/packs.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

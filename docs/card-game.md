@@ -88,9 +88,14 @@ Bronze up to 76 · Silver 77–82 · Gold 83–88 · Diamond 89–94 · Legendar
 
 ## Phase 2: Packs and coins (v55)
 
-- Starter pack on the first visit; coins from games; packs bought with coins.
-- Pack odds by tier; better packs have better odds; opening shows the cards one at a time.
-- Duplicates can be sold for coins. Collection shows owned cards and a "missing" view.
+- Built in `js/packs.js`; saved on the device in localStorage `nba2k17-cards` (coins, copies per card id, daily date, starter opened).
+- Coins: 1,000 to start, a daily bonus of 300 (once per calendar day), selling duplicates; games add coins from v56.
+- Packs: Starter (free, once, 8 cards, last card Gold+), Standard (500, 5 cards), Premium (1,500, 5 cards, last card Gold+),
+  Legend (5,000, 3 cards, all Gold+, last card Diamond+). Each card rolls a tier by the pack's odds, then a random card of that tier.
+  Odds live in `CG_PACKS` and are never shown on the page.
+- Opening: the cards one at a time, best last, a New tag on first copies; Skip jumps to the summary.
+- Quick-sell per copy: Bronze 25, Silver 60, Gold 150, Diamond 400, Legendary 1,000. Sell one from the large card, or all duplicates from Packs.
+- Collection: Owned (default), Missing (dimmed) and All; copies shown as ×2, ×3.
 
 ## Phase 3: Lineup and games (v56)
 

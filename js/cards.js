@@ -268,7 +268,7 @@ function cardHueFilter(hex) {
 // GAME MODE: its own screen with a top bar and a bottom bar
 // =====================================================================
 const GAME_TABS = [['collection', 'Collection', 'cards'], ['packs', 'Packs', 'pack'], ['lineup', 'Lineup', 'people'], ['play', 'Play', 'ball']];
-const cgState = { tab: 'collection', q: '', kind: '', pos: '', tier: '', team: '', sort: 'ovr', shown: 40, open: null, flip: false };
+const cgState = { tab: 'collection', own: 'owned', q: '', kind: '', pos: '', tier: '', team: '', sort: 'ovr', shown: 40, open: null, flip: false };
 function openCardGame(fromHash) {
   if (!dataLoaded) return;
   const el = document.getElementById('cardGame');
@@ -280,6 +280,7 @@ function closeCardGame() {
   const el = document.getElementById('cardGame');
   if (el.hidden) return;
   el.hidden = true; document.body.classList.remove('cg-open'); closeCardView();
+  if (cgOpening) { cgOpening = null; const pk = document.getElementById('cgPack'); pk.hidden = true; pk.innerHTML = ''; }
   if (location.hash === '#cards') { let id = null; try { id = localStorage.getItem('nba2k17-tab'); } catch (e) {} history.replaceState(null, '', '#' + (id || 'overview')); }
 }
 // The address opens and closes the game (refresh, back and forward)
@@ -287,10 +288,11 @@ function cardGameFromHash() {
   if (location.hash === '#cards') { openCardGame(true); return true; }
   closeCardGame(); return false;
 }
-function setGameTab(t) { if (t === 'collection') { cgState.tab = t; renderCardGame(); } }
+function setGameTab(t) { if (t === 'collection' || t === 'packs') { cgState.tab = t; renderCardGame(); document.getElementById('cgMain').scrollTop = 0; } }
 function renderCardGame() {
   document.querySelectorAll('#cgBar button[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === cgState.tab));
-  renderCollection();
+  cgUpdateCoins();
+  if (cgState.tab === 'packs') renderPacks(); else renderCollection();
 }
 
 // =====================================================================
@@ -299,13 +301,19 @@ function renderCardGame() {
 const KIND_ORDER = { award: 0, champ: 1, peak: 2, team: 3, base: 4, rookie: 5 };
 function collectionList() {
   const q = normName(cgState.q || '');
-  const list = allCards().filter(c => (!cgState.kind || c.kind === cgState.kind) && (!cgState.pos || c.p.Position === cgState.pos)
+  const own = cgState.own;
+  const list = allCards().filter(c => (own === 'all' || (own === 'owned') === ownedCount(c.id) > 0) && (!cgState.kind || c.kind === cgState.kind) && (!cgState.pos || c.p.Position === cgState.pos)
     && (!cgState.tier || c.tier === cgState.tier) && (!cgState.team || c.team === cgState.team) && (!q || normName(c.p.Player).includes(q)));
   const by = { ovr: (a, b) => b.ovr - a.ovr || KIND_ORDER[a.kind] - KIND_ORDER[b.kind] || String(a.p.Player).localeCompare(b.p.Player),
     name: (a, b) => String(a.p.Player).localeCompare(b.p.Player) || b.ovr - a.ovr, new: (a, b) => (b.yr || 0) - (a.yr || 0) || b.ovr - a.ovr }[cgState.sort];
   return list.sort(by);
 }
 function setCg(k, v) { cgState[k] = v; cgState.shown = 40; renderCollection(); }
+// A cell in the grid: owned cards show how many copies, missing ones are dimmed
+function cgCell(c) {
+  const n = ownedCount(c.id);
+  return `<button class="cg-cell${n ? '' : ' cg-missing'}" onclick="openCardView('${jsArg(c.id)}')" aria-label="${c.p.Player}, ${c.label}, ${c.ovr}">${cardFace(c)}${n > 1 ? `<span class="cg-copies">×${n}</span>` : ''}</button>`;
+}
 function renderCollection() {
   const el = document.getElementById('cgMain'), list = collectionList();
   const teams = [...new Set(allCards().map(c => c.team).filter(Boolean))].sort();
@@ -313,6 +321,7 @@ function renderCollection() {
   const keepSearch = document.activeElement && document.activeElement.id === 'cgSearch';
   el.innerHTML = `<div class="cg-tools">
       <div class="search-wrap"><span class="icon">${icon('search')}</span><input type="text" id="cgSearch" placeholder="Search players..." value="${cgState.q.replace(/"/g, '&quot;')}" oninput="cgState.q=this.value;cgState.shown=40;renderCollection()"></div>
+      <div class="seg cg-own">${[['owned', 'Owned'], ['missing', 'Missing'], ['all', 'All']].map(([k, l]) => `<button class="${cgState.own === k ? 'active' : ''}" onclick="setCg('own','${k}')">${l}</button>`).join('')}</div>
       <div class="seg cg-kinds"><button class="${cgState.kind ? '' : 'active'}" onclick="setCg('kind','')">All</button>${CARD_KINDS.map(([k, l]) => `<button class="${cgState.kind === k ? 'active' : ''}" onclick="setCg('kind','${k}')">${l}</button>`).join('')}</div>
       <div class="cg-selects">
         <select onchange="setCg('pos',this.value)" aria-label="Position">${opt('', 'Position', cgState.pos)}${POSITIONS.map(p => opt(p, p, cgState.pos)).join('')}</select>
@@ -322,7 +331,8 @@ function renderCollection() {
       </div>
     </div>
     <div class="cg-count">${list.length.toLocaleString()} ${list.length === 1 ? 'card' : 'cards'}</div>
-    <div class="cg-grid">${list.slice(0, cgState.shown).map(c => `<button class="cg-cell" onclick="openCardView('${jsArg(c.id)}')" aria-label="${c.p.Player}, ${c.label}, ${c.ovr}">${cardFace(c)}</button>`).join('') || '<p class="muted">No cards match.</p>'}</div>
+    ${!ownedCards().length && cgState.own === 'owned' ? `<div class="cg-empty"><b>No cards yet</b><button class="cgv-btn" onclick="setGameTab('packs')">Open a pack</button></div>` : ''}
+    <div class="cg-grid">${list.slice(0, cgState.shown).map(cgCell).join('') || (ownedCards().length || cgState.own !== 'owned' ? '<p class="muted">No cards match.</p>' : '')}</div>
     ${list.length > cgState.shown ? `<button class="icon-btn cg-more" onclick="cgState.shown+=40;renderCollection()">Show more</button>` : ''}`;
   if (keepSearch) { const s = document.getElementById('cgSearch'); s.focus(); s.setSelectionRange(s.value.length, s.value.length); }
   fitCardNames(el);
@@ -428,6 +438,7 @@ function renderCardView() {
     <button class="gc-flip gt-${c.tier}${cgState.flip ? ' flipped' : ''}" onclick="flipCard()" aria-label="Flip card"><div class="gc-face gc-front">${cardFace(c, true)}</div><div class="gc-face gc-rear">${cardBack(c)}</div></button>
     <div class="cgv-badges">${badges.map(x => badgeChip(x.b, x.lv)).join('')}</div>
     ${others.length > 1 ? `<div class="cgv-vers">${others.map(o => `<button class="cgv-ver gt-${o.tier}${o.id === c.id ? ' on' : ''}" onclick="openCardView('${jsArg(o.id)}')"><b>${o.ovr}</b><span>${o.kind === 'base' ? 'Base' : pillName(o)}</span></button>`).join('')}</div>` : ''}
+    ${ownedCount(c.id) > 1 ? `<div class="cgv-own">${ownedCount(c.id)} copies<button class="cgv-btn cgv-sell" onclick="sellCopy('${jsArg(c.id)}')">Sell 1 <span class="cg-coin" aria-hidden="true"></span>${CG_SELL[c.tier].toLocaleString()}</button></div>` : ''}
     <div class="cgv-actions"><button class="cgv-btn" onclick="flipCard()">Flip</button><button class="cgv-btn" onclick="cardToPlayer('${jsArg(c.p.Player)}')">Player page</button></div>
   </div>`;
   fitCardNames(v);
@@ -435,5 +446,5 @@ function renderCardView() {
 function cardToPlayer(name) { const p = resolvePlayer(name) || everyPlayer().find(x => x.Player === name); closeCardGame(); if (p) openPlayer(p); }
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape' || document.getElementById('cardGame')?.hidden) return;
-  if (cgState.open) closeCardView(); else closeCardGame();
+  if (cgOpening) { if (cgOpening.shown < cgOpening.result.length) skipPack(); else closePack(); } else if (cgState.open) closeCardView(); else closeCardGame();
 });
