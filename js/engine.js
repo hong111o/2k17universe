@@ -314,27 +314,50 @@ const badgeCell = row => { const b = badgeRow(row); return b && b.n ? `<span tit
 const badgeSortVal = row => { const b = badgeRow(row); return b ? b.leg * 1000 + b.n : -1; };
 const legacyCell = row => { const l = legacyRow(row); return l ? `<span title="${Math.round(l.score).toLocaleString()} legacy points">#${l.rank}</span>` : '<span class="muted">—</span>'; };
 
-// Closest statistical matches: distance between standardized per-game profiles
+// Playing-style twins: per-game production plus shot diet and efficiency, never achievements.
+// Stats not recorded in a player's first seasons are left out of that comparison.
+const SIM_NEAR = { PG: ['PG', 'SG'], SG: ['PG', 'SG', 'SF'], SF: ['SG', 'SF', 'PF'], PF: ['SF', 'PF', 'C'], C: ['PF', 'C'] };
+const simTot = (p, k) => { const v = getNum(p[k]); return v === -Infinity ? null : v; };
+const simStyle = p => {
+  const fga = simTot(p, 'FGA'), fta = simTot(p, 'FTA'), pts = simTot(p, 'PTS'), tpa = simTot(p, '3PA');
+  return { tpr: fga && tpa !== null ? tpa / fga : null, ftr: fga && fta !== null ? fta / fga : null,
+    ts: pts && (fga || fta) ? pts / (2 * ((fga || 0) + 0.44 * (fta || 0))) * 100 : null };
+};
+const simPct = (p, k) => { const v = getNum(p[k]); return v === -Infinity ? null : v; };
+const simPerGP = (p, k) => { const v = simTot(p, k), gp = simTot(p, 'GP'); return v === null || !gp ? null : v / gp; };
 const SIM_KEYS = [
-  p => perGame(p, 'PTS'), p => perGame(p, 'REB'), p => perGame(p, 'AST'), p => perGame(p, 'STL'), p => perGame(p, 'BLK'),
-  p => perGame(p, 'MIN'), p => { const v = getNum(p['FG%']); return v === -Infinity ? null : v; },
-  p => { const v = getNum(p['3P%']); return v === -Infinity ? null : v; }, p => { const v = getNum(p['FT%']); return v === -Infinity ? null : v; },
+  { w: 1, from: 0, f: p => perGame(p, 'PTS') }, { w: 1, from: 1951, f: p => perGame(p, 'REB') },
+  { w: 1, from: 0, f: p => perGame(p, 'AST') }, { w: 0.6, from: 1974, f: p => perGame(p, 'STL') },
+  { w: 0.6, from: 1974, f: p => perGame(p, 'BLK') }, { w: 1.2, from: 1980, f: p => simStyle(p).tpr },
+  { w: 1, from: 0, f: p => simStyle(p).ftr }, { w: 1, from: 0, f: p => simStyle(p).ts },
+  // Finer style: share of boards on offense, ball security, triple/double-double habit, shooting touch, role
+  { w: 0.6, from: 1974, f: p => { const o = simPct(p, 'Avg OREB'), r = perGame(p, 'REB'); return o === null || !r ? null : o / r; } },
+  { w: 0.6, from: 1978, f: p => { const a = simTot(p, 'AST'), t = simTot(p, 'TO'); return a === null || !t ? null : a / t; } },
+  { w: 0.6, from: 0, f: p => simPerGP(p, 'TD3') }, { w: 0.6, from: 0, f: p => simPerGP(p, 'DD2') },
+  { w: 0.6, from: 1980, f: p => (simStyle(p).tpr || 0) >= 0.05 ? simPct(p, '3P%') : null },
+  { w: 0.6, from: 0, f: p => simPct(p, 'FT%') }, { w: 0.4, from: 1952, f: p => perGame(p, 'MIN') },
 ];
+function simVector(p) {
+  const start = careerSpan(p.Season)?.[0] || 0;
+  return SIM_KEYS.map(k => { if (start < k.from) return null; const v = k.f(p); return v === null || v === -Infinity || isNaN(v) ? null : v; });
+}
 function similarPlayers(p, count) {
   const pool = careerPlayers();
   if (!pool.includes(p)) return [];
-  const stats = cached('simStats', () => SIM_KEYS.map(f => {
-    const vals = pool.map(f).filter(v => v !== null && !isNaN(v));
+  const stats = cached('simStats', () => SIM_KEYS.map((k, i) => {
+    const vals = pool.map(x => simVector(x)[i]).filter(v => v !== null);
     const mean = vals.reduce((a, b) => a + b, 0) / vals.length;
-    const sd = Math.sqrt(vals.reduce((a, b) => a + (b - mean) ** 2, 0) / vals.length) || 1;
-    return { mean, sd };
+    return { mean, sd: Math.sqrt(vals.reduce((a, b) => a + (b - mean) ** 2, 0) / vals.length) || 1 };
   }));
-  const vec = x => SIM_KEYS.map((f, i) => { const v = f(x); return (v === null || isNaN(v) ? stats[i].mean : v - 0) - stats[i].mean; }).map((v, i) => v / stats[i].sd);
-  const me = vec(p);
-  return pool.filter(o => o !== p).map(o => {
-    const d = Math.sqrt(vec(o).reduce((a, v, i) => a + (v - me[i]) ** 2, 0)) + (o.Position === p.Position ? 0 : 0.6);
-    return { p: o, match: Math.max(0, Math.round(100 - d * 22)) };
-  }).sort((a, b) => b.match - a.match).slice(0, count || 5);
+  const z = x => cached('simZ|' + x.Player, () => simVector(x).map((v, i) => v === null ? null : (v - stats[i].mean) / stats[i].sd));
+  const me = z(p), near = SIM_NEAR[p.Position] || [p.Position];
+  return pool.filter(o => o !== p && near.includes(o.Position)).map(o => {
+    const them = z(o); let sum = 0, wt = 0, n = 0;
+    SIM_KEYS.forEach((k, i) => { if (me[i] !== null && them[i] !== null) { sum += k.w * (me[i] - them[i]) ** 2; wt += k.w; n++; } });
+    // Too few shared stats (old eras) can't make a twin
+    const msd = n >= 4 ? sum / wt : Infinity;
+    return { p: o, match: Math.round(100 * Math.exp(-msd)) };
+  }).filter(r => r.match > 0).sort((a, b) => b.match - a.match).slice(0, count || 5);
 }
 
 // Titles a player won with a given team: seasons where they are a listed champion
