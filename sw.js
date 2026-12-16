@@ -2,7 +2,7 @@
 // The page itself is fetched from the network first so updates show up on the next open;
 // the cached copy is used only when offline. Libraries and fonts never change, so they
 // come from the cache first.
-const VERSION = 'v54.1';
+const VERSION = 'v54.2';
 const CACHE = '2k17-stats-' + VERSION;
 const APP_SHELL = [
   './',
@@ -11,6 +11,13 @@ const APP_SHELL = [
   './js/data.js', './js/helpers.js', './js/nav-players.js', './js/teams.js', './js/league.js',
   './js/player.js', './js/engine.js', './js/finals.js', './js/ring.js', './js/viz.js', './js/badges.js', './js/settings.js', './js/cards.js', './js/main.js',
   './manifest.webmanifest?v=2',
+];
+// Images never change between releases, so they live in their own cache that a release keeps:
+// fetched once, then served from the phone. Changing an image means raising ART_VERSION.
+const ART_VERSION = 1;
+const ART_CACHE = '2k17-art-' + ART_VERSION;
+const ART = [
+  // app icons
   './icons/icon-192.png?v=2',
   './icons/icon-512.png?v=2',
   './icons/apple-touch-icon.png?v=2',
@@ -27,17 +34,19 @@ const APP_SHELL = [
 const OPTIONAL = ['https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'];
 const STATIC_HOSTS = ['cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
+const isArt = url => /\/(assets\/(logos|cards|trophies)|icons)\//.test(url.pathname);
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE).then(cache => Promise.all([
-    cache.addAll(APP_SHELL),
-    ...OPTIONAL.map(url => cache.add(url).catch(() => {})),
-  ])).then(() => self.skipWaiting()));
+  event.waitUntil(Promise.all([
+    caches.open(CACHE).then(cache => Promise.all([cache.addAll(APP_SHELL), ...OPTIONAL.map(url => cache.add(url).catch(() => {}))])),
+    // only images this phone doesn't have yet
+    caches.open(ART_CACHE).then(cache => Promise.all(ART.map(url => cache.match(url).then(hit => hit || cache.add(url).catch(() => {}))))),
+  ]).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k.startsWith('2k17-stats-') && k !== CACHE).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => (k.startsWith('2k17-stats-') && k !== CACHE) || (k.startsWith('2k17-art-') && k !== ART_CACHE)).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -53,6 +62,14 @@ self.addEventListener('fetch', event => {
       caches.open(CACHE).then(cache => cache.put(req, copy));
       return res;
     })));
+    return;
+  }
+
+  if (url.origin === location.origin && isArt(url)) {
+    event.respondWith(caches.open(ART_CACHE).then(cache => cache.match(req, { ignoreSearch: true }).then(hit => hit || fetch(req).then(res => {
+      if (res.ok) cache.put(req, res.clone());
+      return res;
+    }))));
     return;
   }
 

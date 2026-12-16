@@ -19,6 +19,8 @@
 - Two chats: the main chat does site work on `claude/determined-gauss-lxkuu3`. The card game is built in
   its own chat on its own branch (plan: `docs/card-game.md`) and merges in the main branch before going live.
   Only one chat releases at a time.
+- Images (logos, icons, card art, trophies) are kept on the phone across releases. Changing an existing image
+  means raising `ART_VERSION` in `sw.js`; a new image needs a new file name and an entry in `ART`.
 - New badges default to off.
 - Public pages never show "chosen by you" or how a result was decided.
 - Keep labels on one line, box sizes consistent, and avoid small explanatory text.
