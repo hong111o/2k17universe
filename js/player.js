@@ -328,9 +328,11 @@ function renderPlayerPage() {
   // Similar players
   const sim = similarPlayers(p, 5);
   if (sim.length) C.similar = (`<div class="chart-card"><div class="chart-title">${icon('people')} Similar Players</div>
+    <div class="sim-me"><b>${p.Player}</b><div class="sim-line">${one(perGame(p, 'PTS'))} PPG · ${one(perGame(p, 'REB'))} RPG · ${one(perGame(p, 'AST'))} APG</div><div class="sim-line">${simLine(p)}</div></div>
     <div class="sim-grid">${sim.map(sp => `<div class="sim" role="button" tabindex="0" onclick="openPlayerModal('${jsArg(sp.p.Player)}')" onkeydown="if(event.key==='Enter')this.click()">
       <div class="sim-match">${sp.match}%</div><div class="sim-name">${sp.p.Player} ${posBadge(sp.p.Position)}</div>
       <div class="sim-line">${one(perGame(sp.p, 'PTS'))} PPG · ${one(perGame(sp.p, 'REB'))} RPG · ${one(perGame(sp.p, 'AST'))} APG</div>
+      <div class="sim-line">${simLine(sp.p)}</div>
       <button class="card-link" onclick="event.stopPropagation();compareWith('${jsArg(p.Player)}','${jsArg(sp.p.Player)}')">Compare</button></div>`).join('')}</div></div>`);
   // Closest match, drawn as a percentile fingerprint
   if (sim.length) C.closest = (fingerprintHtml([p, sim[0].p], ['var(--p1)', 'var(--p2)'], { title: 'Closest Match', sub: `${p.Player} vs ${sim[0].p.Player}, a ${sim[0].match}% statistical match` }));
@@ -472,6 +474,9 @@ function playerHomeBadges(p) {
     <div class="bd-counts">${counts.map(([lv, c]) => `<span class="bd-count ${tierClass(lv)}" title="${BADGE_TIERS[lv - 1]}"><i></i>${c}</span>`).join('')}</div>
     <div class="bd-chips">${top.length ? top.map(x => badgeChip(x.b, x.lv)).join('') : '<span class="muted">No Legendary or Grand badges yet.</span>'}</div></div>`;
 }
+// Shot diet and efficiency: true shooting, share of shots from three, free throws per shot
+function simLine(p) { const s = simStyle(p), f = v => v === null ? '—' : v.toFixed(2).replace(/^0/, '');
+  return `TS ${s.ts === null ? '—' : s.ts.toFixed(1) + '%'} · 3PAr ${f(s.tpr)} · FTr ${f(s.ftr)}`; }
 function playerHomeMatch(p, m) {
   return `<div class="chart-card"><div class="card-head"><div class="chart-title">${icon('people')} Closest Match</div>${plMore('stats', 'Stats')}</div>
     <div class="pl-match">${nameLink(m.p.Player)} ${posBadge(m.p.Position)} <b>${m.match}%</b></div>

@@ -496,6 +496,7 @@ tr.row-playoff .st-rank{color:var(--ink);}
 .sim-match{font-family:var(--font-display);font-size:24px;font-weight:800;color:var(--link);line-height:1;}
 .sim-name{font-weight:700;display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
 .sim-line{font-size:12px;color:var(--ink-3);}
+.sim-me{padding:0 2px 10px;margin-bottom:10px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:3px;}
 .sim .card-link{align-self:flex-start;padding:0;margin-top:4px;}
 /* DRAFT, LEGACY, LEGENDS, SETTINGS */
 .draft-class{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:8px;}
