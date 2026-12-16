@@ -2,7 +2,7 @@
 // The page itself is fetched from the network first so updates show up on the next open;
 // the cached copy is used only when offline. Libraries and fonts never change, so they
 // come from the cache first.
-const VERSION = 'v54.2';
+const VERSION = 'v54.3';
 const CACHE = '2k17-stats-' + VERSION;
 const APP_SHELL = [
   './',
@@ -32,12 +32,17 @@ const ART = [
 // Fetched on a best-effort basis: if the CDN is unreachable during install, the worker still
 // installs and picks the library up the next time the page loads it
 const OPTIONAL = ['https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'];
+// Fonts and the spreadsheet library never change either: their own cache, kept across releases,
+// so the app never falls back to wider system fonts (which push the header off the screen)
+const STATIC_CACHE = '2k17-static-1';
+const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@300;400;500;600&family=Inter:wght@500;600;700;800;900&display=swap';
 const STATIC_HOSTS = ['cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
 const isArt = url => /\/(assets\/(logos|cards|trophies)|icons)\//.test(url.pathname);
 self.addEventListener('install', event => {
   event.waitUntil(Promise.all([
-    caches.open(CACHE).then(cache => Promise.all([cache.addAll(APP_SHELL), ...OPTIONAL.map(url => cache.add(url).catch(() => {}))])),
+    caches.open(CACHE).then(cache => cache.addAll(APP_SHELL)),
+    caches.open(STATIC_CACHE).then(cache => Promise.all([...OPTIONAL, FONT_CSS].map(url => cache.match(url).then(hit => hit || cache.add(url).catch(() => {}))))),
     // only images this phone doesn't have yet
     caches.open(ART_CACHE).then(cache => Promise.all(ART.map(url => cache.match(url).then(hit => hit || cache.add(url).catch(() => {}))))),
   ]).then(() => self.skipWaiting()));
@@ -46,7 +51,7 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => (k.startsWith('2k17-stats-') && k !== CACHE) || (k.startsWith('2k17-art-') && k !== ART_CACHE)).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => (k.startsWith('2k17-stats-') && k !== CACHE) || (k.startsWith('2k17-art-') && k !== ART_CACHE) || (k.startsWith('2k17-static-') && k !== STATIC_CACHE)).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -59,7 +64,7 @@ self.addEventListener('fetch', event => {
   if (STATIC_HOSTS.includes(url.hostname)) {
     event.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => {
       const copy = res.clone();
-      caches.open(CACHE).then(cache => cache.put(req, copy));
+      caches.open(STATIC_CACHE).then(cache => cache.put(req, copy));
       return res;
     })));
     return;
