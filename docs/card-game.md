@@ -10,6 +10,8 @@ Saved progress stays on the device (`localStorage`).
 - Built in its own chat, on its own branch, started from `claude/determined-gauss-lxkuu3`.
 - Previews only until the owner says "go live". Before release, merge in the latest
   `claude/determined-gauss-lxkuu3` so nothing released from the main chat is lost.
+- Never push to `claude/determined-gauss-lxkuu3` until the release itself. Before releasing, tell the owner
+  it is about to release so the main chat can push its own work first; then fetch, merge, release, and say when done.
 - Follow `CLAUDE.md` (phone standard, release steps, numbering). The first release is **v54**.
 - New code goes in `js/cards.js` (and `css/app.css`), reusing what the site already has.
 
