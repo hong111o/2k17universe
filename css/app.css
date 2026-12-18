@@ -1442,7 +1442,7 @@ button.bd-chip:focus-visible{outline:2px solid var(--link);outline-offset:2px;}
 .adv span{white-space:nowrap;overflow:hidden;text-overflow:clip;}
 @media (max-width:640px){.adv span{font-size:clamp(9.5px,2.9vw,12px);letter-spacing:-.01em;}}
 .adv-grid{grid-template-columns:repeat(3,minmax(0,1fr));}
-@media (min-width:641px){.adv-grid{grid-template-columns:repeat(6,minmax(0,1fr));}}
+@media (min-width:641px){.adv-grid{grid-template-columns:repeat(5,minmax(0,1fr));}}
 .adv.stat-box{border-radius:6px;padding:10px 12px;} .adv .srank{align-self:flex-start;margin-top:5px;}
 @media (max-width:640px){.adv.stat-box{padding:8px 8px;} .adv .srank{font-size:10px;padding:1px 6px;}}
 .srank-empty{visibility:hidden;}
@@ -1715,3 +1715,16 @@ body.cg-open .bd-tip{z-index:700;}
 .cgv-actions{display:flex;gap:8px;}
 .cgv-btn{padding:9px 18px;border-radius:999px;background:rgba(30,36,48,.9);border:1px solid rgba(255,255,255,.16);color:var(--ink);font-family:'Barlow Condensed',var(--font-display);font-weight:700;font-size:15px;letter-spacing:.5px;text-transform:uppercase;cursor:pointer;min-height:40px;}
 .gc-nw{white-space:nowrap;font-style:normal;}
+
+/* Points Mix bar under Advanced Stats */
+.pmix{margin-top:12px;background:var(--surface-2);border-radius:6px;padding:10px 12px;}
+.pmix-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:7px;white-space:nowrap;}
+.pmix-head b{font-size:13px;font-weight:700;color:var(--ink-2);}
+.pmix-head span{display:flex;gap:10px;font-size:12px;font-weight:600;color:var(--ink-2);font-variant-numeric:tabular-nums;}
+.pmix-head em{font-style:normal;display:inline-flex;align-items:center;gap:4px;}
+.pmix-head em i{width:9px;height:9px;border-radius:2px;display:inline-block;}
+.pmix-bar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--line);}
+.pm-two{background:var(--link);} .pm-three{background:var(--brand-accent);} .pm-ft{background:var(--ink-3);}
+.pmix-head em.pm-two,.pmix-head em.pm-three,.pmix-head em.pm-ft{background:none;}
+.pmix-head em.pm-two i{background:var(--link);} .pmix-head em.pm-three i{background:var(--brand-accent);} .pmix-head em.pm-ft i{background:var(--ink-3);}
+@media (max-width:640px){.pmix{margin-top:6px;padding:8px;} .pmix-head span{gap:8px;font-size:11px;}}

@@ -229,7 +229,7 @@ function renderPlayerPage() {
   if (hasStats) {
     const adv = advStats(p);
     C.adv = (`<div class="chart-card"><div class="chart-title">${icon('line')} Advanced Stats</div>
-      <div class="adv-grid">${ADV_DEFS.map(d => `<div class="adv stat-box" title="${d.how}"><b>${adv[d.key] === null ? '—' : d.fmt(adv[d.key])}</b><span>${d.label}</span>${rankTag(adv[d.key] === null ? null : careerRank(p, 'adv' + d.key, x => advStats(x)[d.key]))}</div>`).join('')}</div></div>`);
+      <div class="adv-grid">${ADV_DEFS.map(d => `<div class="adv stat-box" title="${d.how}"><b>${adv[d.key] === null ? '—' : d.fmt(adv[d.key])}</b><span>${d.label}</span>${rankTag(adv[d.key] === null ? null : careerRank(p, 'adv' + d.key, x => { const v = advStats(x)[d.key]; return v === null ? null : d.low ? -v : v; }))}</div>`).join('')}</div>${pointsMixHtml(adv.mix)}</div>`);
   }
 
   // Team journey
@@ -477,6 +477,13 @@ function playerHomeBadges(p) {
 // Shot diet and efficiency: true shooting, share of shots from three, free throws per shot
 function simLine(p) { const s = simStyle(p), f = v => v === null ? '—' : v.toFixed(2).replace(/^0/, '');
   return `TS ${s.ts === null ? '—' : s.ts.toFixed(1) + '%'} · 3PAr ${f(s.tpr)} · FTr ${f(s.ftr)}`; }
+// Points Mix: one bar, share of points from 2s, 3s and free throws
+function pointsMixHtml(m) {
+  if (!m) return '';
+  const parts = [['two', '2PT'], ['three', '3PT'], ['ft', 'FT']], pc = v => Math.round(v * 100) + '%';
+  return `<div class="pmix"><div class="pmix-head"><b>Points Mix</b><span>${parts.map(([k, l]) => `<em class="pm-${k}"><i></i>${l} ${pc(m[k])}</em>`).join('')}</span></div>
+    <div class="pmix-bar">${parts.map(([k]) => m[k] > 0 ? `<i class="pm-${k}" style="width:${(m[k] * 100).toFixed(1)}%"></i>` : '').join('')}</div></div>`;
+}
 function playerHomeMatch(p, m) {
   return `<div class="chart-card"><div class="card-head"><div class="chart-title">${icon('people')} Closest Match</div>${plMore('stats', 'Stats')}</div>
     <div class="pl-match">${nameLink(m.p.Player)} ${posBadge(m.p.Position)} <b>${m.match}%</b></div>

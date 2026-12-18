@@ -61,14 +61,17 @@ const ADV_DEFS = [
   { key: 'pts36',  label: 'Pts per 36',   fmt: v => v.toFixed(1), how: 'Points per game scaled to 36 minutes' },
   { key: 'reb36',  label: 'Reb per 36', fmt: v => v.toFixed(1), how: 'Rebounds per game scaled to 36 minutes' },
   { key: 'ast36',  label: 'Ast per 36',  fmt: v => v.toFixed(1), how: 'Assists per game scaled to 36 minutes' },
+  { key: 'usg',    label: 'Usage per 36', fmt: v => v.toFixed(1), how: 'Plays used per 36 minutes: FGA + 0.44 × FTA + turnovers. Not shown for careers before 1977-78 (turnovers not recorded)' },
   { key: 'gmsc',   label: 'Game Score',      fmt: v => v.toFixed(1), how: 'Per game: points + 0.4 FGM − 0.7 FGA − 0.4 missed FT + 0.7 off. reb + 0.3 def. reb + steals + 0.7 assists + 0.7 blocks − turnovers − 0.4 fouls (fouls not in the workbook: 2.5 a game assumed). Not shown for careers that started before 1973-74, when steals, blocks and turnovers were not yet counted.' },
   { key: 'eff',    label: 'Efficiency',      fmt: v => v.toFixed(1), how: 'Per game: points + rebounds + assists + steals + blocks − missed field goals − missed free throws − turnovers. Not shown for careers that started before 1973-74.' },
   { key: 'ts',     label: 'True Shooting', fmt: v => (v * 100).toFixed(1) + '%', how: 'Points ÷ (2 × (FGA + 0.44 × FTA)): scoring efficiency counting 3s and free throws' },
   { key: 'efg',    label: 'Effective FG',  fmt: v => (v * 100).toFixed(1) + '%', how: '(FGM + 0.5 × 3PM) ÷ FGA: field goals with 3s worth 1.5' },
-  { key: 'stocks', label: 'Stocks', fmt: v => v.toFixed(1), how: 'Stocks: steals plus blocks per game' },
-  { key: 'astTo',  label: 'Ast / TO', fmt: v => v.toFixed(2), how: 'Assists per game ÷ turnovers per game' },
   { key: 'par3',   label: '3PA Rate', fmt: v => (v * 100).toFixed(1) + '%', how: 'Share of shots taken from three: 3PA ÷ FGA' },
+  { key: 'astr',   label: 'Assist Ratio', fmt: v => (v * 100).toFixed(1) + '%', how: 'Share of his plays ending in an assist: AST ÷ (FGA + 0.44 × FTA + AST + TO). Not shown for careers before 1977-78 (turnovers not recorded)' },
+  { key: 'astTo',  label: 'Ast / TO', fmt: v => v.toFixed(2), how: 'Assists per game ÷ turnovers per game' },
+  { key: 'tovp',   label: 'Turnover %', low: true, fmt: v => (v * 100).toFixed(1) + '%', how: 'Share of his plays ending in a turnover: TO ÷ (FGA + 0.44 × FTA + TO). Lower is better' },
   { key: 'ftr',    label: 'FT Rate', fmt: v => (v * 100).toFixed(1) + '%', how: 'Free-throw attempts per shot: FTA ÷ FGA' },
+  { key: 'stocks', label: 'Stocks', fmt: v => v.toFixed(1), how: 'Stocks: steals plus blocks per game' },
   { key: 'dd2r',   label: 'Dbl-Dbl Rate', fmt: v => (v * 100).toFixed(1) + '%', how: 'Share of games with a double-double: DD2 ÷ GP' },
 ];
 // All-time rank of a career number among careers of 400+ games (3P% also needs 250+ attempts);
@@ -103,6 +106,15 @@ function advStats(p) {
       par3: n('3PA') !== null && fga ? n('3PA') / fga : null,
       ftr: fta !== null && fga ? fta / fga : null,
       dd2r: div(n('DD2'), n('GP')),
+      // Usage and turnover share need turnovers, recorded from 1977-78 on
+      ...(() => { const sp = careerSpan(p.Season), to = n('TO'), min = n('MIN');
+        if (!sp || sp[0] < 1978 || to === null || fga === null || fta === null) return { usg: null, tovp: null, astr: null };
+        const plays = fga + 0.44 * fta + to;
+        const ast = n('AST');
+        return { usg: min ? plays / min * 36 : null, tovp: plays ? to / plays : null, astr: ast !== null && plays + ast ? ast / (plays + ast) : null }; })(),
+      // Where his points came from: 2s, 3s, free throws (no 3-point line before 1979-80)
+      mix: (() => { const fgm = n('FGM'), ftm = n('FTM'), tpm = n('3PM') || 0; if (fgm === null || ftm === null) return null;
+        const p2 = (fgm - tpm) * 2, p3 = tpm * 3, tot = p2 + p3 + ftm; return tot > 0 ? { two: p2 / tot, three: p3 / tot, ft: ftm / tot } : null; })(),
       ...(() => { // Game Score and Efficiency per game; careers from before 1973-74 lack steals, blocks and turnovers
         const gp = n('GP'), sp = careerSpan(p.Season), old = !sp || sp[0] < 1974;
         const pt = n('PTS'), fgm = n('FGM'), fta2 = n('FTA'), ftm = n('FTM'), reb = n('REB'), ast = n('AST'), st = n('STL'), bk = n('BLK'), to = n('TO'), orp = n('Avg OREB');
