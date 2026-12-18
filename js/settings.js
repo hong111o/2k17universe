@@ -219,7 +219,7 @@ function openSettingsView(v) {
   if (v === 'legacy') settingsState.legacyDraft = legacyWeights();
   if (v === 'badges') badgeDraftStart();
   if (v === 'faces') { settingsState.faceDraft = { ...faceOverrides() }; settingsState.faceShow = 'close'; }
-  if (v === 'styles') { settingsState.styleDraft = { ...styleGroupOverrides() }; settingsState.styleQ = ''; settingsState.styleShow = 'close'; }
+  if (v === 'styles') { settingsState.styleDraft = { ...styleGroupOverrides() }; settingsState.styleQ = ''; settingsState.styleShow = 'close'; settingsState.stylePos = ''; }
   if (v === 'mainteams') { settingsState.mainDraft = { ...mainTeamOverrides() }; settingsState.mainQ = ''; settingsState.mainShow = 'tied'; }
   renderSettings(); scrollTo(0, 0);
 }
@@ -345,13 +345,15 @@ function stylesHtml() {
   const rows = everyPlayer().filter(hasAvg).map(p => ({ p, auto: autoStyleGroup(p), size: sizeIndex(p) }))
     .map(r => ({ ...r, close: r.p.Position === 'SG' && r.size !== null && Math.abs(r.size - 40) <= 5 }))
     .filter(r => !q || r.p.Player.toLowerCase().includes(q))
+    .filter(r => !settingsState.stylePos || r.p.Position === settingsState.stylePos)
     .filter(r => show === 'all' || (show === 'close' ? r.close : d[r.p.Player]))
     .sort((a, b) => a.p.Player.localeCompare(b.p.Player));
   const nm = g => STYLE_GROUP_NAME[g] || '—';
   return `<div class="chart-card" id="stylesCard"><div class="chart-title">${icon('people')} Play Styles</div>
     <p class="muted" style="margin-bottom:10px">A player's style is judged against his group. The rule: PG guard; SG wing when his size (rebounds, blocks and offensive rebounds per 36, 0-100) is 40 or more, else guard; SF wing; PF and C big. Choose a group here to change it.</p>
     <div class="toolbar mt-toolbar"><div class="search-wrap"><span class="icon"><svg class="ic"><use href="#i-search"/></svg></span><input type="text" id="stSearch" placeholder="Search players..." value="${(settingsState.styleQ || '').replace(/"/g, '&quot;')}" oninput="settingsState.styleQ=this.value;refreshStyles()" aria-label="Search players"></div>
-      <div class="seg">${[['close', 'Close calls'], ['chosen', 'Chosen by you'], ['all', 'All']].map(([k, l]) => `<button class="${show === k ? 'active' : ''}" onclick="settingsState.styleShow='${k}';refreshStyles()">${l}</button>`).join('')}</div></div>
+      <div class="seg">${[['close', 'Close calls'], ['chosen', 'Chosen by you'], ['all', 'All']].map(([k, l]) => `<button class="${show === k ? 'active' : ''}" onclick="settingsState.styleShow='${k}';refreshStyles()">${l}</button>`).join('')}</div>
+      <div class="seg st-pos">${[['', 'All'], ...['PG', 'SG', 'SF', 'PF', 'C'].map(x => [x, x])].map(([k, l]) => `<button class="${(settingsState.stylePos || '') === k ? 'active' : ''}" onclick="settingsState.stylePos='${k}';refreshStyles()">${l}</button>`).join('')}</div></div>
     <div class="mt-list">${rows.map(({ p, auto, size, close }) => { const pick = d[p.Player] || '';
       return `<div class="mt-row${close ? ' is-close' : ''}"><div class="mt-who"><span>${nameLink(p.Player)} ${posBadge(p.Position)}${close ? ' <span class="mt-close">Close call</span>' : ''}</span>
         <small class="muted">${pick ? `Chosen by you · rule: ${nm(auto)}` : `${nm(auto)}${size !== null ? ` · size ${Math.round(size)}` : ''}`} · ${playerStyle(p).join(' · ') || '—'}</small></div>

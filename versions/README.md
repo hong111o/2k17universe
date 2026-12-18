@@ -10,7 +10,6 @@ they are still in the git history if ever needed.
 |---|---|---|
 | `v20.html` | v20: phone app, custom icon, locked table headers | player pages, compare v2, draft, legacy ranking, search, data check |
 | `v22.html` | v22: player pages, compare v2, draft, simple legacy formula, search, data check | points-system legacy formula |
-| `v53.3.html` | v53.3: Record Book without the subtitle line | Data Check skips stats not recorded in early eras, ABA/NBL years |
 | `v53.4.html` | v53.4: Data Check skips stats not recorded in early eras, ABA/NBL years | Cards: the card game's collection |
 | `v54.html` | v54: Cards, the card game's collection | Similar Players matched by playing style |
 | `v54.1.html` | v54.1: Similar Players matched by playing style | Images kept on the phone across releases |
@@ -20,6 +19,7 @@ they are still in the git history if ever needed.
 | `v55.html` | v55: play-style labels, active players' averages and leaderboards | Active players' production estimated in Legacy |
 | `v55.1.html` | v55.1: active players' production estimated in Legacy | Style filter, active list cards with averages, percentile fix, 400-game minimum for per-game badges |
 | `v55.2.html` | v55.2: style filter, active list cards with averages, 400-game minimum for per-game badges | Play Styles page, style groups chosen in Settings, two-row player cards |
+| `v56.html` | v56: Play Styles page, style groups chosen in Settings, two-row player cards | Position buttons in Settings → Play Styles |
 
 Numbering: from v53.3 on, a big release (new page, new feature, page rebuilt) gets the next whole number and a small one adds a decimal.
 v119 was renamed v53.2: v20 plus the 33 big releases since, and two small ones. Older backups keep their old names.
