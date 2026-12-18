@@ -245,6 +245,8 @@ function legacy(p) {
   return cached('legacy|' + p.Player, () => {
     const w = legacyWeights(), ctx = legacyContext();
     const n = k => { const v = getNum(p[k]); return v === -Infinity ? 0 : Math.round(v); };
+    // Active players have no totals yet: estimate them as career average x games played
+    const tot = k => { const v = getNum(p[k]); if (v !== -Infinity) return Math.round(v); const pg = perGame(p, k), gp = getNum(p.GP); return pg !== null && gp > 0 ? Math.round(pg * gp) : 0; };
     const roty = isRoty(p);
     const rookieTeam = String(p.RookieTeam ?? p['Rookie Team'] ?? '').trim();
     const teamPicks = [...Array(n('1st Team')).fill(w.allNba1), ...Array(n('2nd Team')).fill(w.allNba2), ...Array(n('3rd Team')).fill(w.allNba3),
@@ -270,7 +272,7 @@ function legacy(p) {
       dpoy: decayedPoints(w.dpoy, n('DPOY'), w.dpoyStep, w.dpoyFloor),
       statTitles: ['ptsTitle', 'rebTitle', 'astTitle', 'stlTitle', 'blkTitle'].reduce((a, k) => a + decayedPoints(w[k], t[k] || 0, w.titleStep, w.titleFloor), 0),
       other: (roty ? w.roy : 0) + decayedPoints(w.smoy, awardCount(p, /6th Man\s*\((\d+)\)/i), w.otherStep, w.otherFloor) + decayedPoints(w.mip, awardCount(p, /MIP\s*\((\d+)\)/i), w.otherStep, w.otherFloor),
-      production: (n('PTS') * w.pts1000 + (n('REB') + n('AST') + n('STL') + n('BLK')) * w.other1000) / 1000,
+      production: (tot('PTS') * w.pts1000 + (tot('REB') + tot('AST') + tot('STL') + tot('BLK')) * w.other1000) / 1000,
     };
     // Awards-vs-stats slider: 50/50 keeps the formula as set; each side scales 0x to 2x
     const r = legacyRatio() / 100;
