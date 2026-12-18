@@ -990,7 +990,7 @@ function renderCurrent() {
       <td>${[...new Set(teams)].map(t=>`<span class="team-tag">${teamLink(t)}</span>`).join(' ')}</td>
     </tr>`;
   }).join('');
-  document.getElementById('curCards').innerHTML = curSlice.map(p => playerCard(p, null, 'total', true)).join('');
+  document.getElementById('curCards').innerHTML = curSlice.map(p => playerCard(p, null, 'avg', true)).join('');
   renderPag('curPag', filtered.length, perPage, page, 'goCurPage');
 }
 function goCurPage(p) { curState.page = p; renderCurrent(); }

@@ -218,10 +218,11 @@ function populatePlayerFilters() {
 // position sheets are matched to the player's full row so teams, draft and honors are known.
 function playerMatchesFilters(row, prefix = 'player') {
   const v = k => document.getElementById(prefix + k + 'Filter')?.value;
-  const team = v('Team'), dec = v('Decade'), draft = v('Draft'), honor = v('Honor');
-  if (!team && !dec && !draft && !honor) return true;
+  const team = v('Team'), dec = v('Decade'), draft = v('Draft'), honor = v('Honor'), style = v('Style');
+  if (!team && !dec && !draft && !honor && !style) return true;
   const p = (prefix === 'top20' || prefix === 'pos') ? (resolvePlayer(row.Player) || row) : row;
   if (team && !playerTeams(p).includes(team)) return false;
+  if (style && !playerStyle(p).includes(style)) return false;
   if (dec) { const sp = careerSpan(p.Season), d = Number(dec); if (!sp || sp[0] - 1 > d + 9 || sp[1] - 1 < d) return false; }
   if (draft) { const d = draftInfo(p); if (!d || (draft === 'undrafted' ? d.kind !== 'undrafted' : d.year !== Number(draft))) return false; }
   if (honor) {

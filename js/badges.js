@@ -9,7 +9,8 @@ const BADGE_GROUPS = ['Scoring', 'Shooting', 'Rebounding', 'Playmaking', 'Defens
 
 // Small helpers: a career number, a per-game average, a share
 const bN = (p, k) => { const v = getNum(p[k]); return v === -Infinity || isNaN(v) ? null : v; };
-const bPG = (p, k) => { const v = perGame(p, k); return v === null || isNaN(v) ? null : v; };
+// Per-game badges need 400+ games, the same rule as the per-game leaders
+const bPG = (p, k) => { if ((bN(p, 'GP') ?? 0) < RANK_MIN_GP) return null; const v = perGame(p, k); return v === null || isNaN(v) ? null : v; };
 const bFmt = v => v >= 1000 ? Math.round(v).toLocaleString() : String(Math.round(v * 10) / 10);
 const bPct = v => (Math.round(v * 10) / 10) + '%';
 

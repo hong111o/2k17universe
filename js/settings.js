@@ -357,9 +357,10 @@ function playerCard(row, rank, mode, active) {
   const stat = (key, label) => { const v = fmtStatVal(row, key, mode); return v === '-' ? '' : `<span><b>${v}</b> ${label}</span>`; };
   const honors = [[row.Champions,'title'],[row.MVP,'MVP'],[row.FMVP,'Finals MVP'],[row['All Stars'],'All-Star'],[row.DPOY,'DPOY']]
     .filter(([v]) => getNum(v) > 0).map(([v, l]) => `${v} ${l}${v > 1 && !/MVP|DPOY/.test(l) ? 's' : ''}`);
-  const statsLine = active
+  // Active players: career averages once the sheet has them, else seasons and honors
+  const statsLine = active && !hasAvg(row)
     ? `<span><b>${row.Exp || '—'}</b> seasons</span><span><b>${row['All NBA Team'] || 0}</b> All-NBA</span><span><b>${row['Finals App'] || 0}</b> Finals</span>`
-    : stat('PTS', mode === 'avg' ? 'PPG' : 'PTS') + stat('REB', mode === 'avg' ? 'RPG' : 'REB') + stat('AST', mode === 'avg' ? 'APG' : 'AST') + `<span><b>${numFmt(row.GP)}</b> GP</span>`;
+    : stat('PTS', mode === 'avg' || active ? 'PPG' : 'PTS') + stat('REB', mode === 'avg' || active ? 'RPG' : 'REB') + stat('AST', mode === 'avg' || active ? 'APG' : 'AST') + `<span><b>${numFmt(row.GP)}</b> GP</span>`;
   return `<div class="pcard" role="button" tabindex="0" onclick="openPlayerModal('${jsArg(row.Player)}')" onkeydown="if(event.key==='Enter')this.click()">
     ${rank != null ? `<div class="pc-rank">${rank}</div>` : ''}
     <div class="pc-body">

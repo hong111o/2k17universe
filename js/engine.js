@@ -154,7 +154,8 @@ const PCT_METRICS = [
 function percentile(metric, p, pool) {
   const v = metric.get(p);
   if (v === null || v === undefined || isNaN(v)) return null;
-  const vals = pool.map(metric.get).filter(x => x !== null && x !== undefined && !isNaN(x));
+  // An active player is not in the retired pool: count him in so the scale still runs 0-100
+  const vals = (pool.includes(p) ? pool : [...pool, p]).map(metric.get).filter(x => x !== null && x !== undefined && !isNaN(x));
   if (vals.length < 2) return null;
   const below = vals.filter(x => x < v).length, same = vals.filter(x => x === v).length;
   return Math.round(100 * (below + (same - 1) / 2) / (vals.length - 1));
