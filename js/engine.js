@@ -13,6 +13,11 @@ const POS_NAMES = { PG: 'Point Guard', SG: 'Shooting Guard', SF: 'Small Forward'
 const careerPlayers = () => DB.allPlayers.filter(p => p.Player);
 const everyPlayer = () => cached('everyPlayer', () => [...DB.allPlayers, ...DB.currentPlayers].filter(p => p.Player));
 const isActive = p => DB.currentPlayers.includes(p);
+// Active players have career averages (no totals until they retire)
+const hasAvg = p => perGame(p, 'PTS') !== null;
+// Per-game leaders and ranks also count active players with 400+ games (their averages are kept up to date)
+const avgPool = () => cached('avgPool', () => [...careerPlayers(), ...DB.currentPlayers.filter(x => x.Player && hasAvg(x))]);
+const avgKey = key => /^pg|^advstocks$/.test(key);
 // Rookie of the Year: NBA History's ROTY column gives the season; All Players only marks "o"
 const rotyByPlayer = () => cached('rotyByPlayer', () => {
   const m = {};
@@ -66,14 +71,17 @@ const ADV_DEFS = [
   { key: 'eff',    label: 'Efficiency',      fmt: v => v.toFixed(1), how: 'Per game: points + rebounds + assists + steals + blocks − missed field goals − missed free throws − turnovers. Not shown for careers that started before 1973-74.' },
   { key: 'ts',     label: 'True Shooting', fmt: v => (v * 100).toFixed(1) + '%', how: 'Points ÷ (2 × (FGA + 0.44 × FTA)): scoring efficiency counting 3s and free throws' },
   { key: 'efg',    label: 'Effective FG',  fmt: v => (v * 100).toFixed(1) + '%', how: '(FGM + 0.5 × 3PM) ÷ FGA: field goals with 3s worth 1.5' },
-  { key: 'par3',   label: '3PA Rate', fmt: v => (v * 100).toFixed(1) + '%', how: 'Share of shots taken from three: 3PA ÷ FGA' },
+  { key: 'stocks', label: 'Stocks', fmt: v => v.toFixed(1), how: 'Stocks: steals plus blocks per game' },
   { key: 'astr',   label: 'Assist Ratio', fmt: v => (v * 100).toFixed(1) + '%', how: 'Share of his plays ending in an assist: AST ÷ (FGA + 0.44 × FTA + AST + TO). Not shown for careers before 1977-78 (turnovers not recorded)' },
   { key: 'astTo',  label: 'Ast / TO', fmt: v => v.toFixed(2), how: 'Assists per game ÷ turnovers per game' },
   { key: 'tovp',   label: 'Turnover %', low: true, fmt: v => (v * 100).toFixed(1) + '%', how: 'Share of his plays ending in a turnover: TO ÷ (FGA + 0.44 × FTA + TO). Lower is better' },
   { key: 'ftr',    label: 'FT Rate', fmt: v => (v * 100).toFixed(1) + '%', how: 'Free-throw attempts per shot: FTA ÷ FGA' },
-  { key: 'stocks', label: 'Stocks', fmt: v => v.toFixed(1), how: 'Stocks: steals plus blocks per game' },
+  { key: 'par3',   label: '3PA Rate', fmt: v => (v * 100).toFixed(1) + '%', how: 'Share of shots taken from three: 3PA ÷ FGA' },
   { key: 'dd2r',   label: 'Dbl-Dbl Rate', fmt: v => (v * 100).toFixed(1) + '%', how: 'Share of games with a double-double: DD2 ÷ GP' },
 ];
+// Active players: only what career averages allow
+const ADV_ACTIVE = ['pts36', 'reb36', 'ast36', 'stocks', 'astTo', 'orebp'];
+const ADV_OREB = { key: 'orebp', label: 'Off. Reb %', fmt: v => (v * 100).toFixed(1) + '%', how: 'Share of his rebounds on offense: OREB ÷ REB' };
 // All-time rank of a career number among careers of 400+ games (3P% also needs 250+ attempts);
 // only the top 20 get a tag. Game Score / Efficiency already leave out careers before 1973-74.
 const RANK_MIN_GP = 400, RANK_TOP = 20;
@@ -81,7 +89,7 @@ const RANK_MIN_GP = 400, RANK_TOP = 20;
 const PCT_MIN = { 'FG%': ['FGM', 2000], '3P%': ['3PM', 250], 'FT%': ['FTM', 1200] };
 function qualifies(x, key) { if (getNum(x.GP) < RANK_MIN_GP) return false; const m = PCT_MIN[key]; return !m || getNum(x[m[0]]) >= m[1]; }
 function careerRank(p, key, get) {
-  const list = cached('crank|' + key, () => careerPlayers().filter(x => qualifies(x, key))
+  const list = cached('crank|' + key, () => (avgKey(key) ? avgPool() : careerPlayers()).filter(x => qualifies(x, key))
     .map(x => ({ x, v: get(x) })).filter(o => o.v !== null && o.v !== undefined && isFinite(o.v)).sort((a, b) => b.v - a.v));
   const me = list.find(o => o.x === p); if (!me) return null;
   const rk = list.filter(o => o.v > me.v).length + 1; return rk <= RANK_TOP ? rk : null;
@@ -106,6 +114,7 @@ function advStats(p) {
       par3: n('3PA') !== null && fga ? n('3PA') / fga : null,
       ftr: fta !== null && fga ? fta / fga : null,
       dd2r: div(n('DD2'), n('GP')),
+      orebp: (() => { const o = n('Avg OREB'), r = pg('REB'), sp = careerSpan(p.Season); return o === null || !r || (sp && sp[0] < 1974) ? null : o / r; })(),
       // Usage and turnover share need turnovers, recorded from 1977-78 on
       ...(() => { const sp = careerSpan(p.Season), to = n('TO'), min = n('MIN');
         if (!sp || sp[0] < 1978 || to === null || fga === null || fta === null) return { usg: null, tovp: null, astr: null };
@@ -344,7 +353,7 @@ const SIM_KEYS = [
   { w: 1, from: 0, f: p => simStyle(p).ftr }, { w: 1, from: 0, f: p => simStyle(p).ts },
   // Finer style: share of boards on offense, ball security, triple/double-double habit, shooting touch, role
   { w: 0.6, from: 1974, f: p => { const o = simPct(p, 'Avg OREB'), r = perGame(p, 'REB'); return o === null || !r ? null : o / r; } },
-  { w: 0.6, from: 1978, f: p => { const a = simTot(p, 'AST'), t = simTot(p, 'TO'); return a === null || !t ? null : a / t; } },
+  { w: 0.6, from: 1978, f: p => { const a = perGame(p, 'AST'), t = perGame(p, 'TO'); return a === null || !t ? null : a / t; } },
   { w: 0.6, from: 0, f: p => simPerGP(p, 'TD3') }, { w: 0.6, from: 0, f: p => simPerGP(p, 'DD2') },
   { w: 0.6, from: 1980, f: p => (simStyle(p).tpr || 0) >= 0.05 ? simPct(p, '3P%') : null },
   { w: 0.6, from: 0, f: p => simPct(p, 'FT%') }, { w: 0.4, from: 1952, f: p => perGame(p, 'MIN') },
@@ -355,7 +364,7 @@ function simVector(p) {
 }
 function similarPlayers(p, count) {
   const pool = careerPlayers();
-  if (!pool.includes(p)) return [];
+  if (!pool.includes(p) && !hasAvg(p)) return [];
   const stats = cached('simStats', () => SIM_KEYS.map((k, i) => {
     const vals = pool.map(x => simVector(x)[i]).filter(v => v !== null);
     const mean = vals.reduce((a, b) => a + b, 0) / vals.length;
@@ -626,4 +635,48 @@ function renderHof() {
     <p class="muted hof-how">${hofState.tab === 'in' ? `Inducted: a Legacy score of ${HOF_BAR}+, or an MVP, a Finals MVP or 10+ All-Star selections. Class = the season after the last one.`
       : `Chance: points per season so far, carried to a ${HOF_CAREER}-season career at 60%, compared with the ${HOF_BAR} bar. 100% = already qualifies.`}</p>`;
   if (pos) { const s = document.getElementById('hofSearch'); s.focus(); s.setSelectionRange(s.value.length, s.value.length); }
+}
+
+// Playing style: plain scouting terms (never a badge name). Each signal is a percentile among
+// retired players of the same group: guards (PG, SG), wings (SF), bigs (PF, C). Usage and
+// assist ratio fall back to per-36 points and assists where turnovers or attempts are missing.
+const STYLE_GROUP = { PG: 'G', SG: 'G', SF: 'W', PF: 'B', C: 'B' };
+const STYLE_SIG = {
+  usg: p => advStats(p).usg, pts: p => advStats(p).pts36, astr: p => advStats(p).astr, ast: p => advStats(p).ast36,
+  three: p => advStats(p).par3, ftr: p => advStats(p).ftr, reb: p => advStats(p).reb36, oreb: p => advStats(p).orebp,
+  blk: p => { const b = perGame(p, 'BLK'), m = perGame(p, 'MIN'), sp = careerSpan(p.Season); return b === null || !m || (sp && sp[0] < 1974) ? null : b * 36 / m; },
+  stl: p => { const v = perGame(p, 'STL'), m = perGame(p, 'MIN'), sp = careerSpan(p.Season); return v === null || !m || (sp && sp[0] < 1974) ? null : v * 36 / m; },
+};
+function styleSignals(p) {
+  return cached('style|' + p.Player, () => {
+    const g = STYLE_GROUP[p.Position]; if (!g || !hasAvg(p)) return null;
+    const pool = cached('stylePool|' + g, () => careerPlayers().filter(x => STYLE_GROUP[x.Position] === g));
+    const pct = k => { const v = STYLE_SIG[k](p); if (v === null || v === undefined || isNaN(v)) return null;
+      const vals = cached('styleVals|' + g + k, () => pool.map(STYLE_SIG[k]).filter(x => x !== null && x !== undefined && !isNaN(x)));
+      return vals.length < 10 ? null : (vals.filter(x => x < v).length + vals.filter(x => x === v).length / 2) / vals.length * 100; };
+    const o = {}; Object.keys(STYLE_SIG).forEach(k => o[k] = pct(k));
+    const both = (a, b) => a !== null && b !== null ? (a + b) / 2 : a ?? b;
+    o.scr = both(o.usg, o.pts); o.pass = both(o.astr, o.ast); o.def = o.stl !== null && o.blk !== null ? (o.stl + o.blk) / 2 : null;
+    o.glass = o.reb !== null ? (o.oreb !== null ? (o.reb * 2 + o.oreb) / 3 : o.reb) : null;
+    return { g, o };
+  });
+}
+// Each style: its signals (averaged) and the conditions it needs
+const STYLES = {
+  G: [['Scoring Guard', o => [o.scr], o => o.pass < 65], ['Pass-First Guard', o => [o.pass], o => o.scr < 65],
+      ['Combo Guard', o => [o.scr, o.pass], o => o.scr >= 55 && o.pass >= 55], ['Long-Range Guard', o => [o.three]],
+      ['Defensive Guard', o => [o.stl], o => o.scr < 55]],
+  W: [['Scoring Wing', o => [o.scr]], ['Long-Range Wing', o => [o.three]], ['Slashing Wing', o => [o.ftr], o => o.three === null || o.three < 50],
+      ['Playmaking Wing', o => [o.pass]], ['Two-Way Wing', o => [o.def, o.scr], o => o.def >= 65 && o.scr >= 45]],
+  B: [['Interior Big', o => [o.scr, o.ftr], o => o.three === null || o.three < 45], ['Stretch Big', o => [o.three]],
+      ['Rebounding Big', o => [o.glass]], ['Rim-Protecting Big', o => [o.blk]], ['Playmaking Big', o => [o.pass]]],
+};
+function playerStyle(p) {
+  const s = styleSignals(p); if (!s) return [];
+  const ranked = STYLES[s.g].map(([name, sig, need]) => { const v = sig(s.o); if (v.some(x => x === null || x === undefined)) return null;
+    if (need && !need(s.o)) return null; return { name, score: v.reduce((a, b) => a + b, 0) / v.length }; })
+    .filter(Boolean).sort((a, b) => b.score - a.score);
+  if (!ranked.length) return [];
+  // A second style only when it is clearly part of his game too
+  return [ranked[0].name, ...(ranked[1] && ranked[1].score >= 70 ? [ranked[1].name] : [])];
 }

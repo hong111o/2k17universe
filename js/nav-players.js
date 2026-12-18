@@ -133,7 +133,7 @@ function renderStatLeaders() {
   if (statLeaderMode === 'total') return buildRecordTabs('stat', DB.allTimeStats,
     {PTS:'Points', REB:'Rebounds', AST:'Assists', STL:'Steals', BLK:'Blocks', GP:'Games', MIN:'Minutes', FGM:'Field Goals', FTM:'Free Throws', '3PM':'3-Pointers', DD2:'Double-Doubles', TD3:'Triple-Doubles', TO:'Turnovers'}, ['bar-fill-pts']);
   const num = k => x => { const v = getNum(x[k]); return v === -Infinity ? null : v; };
-  const board = (name, key, get, fmt) => ({ name, entries: careerPlayers().filter(x => qualifies(x, key)).map(x => ({ x, v: get(x) }))
+  const board = (name, key, get, fmt) => ({ name, entries: (avgKey(key) ? avgPool() : careerPlayers()).filter(x => qualifies(x, key)).map(x => ({ x, v: get(x) }))
     .filter(o => o.v !== null && o.v !== undefined && isFinite(o.v)).sort((a, b) => b.v - a.v).slice(0, 20).map(o => ({ player: o.x.Player, value: fmt(o.v) })) });
   const one = v => v.toFixed(1), pct = v => v.toFixed(1) + '%';
   buildRecordTabs('stat', [

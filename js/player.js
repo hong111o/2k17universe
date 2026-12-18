@@ -163,7 +163,7 @@ function renderPlayerPage() {
   const p = playerState.p;
   if (!p) return;
   const active = isActive(p);
-  const hasStats = careerPlayers().includes(p);
+  const hasStats = careerPlayers().includes(p), avgOnly = !hasStats && hasAvg(p);
   const n = k => { const v = getNum(p[k]); return v === -Infinity ? 0 : v; };
   const one = v => v === null ? '—' : v.toFixed(1);
   const span = careerSpan(p.Season);
@@ -215,9 +215,9 @@ function renderPlayerPage() {
 
   // Percentile bars
   let pctHtml = '';
-  if (hasStats) {
+  if (hasStats || avgOnly) {
     const pool = playerState.pool === 'pos' ? careerPlayers().filter(x => x.Position === p.Position) : careerPlayers();
-    const rows = PCT_METRICS.map(m => ({ m, v: m.get(p), pct: percentile(m, p, pool) })).filter(r => r.pct !== null);
+    const rows = PCT_METRICS.filter(m => !(avgOnly && m.key === 'GP')).map(m => ({ m, v: m.get(p), pct: percentile(m, p, pool) })).filter(r => r.pct !== null);
     pctHtml = `<div class="chart-card"><div class="card-head"><div class="chart-title">${icon('chart')} Percentile Ranks</div>
       <div class="seg"><button class="${playerState.pool === 'all' ? 'active' : ''}" onclick="setPctPool('all')">All players</button><button class="${playerState.pool === 'pos' ? 'active' : ''}" onclick="setPctPool('pos')">${p.Position}s</button></div></div>
       <div class="pct-list">${rows.map(r => `<div class="pct-row"><span class="pct-label">${r.m.label}</span>
@@ -225,11 +225,11 @@ function renderPlayerPage() {
         <span class="pct-num">${r.pct}</span><span class="pct-val">${r.m.fmt(r.v)}</span></div>`).join('')}</div></div>`;
   }
 
-  // Advanced stats
-  if (hasStats) {
-    const adv = advStats(p);
+  // Advanced stats (active players: only what career averages allow)
+  if (hasStats || avgOnly) {
+    const adv = advStats(p), defs = avgOnly ? ADV_ACTIVE.map(k => ADV_DEFS.find(d => d.key === k) || ADV_OREB) : ADV_DEFS;
     C.adv = (`<div class="chart-card"><div class="chart-title">${icon('line')} Advanced Stats</div>
-      <div class="adv-grid">${ADV_DEFS.map(d => `<div class="adv stat-box" title="${d.how}"><b>${adv[d.key] === null ? '—' : d.fmt(adv[d.key])}</b><span>${d.label}</span>${rankTag(adv[d.key] === null ? null : careerRank(p, 'adv' + d.key, x => { const v = advStats(x)[d.key]; return v === null ? null : d.low ? -v : v; }))}</div>`).join('')}</div>${pointsMixHtml(adv.mix)}</div>`);
+      <div class="adv-grid">${defs.map(d => `<div class="adv stat-box" title="${d.how}"><b>${adv[d.key] === null ? '—' : d.fmt(adv[d.key])}</b><span>${d.label}</span>${rankTag(adv[d.key] === null ? null : careerRank(p, 'adv' + d.key, x => { const v = advStats(x)[d.key]; return v === null ? null : d.low ? -v : v; }))}</div>`).join('')}</div>${pointsMixHtml(adv.mix)}</div>`);
   }
 
   // Team journey
@@ -300,18 +300,18 @@ function renderPlayerPage() {
   const badgesHtml = playerBadgesHtml(p);
   if (badgesHtml) C.badges = (badgesHtml);
 
-  // Career numbers
-  if (hasStats) {
+  // Career numbers (active players: per game only, totals come when they retire)
+  if (hasStats || avgOnly) {
     const avg = k => { const v = perGame(p, k); return v === null ? '—' : v.toFixed(1); };
     C.stats = (`<div class="chart-card"><div class="chart-title">${icon('list')} Career Stats</div>
       <div class="modal-section-title" style="border:0;margin:0 0 6px;padding:0;font-size:13px;color:var(--ink-3)">Per game</div>
       <div class="stat-grid">${[['PPG',avg('PTS')],['RPG',avg('REB')],['APG',avg('AST')],['SPG',avg('STL')],['BPG',avg('BLK')],['MPG',avg('MIN')],['FG%',pctFmt(p['FG%'])],['3P%',pctFmt(p['3P%'])],['FT%',pctFmt(p['FT%'])],['TOV',avg('TO')]].map(([l,v])=>{ const k = { PPG: 'PTS', RPG: 'REB', APG: 'AST', SPG: 'STL', BPG: 'BLK', MPG: 'MIN' }[l], pk = { 'FG%': 'FG%', '3P%': '3P%', 'FT%': 'FT%' }[l];
         const rk = k ? careerRank(p, 'pg' + k, x => perGame(x, k)) : pk ? careerRank(p, pk, x => { const v = getNum(x[pk]); return v === -Infinity ? null : v; }) : null;
         return `<div class="stat-box avg-box"><div class="sv">${v}</div><div class="sl">${l}</div>${rankTag(rk)}</div>`; }).join('')}</div>
-      <div class="modal-section-title" style="border:0;margin:16px 0 6px;padding:0;font-size:13px;color:var(--ink-3)">Totals</div>
+${avgOnly ? '</div>' : `      <div class="modal-section-title" style="border:0;margin:16px 0 6px;padding:0;font-size:13px;color:var(--ink-3)">Totals</div>
       <div class="stat-grid">${[['Points',numFmt(p.PTS),'PTS'],['Rebounds',numFmt(p.REB),'REB'],['Assists',numFmt(p.AST),'AST'],['Steals',numFmt(p.STL),'STL'],['Blocks',numFmt(p.BLK),'BLK'],['Minutes',numFmt(p.MIN),'MIN'],['Games',numFmt(p.GP),'GP'],['Double-Dbl',numFmt(p.DD2),'DD2'],['Triple-Dbl',numFmt(p.TD3),'TD3'],['FGM / FGA',`${numFmt(p.FGM)} / ${numFmt(p.FGA)}`,'FGM'],['3PM / 3PA',`${numFmt(p['3PM'])} / ${numFmt(p['3PA'])}`,'3PM'],['FTM / FTA',`${numFmt(p.FTM)} / ${numFmt(p.FTA)}`,'FTM']].map(([l,v,k])=>{
         const r = ranks.find(x => x.key === k);
-        return `<div class="stat-box${String(v).includes('/') ? ' wide' : ''}"><div class="sv">${v}</div><div class="sl">${l}</div>${rankTag(r ? r.rank : null)}</div>`; }).join('')}</div></div>`);
+        return `<div class="stat-box${String(v).includes('/') ? ' wide' : ''}"><div class="sv">${v}</div><div class="sl">${l}</div>${rankTag(r ? r.rank : null)}</div>`; }).join('')}</div></div>`}`);
   } else {
     C.stats = (`<div class="chart-card"><p class="muted">Career stats appear once the player retires and is added to your All Players sheet. Active players are tracked by awards in the Current Player sheet.</p></div>`);
   }
@@ -328,7 +328,7 @@ function renderPlayerPage() {
   // Similar players
   const sim = similarPlayers(p, 5);
   if (sim.length) C.similar = (`<div class="chart-card"><div class="chart-title">${icon('people')} Similar Players</div>
-    <div class="sim-me"><b>${p.Player}</b><div class="sim-line">${one(perGame(p, 'PTS'))} PPG · ${one(perGame(p, 'REB'))} RPG · ${one(perGame(p, 'AST'))} APG</div><div class="sim-line">${simLine(p)}</div></div>
+    <div class="sim-me"><b>${p.Player}</b><div class="sim-line">${one(perGame(p, 'PTS'))} PPG · ${one(perGame(p, 'REB'))} RPG · ${one(perGame(p, 'AST'))} APG</div>${Object.values(simStyle(p)).some(v => v !== null) ? `<div class="sim-line">${simLine(p)}</div>` : ''}</div>
     <div class="sim-grid">${sim.map(sp => `<div class="sim" role="button" tabindex="0" onclick="openPlayerModal('${jsArg(sp.p.Player)}')" onkeydown="if(event.key==='Enter')this.click()">
       <div class="sim-match">${sp.match}%</div><div class="sim-name">${sp.p.Player} ${posBadge(sp.p.Position)}</div>
       <div class="sim-line">${one(perGame(sp.p, 'PTS'))} PPG · ${one(perGame(sp.p, 'REB'))} RPG · ${one(perGame(sp.p, 'AST'))} APG</div>
@@ -374,7 +374,7 @@ function playerHeroHtml(p) {
   }).join('');
   // Rows: per-game stats, his three biggest awards, his rankings
   const one = v => v === null || v === undefined || isNaN(v) ? '—' : v.toFixed(1);
-  const statRow = hasStats ? [['PPG', 'PTS'], ['RPG', 'REB'], ['APG', 'AST'], ['SPG', 'STL'], ['BPG', 'BLK']].map(([l, k]) => `<span><b>${one(perGame(p, k))}</b> ${l}</span>`).join('')
+  const statRow = hasStats || hasAvg(p) ? [['PPG', 'PTS'], ['RPG', 'REB'], ['APG', 'AST'], ['SPG', 'STL'], ['BPG', 'BLK']].map(([l, k]) => `<span><b>${one(perGame(p, k))}</b> ${l}</span>`).join('')
     // Active players have no career stats yet: seasons, teams, then the first three of the rest he has (skipping the awards row), badges last
     : null;
   // Up to four awards, in this order: MVP, titles, FMVP, DPOY, All-NBA, All-Defensive, All-Star, then ROTY, MIP, 6th Man
@@ -404,6 +404,7 @@ function playerHeroHtml(p) {
     <div class="pl-top">
       <div class="tm-kicker pl-kicker">${kicker}</div>
       <h1 class="tm-name pl-name">${p.Player}</h1>
+      ${(() => { const st = playerStyle(p); return st.length ? `<div class="pl-style">${st.join(' · ')}</div>` : ''; })()}
       ${(() => { const eras = playerDecades(p).filter(x => x.era); return eras.length ? `<div class="pl-era">${icon('crown')} Face of an Era <span>· ${eras.map(x => x.decade).join(' & ')}</span></div>` : ''; })()}
       ${(() => { const h = hofStatus(p); return h.in ? `<div class="pl-era pl-hof">${icon('medal')} Hall of Fame <span>· ${h.cls ? `Class of ${h.cls}` : 'Inducted'}</span></div>`
         : h.active ? `<div class="pl-era pl-hof">${icon('medal')} Hall of Fame <span>· ${h.chance}%</span></div>` : ''; })()}

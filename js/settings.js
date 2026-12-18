@@ -49,6 +49,10 @@ function runDataCheck() {
     for (let i = 1; i <= 11; i++) { const k = i === 1 ? 'Team' : 'Team' + i, v = r[k]; if (v && !TEAM_NAMES[v]) add('warn', 'All Players', cellOf(r, k), `${r.Player}: team code "${v}" isn't recognized${TEAM_NAMES[String(v).toUpperCase()] ? ` (did you mean ${String(v).toUpperCase()}?)` : ''}.`); }
     if (r.Draft && !/^\d{2}(Rnd\dPick\d+|Territorial|Undrafted|Rnd\d \(ABA\))$/.test(String(r.Draft))) add('info', 'All Players', cellOf(r, 'Draft'), `${r.Player}: draft code "${r.Draft}" is unusual; read as ${draftLabel(draftInfo(r))}.`);
   });
+  // Current Player: All NBA Team must be 1st + 2nd + 3rd (a column formula can slip when columns are added)
+  (DB.currentPlayers || []).forEach(r => { if (!r.Player) return;
+    const sum = ['1st Team','2nd Team','3rd Team'].reduce((a, k) => a + (num(r, k) || 0), 0), all = num(r, 'All NBA Team');
+    if (all !== null && Math.abs(all - sum) > 0.01) add('error', 'Current Player', cellOf(r, 'All NBA Team', DB.currentPlayers.headers), `${r.Player}: All NBA Team is ${Math.round(all * 10) / 10}, but 1st + 2nd + 3rd = ${sum}.`); });
   // Red team cells (title teams) must agree with Champions
   if (DB.hasTitleColors) [['All Players', DB.allPlayers], ['Current Player', DB.currentPlayers]].forEach(([sheet, list]) => (list || []).forEach(r => {
     if (!r._titleStints || !r.Player) return;

@@ -1728,3 +1728,7 @@ body.cg-open .bd-tip{z-index:700;}
 .pmix-head em.pm-two,.pmix-head em.pm-three,.pmix-head em.pm-ft{background:none;}
 .pmix-head em.pm-two i{background:var(--link);} .pmix-head em.pm-three i{background:var(--brand-accent);} .pmix-head em.pm-ft i{background:var(--ink-3);}
 @media (max-width:640px){.pmix{margin-top:6px;padding:8px;} .pmix-head span{gap:8px;font-size:11px;}}
+
+/* Playing style under the player's name: plain text, never a badge look */
+.pl-style{margin-top:-8px;margin-bottom:10px;font-size:17px;font-weight:600;color:rgba(255,255,255,.9);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+@media (max-width:640px){.pl-style{font-size:15px;margin-top:-6px;}}
