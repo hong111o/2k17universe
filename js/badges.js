@@ -466,3 +466,19 @@ function renderBadges() {
       <div class="seg stand-seg"><button class="${leg ? '' : 'active'}" onclick="setBadgeRank('all')">Total</button><button class="${leg ? 'active' : ''}" onclick="setBadgeRank('leg')">Legendary</button></div></div>
       ${top.map((x, i) => `<div class="rb-row"><span class="rb-rank">${i + 1}</span><span class="rb-main">${nameLink(x.p.Player)}</span><span class="rb-val">${leg ? x.leg : x.n}</span><span class="rb-sub">${(leg ? [`${x.n} badges`, x.gold && `${x.gold} Gold`] : [x.leg && `${x.leg} Legendary`, x.gold && `${x.gold} Gold`]).filter(Boolean).join(' · ')}</span></div>`).join('') || '<p class="muted">Nobody yet.</p>'}</div></div></div>`;
 }
+
+// Play Styles page: each style and who plays it (main style first, then those for whom it is the second style)
+const styleState = { group: 'G', open: null };
+function renderStylesPage() {
+  const el = document.getElementById('stylesContent'); if (!el) return;
+  const byStyle = cached('styleHolders', () => { const m = {}; everyPlayer().forEach(p => playerStyle(p).forEach((s, i) => { (m[s] = m[s] || [[], []])[i].push(p); }));
+    const lv = p => legacy(p).total; Object.values(m).forEach(h => h.forEach(a => a.sort((x, y) => lv(y) - lv(x)))); return m; });
+  const names = STYLES[styleState.group].map(s => s[0]);
+  const list = (ps, label) => ps.length ? `<div><span class="muted">${label}</span> ${ps.map(p => isActive(p) ? `<span class="st-active">${nameLink(p.Player)}</span>` : nameLink(p.Player)).join(', ')}</div>` : '';
+  el.innerHTML = `<div class="seg dr-tabs bd-groups st-tabs">${[['G', 'Guards'], ['W', 'Wings'], ['B', 'Bigs']].map(([g, l]) => `<button class="${styleState.group === g ? 'active' : ''}" onclick="styleState.group='${g}';styleState.open=null;renderStylesPage()">${l}</button>`).join('')}</div>
+    <div class="st-key"><span class="st-active"><i></i>Active</span></div>
+    <div class="bd-list">${names.map(n => { const h = byStyle[n] || [[], []], open = styleState.open === n;
+      return `<div class="bd-row${open ? ' open' : ''}"><div class="bd-row-head" role="button" tabindex="0" aria-expanded="${open}" onclick="styleState.open=${open ? 'null' : `'${n}'`};renderStylesPage()" onkeydown="if(event.key==='Enter')this.click()">
+        <b class="bd-name">${n}</b><span class="muted bd-group">${STYLE_DESC[n] || ''}</span><span class="bd-total">${h[0].length + h[1].length}</span><span class="bd-caret" aria-hidden="true">${open ? '▴' : '▾'}</span></div>
+        ${open ? `<div class="bd-holders">${list(h[0], 'Main style')}${list(h[1], 'Second style')}${h[0].length + h[1].length ? '' : '<div class="muted">No one yet.</div>'}</div>` : ''}</div>`; }).join('')}</div>`;
+}

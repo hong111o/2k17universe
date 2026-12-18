@@ -611,6 +611,7 @@ label.check input{width:16px;height:16px;accent-color:var(--link);}
 .pc-name{font-weight:700;font-size:16px;color:var(--link);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .pc-meta{font-size:12px;color:var(--ink-3);margin-top:1px;}
 .pc-stats{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:12px;color:var(--ink-3);}
+.pc-stats2{margin-top:4px;}
 .pc-stats b{font-family:var(--font-display);font-size:18px;color:var(--ink);font-variant-numeric:tabular-nums;}
 .pc-honors{margin-top:6px;font-size:12px;font-weight:600;color:var(--champ-ink);}
 .m-sort{display:none;}
@@ -1024,6 +1025,11 @@ button.bd-count:focus-visible{outline:2px solid var(--link);outline-offset:2px;}
 @media (max-width:700px){.bd-groups.dr-tabs{grid-template-columns:repeat(3,1fr);} .bd-groups.dr-tabs button:nth-child(n+4){border-top:1px solid var(--line);}}
 .bd-levels{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
 .bd-level{font-size:12px;} .bd-level em{font-style:normal;color:var(--ink-3);margin-left:2px;}
+.bd-groups.dr-tabs.st-tabs{grid-template-columns:repeat(3,1fr);}
+.st-active .player-link{color:var(--green);}
+.st-key{display:flex;justify-content:flex-end;font-size:12px;margin:-4px 2px 8px;color:var(--ink-3);}
+.st-key i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:6px;vertical-align:1px;}
+.st-key .st-active{color:var(--ink-3);}
 .bd-holders{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);display:grid;gap:8px;font-size:13px;line-height:1.7;}
 button.bd-chip{font-family:var(--font-body);cursor:pointer;}
 button.bd-chip:focus-visible{outline:2px solid var(--link);outline-offset:2px;}

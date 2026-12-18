@@ -219,6 +219,7 @@ function openSettingsView(v) {
   if (v === 'legacy') settingsState.legacyDraft = legacyWeights();
   if (v === 'badges') badgeDraftStart();
   if (v === 'faces') { settingsState.faceDraft = { ...faceOverrides() }; settingsState.faceShow = 'close'; }
+  if (v === 'styles') { settingsState.styleDraft = { ...styleGroupOverrides() }; settingsState.styleQ = ''; settingsState.styleShow = 'close'; }
   if (v === 'mainteams') { settingsState.mainDraft = { ...mainTeamOverrides() }; settingsState.mainQ = ''; settingsState.mainShow = 'tied'; }
   renderSettings(); scrollTo(0, 0);
 }
@@ -245,6 +246,7 @@ function settingsSave() {
   }
   if (settingsState.view === 'badges') badgeDraftSave();
   if (settingsState.view === 'mainteams') writeJSON(MAIN_TEAM_KEY, settingsState.mainDraft || {});
+  if (settingsState.view === 'styles') { writeJSON(STYLE_GROUP_KEY, settingsState.styleDraft || {}); engineCache = {}; filterPlayers(); filterCurrent(); }
   if (settingsState.view === 'faces') { writeJSON(FACE_KEY, settingsState.faceDraft || {}); engineCache = {}; }
   settingsState.dirty = false; renderSettings();
 }
@@ -252,6 +254,7 @@ function settingsDiscard(quiet) {
   if (settingsState.view === 'legacy') settingsState.legacyDraft = legacyWeights();
   if (settingsState.view === 'badges') badgeDraftDiscard();
   if (settingsState.view === 'mainteams') settingsState.mainDraft = { ...mainTeamOverrides() };
+  if (settingsState.view === 'styles') settingsState.styleDraft = { ...styleGroupOverrides() };
   if (settingsState.view === 'faces') settingsState.faceDraft = { ...faceOverrides() };
   settingsState.dirty = false;
   if (!quiet) renderSettings();
@@ -268,6 +271,7 @@ function renderSettings() {
     return;
   }
   if (settingsState.view === 'badges') { el.innerHTML = back('Badges') + badgeSettingsHtml() + saveBarHtml(); return; }
+  if (settingsState.view === 'styles') { el.innerHTML = back('Play Styles') + stylesHtml() + saveBarHtml(); return; }
   if (settingsState.view === 'mainteams') { el.innerHTML = back('Main Teams') + mainTeamsHtml() + saveBarHtml(); return; }
   if (settingsState.view === 'faces') { el.innerHTML = back('Faces of the Franchise') + facesHtml() + saveBarHtml(); return; }
   const res = dataCheckResults;
@@ -281,6 +285,7 @@ function renderSettings() {
       ${link('legacy', 'trophy', 'Legacy Formula', changedW ? `${changedW} value${changedW === 1 ? '' : 's'} changed from the defaults` : 'The points behind the Legacy Ranking')}
       ${link('badges', 'star', 'Badges', `${activeBadges().length} of ${BADGES.length} on · switch on or off, rename, change levels`)}
       ${link('faces', 'star', 'Faces of the Franchise', (() => { const n = Object.keys(faceOverrides()).length; return n ? `${n} chosen by you · the top legend of each team` : 'The top legend of each team'; })())}
+      ${link('styles', 'people', 'Play Styles', (() => { const n = Object.keys(styleGroupOverrides()).length; return n ? `${n} chosen by you · guard, wing or big` : 'Guard, wing or big for each player'; })())}
       ${link('mainteams', 'jersey', 'Main Teams', (() => { const n = Object.keys(mainTeamOverrides()).length; return n ? `${n} chosen by you · the team colour of each player page` : 'The team colour of each player page'; })())}
     </div>
     <div class="chart-card"><div class="card-head"><div class="chart-title">${icon('list')} Data Check</div><button class="card-link" onclick="updateDataCheckDot();renderSettings()">Run again</button></div>
@@ -334,6 +339,36 @@ function setFaceDraft(team, player) {
   if (player) d[team] = player; else delete d[team];
   markSettingsDirty(); refreshFaces();
 }
+// Settings → Play Styles: which group (guard, wing, big) a player's style is judged in
+function stylesHtml() {
+  const d = settingsState.styleDraft || {}, q = (settingsState.styleQ || '').toLowerCase(), show = settingsState.styleShow;
+  const rows = everyPlayer().filter(hasAvg).map(p => ({ p, auto: autoStyleGroup(p), size: sizeIndex(p) }))
+    .map(r => ({ ...r, close: r.p.Position === 'SG' && r.size !== null && Math.abs(r.size - 40) <= 5 }))
+    .filter(r => !q || r.p.Player.toLowerCase().includes(q))
+    .filter(r => show === 'all' || (show === 'close' ? r.close : d[r.p.Player]))
+    .sort((a, b) => a.p.Player.localeCompare(b.p.Player));
+  const nm = g => STYLE_GROUP_NAME[g] || '—';
+  return `<div class="chart-card" id="stylesCard"><div class="chart-title">${icon('people')} Play Styles</div>
+    <p class="muted" style="margin-bottom:10px">A player's style is judged against his group. The rule: PG guard; SG wing when his size (rebounds, blocks and offensive rebounds per 36, 0-100) is 40 or more, else guard; SF wing; PF and C big. Choose a group here to change it.</p>
+    <div class="toolbar mt-toolbar"><div class="search-wrap"><span class="icon"><svg class="ic"><use href="#i-search"/></svg></span><input type="text" id="stSearch" placeholder="Search players..." value="${(settingsState.styleQ || '').replace(/"/g, '&quot;')}" oninput="settingsState.styleQ=this.value;refreshStyles()" aria-label="Search players"></div>
+      <div class="seg">${[['close', 'Close calls'], ['chosen', 'Chosen by you'], ['all', 'All']].map(([k, l]) => `<button class="${show === k ? 'active' : ''}" onclick="settingsState.styleShow='${k}';refreshStyles()">${l}</button>`).join('')}</div></div>
+    <div class="mt-list">${rows.map(({ p, auto, size, close }) => { const pick = d[p.Player] || '';
+      return `<div class="mt-row${close ? ' is-close' : ''}"><div class="mt-who"><span>${nameLink(p.Player)} ${posBadge(p.Position)}${close ? ' <span class="mt-close">Close call</span>' : ''}</span>
+        <small class="muted">${pick ? `Chosen by you · rule: ${nm(auto)}` : `${nm(auto)}${size !== null ? ` · size ${Math.round(size)}` : ''}`} · ${playerStyle(p).join(' · ') || '—'}</small></div>
+        <select aria-label="Group for ${p.Player.replace(/"/g, '&quot;')}" onchange="setStyleDraft('${jsArg(p.Player)}',this.value)">
+          <option value="">Rule: ${nm(auto)}</option>${['G', 'W', 'B'].map(g => `<option value="${g}"${pick === g ? ' selected' : ''}>${nm(g)}</option>`).join('')}</select></div>`; }).join('') || '<p class="muted">Nothing matches.</p>'}</div></div>`;
+}
+function refreshStyles() {
+  const el = document.getElementById('stylesCard'); if (!el) return;
+  const pos = document.activeElement && document.activeElement.id === 'stSearch' ? document.activeElement.selectionStart : null;
+  el.outerHTML = stylesHtml();
+  if (pos !== null) { const i = document.getElementById('stSearch'); i.focus(); i.setSelectionRange(pos, pos); }
+}
+function setStyleDraft(player, g) {
+  const d = settingsState.styleDraft || (settingsState.styleDraft = { ...styleGroupOverrides() });
+  if (g) d[player] = g; else delete d[player];
+  markSettingsDirty(); refreshStyles();
+}
 function refreshMainTeams() {
   const el = document.getElementById('mainTeams'); if (!el) return;
   const pos = document.activeElement && document.activeElement.id === 'mtSearch' ? document.activeElement.selectionStart : null;
@@ -366,7 +401,8 @@ function playerCard(row, rank, mode, active) {
     <div class="pc-body">
       <div class="pc-top"><span class="pc-name">${row.Player}</span>${posBadge(row.Position)}</div>
       <div class="pc-meta">${row.Season || ''}${active ? '' : ' · ' + [...new Set(['Team','Team2','Team3'].map(k => row[k]).filter(Boolean))].join(', ')}</div>
-      <div class="pc-stats">${statsLine}${(() => { const l = legacyRow(row); return l ? `<span><b>#${l.rank}</b> legacy</span>` : ''; })()}${(() => { const b = badgeRow(row); return b && b.n ? `<span><b>${b.n}</b> badges${b.leg ? ` · ${b.leg}★` : ''}</span>` : ''; })()}</div>
+      <div class="pc-stats">${statsLine}</div>
+      ${(() => { const l = legacyRow(row), b = badgeRow(row), r2 = (l ? `<span><b>#${l.rank}</b> legacy</span>` : '') + (b && b.n ? `<span><b>${b.n}</b> badges${b.leg ? ` · ${b.leg}★` : ''}</span>` : ''); return r2 ? `<div class="pc-stats pc-stats2">${r2}</div>` : ''; })()}
       ${honors.length ? `<div class="pc-honors">${honors.join(' · ')}</div>` : ''}
     </div>
   </div>`;

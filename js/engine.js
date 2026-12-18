@@ -643,7 +643,33 @@ function renderHof() {
 // Playing style: plain scouting terms (never a badge name). Each signal is a percentile among
 // retired players of the same group: guards (PG, SG), wings (SF), bigs (PF, C). Usage and
 // assist ratio fall back to per-36 points and assists where turnovers or attempts are missing.
+// Style group (Guard / Wing / Big). A group chosen in Settings → Play Styles wins; otherwise
+// PG guard, SG guard or wing by the size index (40+ = wing), SF wing, PF and C big.
+// (A small PF is usually a stretch big, not a wing, so a PF moves to the wings only by choice.)
 const STYLE_GROUP = { PG: 'G', SG: 'G', SF: 'W', PF: 'B', C: 'B' };
+const STYLE_GROUP_KEY = 'nba2k17-style-group', STYLE_GROUP_NAME = { G: 'Guard', W: 'Wing', B: 'Big' };
+const styleGroupOverrides = () => readJSON(STYLE_GROUP_KEY) || {};
+// Size index 0-100: average percentile among all retired players of rebounds per 36, blocks per 36 and offensive rebound share
+const SIZE_SIG = {
+  reb: p => advStats(p).reb36, oreb: p => advStats(p).orebp,
+  blk: p => { const b = perGame(p, 'BLK'), m = perGame(p, 'MIN'), sp = careerSpan(p.Season); return b === null || !m || (sp && sp[0] < 1974) ? null : b * 36 / m; },
+};
+function sizeIndex(p) {
+  return cached('size|' + p.Player, () => {
+    const ok = v => v !== null && v !== undefined && !isNaN(v);
+    const a = Object.keys(SIZE_SIG).map(k => { const v = SIZE_SIG[k](p); if (!ok(v)) return null;
+      const vals = cached('sizeVals|' + k, () => careerPlayers().map(SIZE_SIG[k]).filter(ok));
+      return vals.length ? vals.filter(x => x < v).length / vals.length * 100 : null; }).filter(v => v !== null);
+    return a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+  });
+}
+function autoStyleGroup(p) {
+  const g = STYLE_GROUP[p.Position], s = sizeIndex(p);
+  if (s === null) return g || null;
+  if (p.Position === 'SG') return s >= 40 ? 'W' : 'G';
+  return g || null;
+}
+function styleGroup(p) { const o = styleGroupOverrides()[p.Player]; return STYLE_GROUP_NAME[o] ? o : autoStyleGroup(p); }
 const STYLE_SIG = {
   usg: p => advStats(p).usg, pts: p => advStats(p).pts36, astr: p => advStats(p).astr, ast: p => advStats(p).ast36,
   three: p => advStats(p).par3, ftr: p => advStats(p).ftr, reb: p => advStats(p).reb36, oreb: p => advStats(p).orebp,
@@ -652,8 +678,8 @@ const STYLE_SIG = {
 };
 function styleSignals(p) {
   return cached('style|' + p.Player, () => {
-    const g = STYLE_GROUP[p.Position]; if (!g || !hasAvg(p)) return null;
-    const pool = cached('stylePool|' + g, () => careerPlayers().filter(x => STYLE_GROUP[x.Position] === g));
+    const g = hasAvg(p) ? styleGroup(p) : null; if (!g) return null;
+    const pool = cached('stylePool|' + g, () => careerPlayers().filter(x => styleGroup(x) === g));
     const pct = k => { const v = STYLE_SIG[k](p); if (v === null || v === undefined || isNaN(v)) return null;
       const vals = cached('styleVals|' + g + k, () => pool.map(STYLE_SIG[k]).filter(x => x !== null && x !== undefined && !isNaN(x)));
       return vals.length < 10 ? null : (vals.filter(x => x < v).length + vals.filter(x => x === v).length / 2) / vals.length * 100; };
@@ -673,6 +699,14 @@ const STYLES = {
       ['Playmaking Wing', o => [o.pass]], ['Two-Way Wing', o => [o.def, o.scr], o => o.def >= 65 && o.scr >= 45]],
   B: [['Interior Big', o => [o.scr, o.ftr], o => o.three === null || o.three < 45], ['Stretch Big', o => [o.three]],
       ['Rebounding Big', o => [o.glass]], ['Rim-Protecting Big', o => [o.blk]], ['Playmaking Big', o => [o.pass]]],
+};
+const STYLE_DESC = {
+  'Scoring Guard': 'Carries the scoring load', 'Pass-First Guard': 'Sets up others first', 'Combo Guard': 'Scores and creates in equal measure',
+  'Long-Range Guard': 'Shot diet built on threes', 'Defensive Guard': 'Steals and defense over scoring',
+  'Scoring Wing': 'Carries the scoring load', 'Long-Range Wing': 'Shot diet built on threes', 'Slashing Wing': 'Attacks the rim and draws fouls',
+  'Playmaking Wing': 'Creates for others', 'Two-Way Wing': 'Defends and scores',
+  'Interior Big': 'Scores inside and draws fouls', 'Stretch Big': 'Spaces the floor with threes', 'Rebounding Big': 'Owns the glass',
+  'Rim-Protecting Big': 'Blocks shots and guards the rim', 'Playmaking Big': 'Passes like a guard',
 };
 function playerStyle(p) {
   const s = styleSignals(p); if (!s) return [];
