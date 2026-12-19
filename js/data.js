@@ -79,7 +79,7 @@ function loadWorkbookData(buf, fileName, savedAt) {
     initDashboard();
     dataLoaded = true;
     const when = new Date(savedAt || Date.now()).toLocaleString([], {dateStyle:'medium', timeStyle:'short'});
-    document.getElementById('dataInfo').textContent = `${fileName} · ${when}`;
+    document.getElementById('dataInfo').textContent = `${fileName} | ${when}`;
     hideLoadOverlay();
     setProgress('');
   }), 50);
@@ -608,7 +608,20 @@ function parseWorkbook(wb) {
         return obj;
       });
     DB.currentPlayers.headers = cpHeaders;
+    // The "Award / Stats" box under the table: the last season each was brought up to date
+    DB.currentUpdated = {};
+    cpRows.forEach((r, i) => r.forEach((v, c) => { const k = String(v ?? '').trim().toLowerCase();
+      if ((k === 'stats' || k === 'award' || k === 'awards') && cpRows[i + 1]) { const y = Number(cpRows[i + 1][c]); if (y > 1900 && y < 3000) DB.currentUpdated[k === 'stats' ? 'stats' : 'awards'] = y; } }));
     markTitleStints(DB.currentPlayers, wb.Sheets['Current Player'], redCells['Current Player']);
+    // Active players' shots: the sheet has makes and percentages, so attempts and points follow exactly
+    DB.currentPlayers.forEach(r => {
+      const g = k => { const v = getNum(r[k]); return v === -Infinity ? null : v; };
+      [['FGA', 'FGM', 'FG%'], ['3PA', '3PM', '3P%'], ['FTA', 'FTM', 'FT%']].forEach(([a, m, pc]) => {
+        if (g(a) === null && g(m) !== null && g(pc) > 0) { r[a] = Math.round(g(m) / (g(pc) / 100)); r._derived = true; } });
+      if (g('PTS') === null && g('FGM') !== null && g('FTM') !== null) { r.PTS = 2 * g('FGM') + (g('3PM') || 0) + g('FTM'); r._derived = true; }
+      // Other totals: career average x games (the average is rounded to 0.1, so this is the middle of the possible range)
+      const gp = g('GP'); if (gp > 0) ['REB', 'AST', 'STL', 'BLK', 'TO', 'MIN'].forEach(k => { const a = perGame(r, k); if (g(k) === null && a !== null) { r[k] = Math.round(a * gp); r._derived = true; } });
+    });
   }
 
   setProgress('Loading All-NBA Teams...');

@@ -25,3 +25,4 @@
 - New badges default to off.
 - Public pages never show "chosen by you" or how a result was decided.
 - Keep labels on one line, box sizes consistent, and avoid small explanatory text.
+- Use | (not ·) to separate items in text.

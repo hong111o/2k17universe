@@ -41,17 +41,17 @@ function filterTeams() {
       <div class="team-card-head">${teamLogo(t.Team, 'tlogo-md')}<div class="team-name">${t.Team}</div></div>
       <div class="team-card-meta">
         <span class="conf-badge">${t.Conference||'—'}</span>
-        ${r ? `<span class="team-rank">#${r.confRk} in ${t.Conference === 'EAST' ? 'East' : 'West'} · #${r.leagueRk} in league</span>` : ''}
+        ${r ? `<span class="team-rank">#${r.confRk} in ${t.Conference === 'EAST' ? 'East' : 'West'} | #${r.leagueRk} in league</span>` : ''}
       </div>
-      <div class="team-meta">Est. ${t['Est. Date']||'—'} · Glory Score ${t['Glory Score']||0}</div>
-      ${(() => { const a = allTimeRecord(t); return a.pct === null ? '' : `<div class="team-meta team-alltime${/^_all/.test(sc) ? ' on' : ''}">All-time <b>${a.w.toLocaleString()}-${a.l.toLocaleString()}</b> · <b>${a.pct.toFixed(3).replace(/^0/, '')}</b> · ${a.seasons} season${a.seasons === 1 ? '' : 's'}</div>`; })()}
+      <div class="team-meta">Est. ${t['Est. Date']||'—'} | Glory Score ${t['Glory Score']||0}</div>
+      ${(() => { const a = allTimeRecord(t); return a.pct === null ? '' : `<div class="team-meta team-alltime${/^_all/.test(sc) ? ' on' : ''}">All-time <b>${a.w.toLocaleString()}-${a.l.toLocaleString()}</b> | <b>${a.pct.toFixed(3).replace(/^0/, '')}</b> | ${a.seasons} season${a.seasons === 1 ? '' : 's'}</div>`; })()}
       <div class="team-stats-row">
         <div class="team-stat"><div class="tv">${t.Championship||0}</div><div class="tl">Titles</div></div>
         <div class="team-stat"><div class="tv">${t['Conference Titles']||0}</div><div class="tl">Conf</div></div>
         <div class="team-stat"><div class="tv">${t.Playoffs||0}</div><div class="tl">Playoffs</div></div>
         <div class="team-stat"><div class="tv ${r ? recClass(r.w, r.l) : ''}">${r ? r.w+'-'+r.l : t['Last Title']||'—'}</div><div class="tl">${r ? seasonLabel(latest) : 'Last Title'}</div></div>
       </div>
-      <div class="team-avgs">Avg. wins <span class="nowrap">5 yrs ${avgSpan(t['Avg. W Last 5Y'])}</span> · <span class="nowrap">10 yrs ${avgSpan(t['Avg. W Last 10Y'])}</span></div>
+      <div class="team-avgs">Avg. wins <span class="nowrap">5 yrs ${avgSpan(t['Avg. W Last 5Y'])}</span> | <span class="nowrap">10 yrs ${avgSpan(t['Avg. W Last 10Y'])}</span></div>
     </div>`;
   }).join('');
 }
@@ -177,13 +177,13 @@ function renderTeamPage() {
   if (rivalRows.length) C.rivals = (`<div class="chart-card rb-card"><div class="chart-title">${icon('trophy', 'ic-champ')} Finals Rivalries</div>
     ${rivalRows.map(([opp, r]) => `<div class="rb-row"><span class="rb-rank"></span><span class="rb-main">${teamLink(opp)}</span>
       <span class="rb-val ${r.w > r.l ? 'rec-win' : r.w < r.l ? 'rec-loss' : ''}">${r.w}-${r.l}</span>
-      <span class="rb-sub">${r.games.sort((a, b) => b.yr - a.yr).map(g => `<span class="nowrap">${icon('trophy', g.won ? 'ic-champ' : 'ic-silver')}${seasonLink(g.yr)}</span>`).join(' · ')}</span></div>`).join('')}</div>`);
+      <span class="rb-sub">${r.games.sort((a, b) => b.yr - a.yr).map(g => `<span class="nowrap">${icon('trophy', g.won ? 'ic-champ' : 'ic-silver')}${seasonLink(g.yr)}</span>`).join(' | ')}</span></div>`).join('')}</div>`);
   C.legends = `<div class="chart-card">${legendsHtml(t.Team)}</div>`;
   if (seasonInfo.length >= 2) C.wins = (`<div class="chart-card"><div class="chart-title">${icon('line')} Wins per Season</div>
     <div class="wc-key"><span><i class="wc-dot champ"></i>Champion</span><span><i class="wc-dot silver"></i>Lost Finals</span><span><i class="wc-rule"></i>.500 (41 wins)</span></div>
     <div class="seg wc-range" id="winRange"></div>
     <div class="win-chart" id="winChart"></div></div>`);
-  const latestLine = [t['Est. Date'] ? `Since ${t['Est. Date']}` : '', `${seasonInfo.length} seasons recorded`].filter(Boolean).join(' · ');
+  const latestLine = [t['Est. Date'] ? `Since ${t['Est. Date']}` : '', `${seasonInfo.length} seasons recorded`].filter(Boolean).join(' | ');
   if (seasonInfo.length) C.sbs = (`<div class="chart-card"><div class="chart-title">${icon('calendar')} Season by Season</div>
     ${latestLine ? `<p class="sbs-latest fold-keep">${latestLine}</p>` : ''}
     <div class="season-scroll"><table class="standings-table">
@@ -204,7 +204,7 @@ function renderTeamPage() {
       <span class="rb-sub">${runLabel(r)}</span></div>`).join('')}
     <button class="card-link" onclick="showSection('records');setRecTab('rb-dynasties')">All dynasties</button></div>`);
   const seasonRow = si => `<div class="rb-row"><span class="rb-rank"></span><span class="rb-main">${seasonLink(si.yr)}</span><span class="rb-val">${si.w}-${si.l}</span>
-    <span class="rb-sub">${si.isChamp ? 'Won the title' : si.isRU ? 'Conf. Champion' : si.madePlayoffs === false ? `Missed the playoffs (#${si.confRk})` : `#${si.confRk} in the ${confName(si.conf)}`}${si.label ? ` · ${si.label}` : ''}</span></div>`;
+    <span class="rb-sub">${si.isChamp ? 'Won the title' : si.isRU ? 'Conf. Champion' : si.madePlayoffs === false ? `Missed the playoffs (#${si.confRk})` : `#${si.confRk} in the ${confName(si.conf)}`}${si.label ? ` | ${si.label}` : ''}</span></div>`;
   if (seasonInfo.length) {
     C.bw = (`<div class="chart-card rb-card bw-card"><div class="card-head"><div class="chart-title">${icon('calendar')} Best &amp; Worst Seasons</div>
       <div class="seg"><button class="active" onclick="bwSwitch(this, 'best')">Best</button><button onclick="bwSwitch(this, 'worst')">Worst</button></div></div>
@@ -217,7 +217,7 @@ function renderTeamPage() {
   if (retired.length) C.retired = (`<div class="chart-card"><div class="chart-title">${icon('jersey')} Retired Numbers <span class="muted">${retired.length}</span></div>
     <div class="chip-row">${jerseys.sort(byNum).map(r => `<div class="jersey" ${r.years ? `title="${r.years}"` : ''}><div class="jersey-num">${r.num}</div>
       <div class="jersey-name">${r.linked ? nameLink(r.player) : `<span class="name-plain">${r.player}</span>`}</div>${r.years ? `<div class="jersey-years">${r.years}</div>` : ''}</div>`).join('')}</div>
-    ${others.length ? `<div class="jersey-others"><div class="jo-title">Also honored</div>${others.map(r => `<div class="jo-row"><b>${r.num && r.num !== '—' ? r.num : '—'}</b> ${r.player} <span class="muted">${r.type}${r.years ? ' · ' + r.years : ''}</span></div>`).join('')}</div>` : ''}</div>`);
+    ${others.length ? `<div class="jersey-others"><div class="jo-title">Also honored</div>${others.map(r => `<div class="jo-row"><b>${r.num && r.num !== '—' ? r.num : '—'}</b> ${r.player} <span class="muted">${r.type}${r.years ? ' | ' + r.years : ''}</span></div>`).join('')}</div>` : ''}</div>`);
   const activeHere = DB.currentPlayers.filter(p => { const ts = playerTeams(p); return ts[ts.length - 1] === teamName; })
     .sort((a, b) => legacy(b).total - legacy(a).total);
   // Players whose first listed team is this one
@@ -233,11 +233,11 @@ function renderTeamPage() {
       ${startedHere.slice(0, 8).map(p => row(p)).join('')}
       ${startedHere.slice(8).map((p, i) => row(p, i, ` class="fill-x" data-dup="st${i}" hidden`).replace('<div class="rb-row" class="fill-x"', '<div class="rb-row fill-x"')).join('')}
       ${startedHere.length > 8 ? `<details class="more-legends" data-dups><summary data-label="{n} more players who started here">${startedHere.length - 8} more players who started here</summary>${startedHere.slice(8).map((p, i) => row(p, i, ` data-dupof="st${i}"`)).join('')}</details>` : ''}
-      <div class="muted" style="font-size:12px;margin-top:6px">First team on the player's row · season = their first</div></div>`);
+      <div class="muted" style="font-size:12px;margin-top:6px">First team on the player's row | season = their first</div></div>`);
   }
   if (activeHere.length) C.active = (`<div class="chart-card rb-card"><div class="chart-title">${icon('people')} Active Players Here</div>
     ${activeHere.map(p => `<div class="rb-row"><span class="rb-rank">${posBadge(p.Position)}</span><span class="rb-main">${nameLink(p.Player)}</span><span class="rb-val">${p['All Stars'] || 0}</span>
-      <span class="rb-sub">${draftCareer(p)}</span></div>`).join('')}<div class="muted" style="font-size:12px;margin-top:6px">Last team listed on their row · number = All-Star selections</div></div>`);
+      <span class="rb-sub">${draftCareer(p)}</span></div>`).join('')}<div class="muted" style="font-size:12px;margin-top:6px">Last team listed on their row | number = All-Star selections</div></div>`);
 
   C.home = teamHomeHtml(t, seasonInfo, won, lost);
   // Each tab is its own short page; the team always opens on Home
@@ -325,7 +325,7 @@ function teamHomeHtml(t, seasonInfo, won, lost) {
   const LU = franchiseLineup(name);
   if (LU.list.length >= 5) parts.push(`<div class="chart-card"><div class="card-head"><div class="chart-title">${icon('people')} All-Time Starting Five</div>${more('players', 'Full lineup')}</div>
     <div class="th-five">${LU.starters.map(x => `<div><span class="lu-pos">${x.pos}</span>${x.p ? nameLink(x.p.Player) : `<span class="name-plain">${x.name}</span>`}</div>`).join('')}</div>
-    ${(LU.bench || []).length ? `<div class="fill-x th-bench" hidden><span class="lu-pos">Bench</span>${LU.bench.map(x => x.p ? nameLink(x.p.Player) : `<span class="name-plain">${x.name || ''}</span>`).join(' · ')}</div>` : ''}</div>`);
+    ${(LU.bench || []).length ? `<div class="fill-x th-bench" hidden><span class="lu-pos">Bench</span>${LU.bench.map(x => x.p ? nameLink(x.p.Player) : `<span class="name-plain">${x.name || ''}</span>`).join(' | ')}</div>` : ''}</div>`);
   // Face of the franchise
   const face = franchiseLegends(name)[0];
   if (face) side.push(`<div class="chart-card th-face"><div class="card-head"><div class="chart-title">${icon('star')} Face of the Franchise</div>${more('players', 'Legends')}</div>
@@ -344,7 +344,7 @@ function teamHomeHtml(t, seasonInfo, won, lost) {
       ${(() => { const tn = x => { const v = Number(x); return isNaN(v) ? '—' : v; };
         const bestSeason = seasonInfo.length ? seasonInfo.reduce((a, b) => (b.cw > a.cw ? b : a)) : null;
         return `<div class="fill-x" hidden><div><b>${tn(t['Conference Titles'])}</b><span>Conf. titles</span></div><div><b>${tn(t.Playoffs)}</b><span>Playoff trips</span></div></div>
-          <div class="fill-x" hidden><div><b>${bestSeason ? `${bestSeason.w}-${bestSeason.l}` : '—'}</b><span>Best record${bestSeason ? ` · ${seasonLabel(bestSeason.yr)}` : ''}</span></div><div><b>${(() => { const d = [...won].map(Number).sort((a, b) => b - a); return d.length >= 2 ? Math.min(...d.slice(1).map((y, i) => d[i] - y)) + ' yr' : '—'; })()}</b><span>Shortest wait between titles</span></div></div>`; })()}
+          <div class="fill-x" hidden><div><b>${bestSeason ? `${bestSeason.w}-${bestSeason.l}` : '—'}</b><span>Best record${bestSeason ? ` | ${seasonLabel(bestSeason.yr)}` : ''}</span></div><div><b>${(() => { const d = [...won].map(Number).sort((a, b) => b - a); return d.length >= 2 ? Math.min(...d.slice(1).map((y, i) => d[i] - y)) + ' yr' : '—'; })()}</b><span>Shortest wait between titles</span></div></div>`; })()}
     </div></div>`);
   // Best active players here
   const act = DB.currentPlayers.filter(p => { const ts = playerTeams(p); return ts[ts.length - 1] === name; }).sort((a, b) => legacy(b).total - legacy(a).total).slice(0, 8);
@@ -392,8 +392,8 @@ function teamDecadesHtml(team) {
   if (!rows.length) return '';
   const total = rows.reduce((a, r) => a + r.st.length + r.be.length, 0), starters = rows.reduce((a, r) => a + r.st.length, 0);
   return `<div class="chart-card rb-card"><div class="chart-title">${icon('star')} All-Decade Players <span class="muted">${total}</span></div>
-    <p class="muted fx-note" style="margin-top:-4px">${starters} in a decade's starting five · players who played here at any point of their career</p>
-    ${rows.map(r => `<div class="rb-row"><span class="rb-rank"></span><span class="rb-main">${decadeStart(r.d)}s${eraName(r.d) ? ` <span class="muted">· ${eraName(r.d)} Era</span>` : ''}</span><span class="rb-val">${r.st.length + r.be.length}</span>
+    <p class="muted fx-note" style="margin-top:-4px">${starters} in a decade's starting five | players who played here at any point of their career</p>
+    ${rows.map(r => `<div class="rb-row"><span class="rb-rank"></span><span class="rb-main">${decadeStart(r.d)}s${eraName(r.d) ? ` <span class="muted">| ${eraName(r.d)} Era</span>` : ''}</span><span class="rb-val">${r.st.length + r.be.length}</span>
       <span class="rb-sub">${[...r.st.map(p => `<b>${nameLink(p.Player)}</b>`), ...r.be.map(p => nameLink(p.Player))].join(', ')}</span></div>`).join('')}
     <div class="muted" style="font-size:12px;margin-top:6px">Bold = starting five</div></div>`;
 }
@@ -422,7 +422,7 @@ function teamHeroHtml(t, won, lost) {
     <div class="tm-top">
       <div class="tm-id"><div class="tm-kicker${L ? ' tm-kicker-grid' : ''}">${kicker}</div>
         <h1 class="tm-name">${city ? `<span>${city}</span> ` : ''}<span>${nick}</span></h1>
-        ${(() => { const eras = teamEras(name); return eras.length ? `<div class="tm-era">${eras.map(e => `<div class="pl-era">${icon('crown')}<b>Home of the ${e.player ? nameLink(e.player.Player, { label: e.name }) : e.name} Era</b><span>· ${e.decade}</span></div>`).join('')}</div>` : ''; })()}
+        ${(() => { const eras = teamEras(name); return eras.length ? `<div class="tm-era">${eras.map(e => `<div class="pl-era">${icon('crown')}<b>Home of the ${e.player ? nameLink(e.player.Player, { label: e.name }) : e.name} Era</b><span>| ${e.decade}</span></div>`).join('')}</div>` : ''; })()}
         ${L && L.badge ? `<span class="tm-badge">${L.badge}</span>` : ''}</div>
       <div class="tm-logo${TEAM_LOGO_WHITE.has(name) ? ' tm-logo-white' : ''}">${teamLogo(name, 'tm-logo-img', true)}</div>
     </div>
@@ -530,7 +530,7 @@ function teamWindows(len) {
   });
 }
 function runLabel(r) {
-  return `${seasonLabel(r.s)} to ${seasonLabel(r.e)} · ${r.finals} Finals${r.n ? ` · ${r.w}-${r.l}${r.n < r.e - r.s + 1 ? ` (${r.n} seasons recorded)` : ''}` : ''}`;
+  return `${seasonLabel(r.s)} to ${seasonLabel(r.e)} | ${r.finals} Finals${r.n ? ` | ${r.w}-${r.l}${r.n < r.e - r.s + 1 ? ` (${r.n} seasons recorded)` : ''}` : ''}`;
 }
 // Best team of each decade (decades by the year a season starts: 2060s = 2060–61 to 2069–70)
 function teamsOfDecades() {
@@ -625,8 +625,8 @@ function renderWinChart() {
     cross.setAttribute('x1', cx); cross.setAttribute('x2', cx); cross.setAttribute('visibility', 'visible');
     focus.setAttribute('cx', cx); focus.setAttribute('cy', cy); focus.setAttribute('visibility', 'visible');
     const result = resultMark(s.isChamp, s.isRU, true) || (s.madePlayoffs === true ? 'Made playoffs' : s.madePlayoffs === false ? 'Missed playoffs' : '');
-    tip.innerHTML = `<div class="wc-tip-title">${seasonLabel(s.yr)}${s.label ? ` · ${s.label}` : ''}</div>
-      <div><strong>${s.w}-${s.l}</strong> · #${s.confRk} ${confName(s.conf || conf)} · #${s.leagueRk} league</div>
+    tip.innerHTML = `<div class="wc-tip-title">${seasonLabel(s.yr)}${s.label ? ` | ${s.label}` : ''}</div>
+      <div><strong>${s.w}-${s.l}</strong> | #${s.confRk} ${confName(s.conf || conf)} | #${s.leagueRk} league</div>
       <div class="wc-tip-sub">${result}</div>`;
     tip.hidden = false;
     // Keep the tooltip inside the chart: flip to the left of the point near the right edge

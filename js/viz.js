@@ -17,7 +17,7 @@ function fingerprintHtml(players, colors, opts) {
     <div class="fp-head"><span class="fp-label muted">percentile</span><div class="fp-scale"><span>0</span><span>50</span><span>100</span></div></div>
     ${rows.map(r => {
       const lo = Math.min(...r.pts.map(x => x.pct)), hi = Math.max(...r.pts.map(x => x.pct));
-      const tip = r.pts.map(x => `${x.p.Player}: ${r.m.fmt(x.v)} (${ordinalRank(x.pct)} pct.)`).join(' · ');
+      const tip = r.pts.map(x => `${x.p.Player}: ${r.m.fmt(x.v)} (${ordinalRank(x.pct)} pct.)`).join(' | ');
       return `<div class="fp-row" title="${tip}"><span class="fp-label">${r.m.label}</span>
         <span class="fp-track"><i class="fp-tick" style="left:0"></i><i class="fp-tick" style="left:50%"></i><i class="fp-tick" style="left:100%"></i>
           <i class="fp-span" style="left:${lo}%;width:${hi - lo}%"></i>${[...r.pts].sort((a, b) => a.i - b.i).map(x => `<i class="fp-dot" style="left:${x.pct}%;background:${colors[x.i]}"></i>`).join('')}</span></div>`;
@@ -155,7 +155,7 @@ function franchiseLineupHtml(team) {
   const card = (x, slot) => `<div class="lu-player${slot ? '' : ' lu-bench'}">
       <span class="lu-pos">${slot || (x.pos || '—')}</span>
       <span class="lu-name">${x.p ? nameLink(x.p.Player) : `<span class="name-plain">${x.name}</span>`}</span>
-      <span class="lu-tags">${x.tags.join(' · ') || (x.oneTeam ? 'one-team career' : '')}</span></div>`;
+      <span class="lu-tags">${x.tags.join(' | ') || (x.oneTeam ? 'one-team career' : '')}</span></div>`;
   const slots = [...L.starters.map(x => card(x, x.pos)), ...Object.entries(L.open).flatMap(([pos, n]) => Array(n).fill(`<div class="lu-player lu-open"><span class="lu-pos">${pos}</span><span class="lu-name muted">No qualifying ${posName[pos].toLowerCase()}</span></div>`))];
   return `<div class="chart-card lu-card"><div class="chart-title">${icon('people')} All-Time Lineup</div>
     <div class="lu-label">Starting five</div><div class="lu-five">${slots.join('')}</div>

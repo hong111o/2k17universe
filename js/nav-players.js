@@ -107,7 +107,7 @@ function initOverview() {
   const maxMvp = Math.max(...players.map(p => getNum(p.MVP)));
   const mvpLeader = players.find(p => getNum(p.MVP) === maxMvp);
 
-  document.getElementById('overviewSub').textContent = `Career awards and statistics · ${players.length} players`;
+  document.getElementById('overviewSub').textContent = `Career awards and statistics | ${players.length} players`;
   document.getElementById('playersSub').textContent = `${players.length} Players — Career Stats`;
   document.getElementById('teamsSub').textContent = `All-Time Franchise Performance — ${DB.teams.length} Teams`;
 
@@ -134,7 +134,7 @@ function renderStatLeaders() {
   if (statLeaderMode === 'total') return buildRecordTabs('stat', DB.allTimeStats,
     {PTS:'Points', REB:'Rebounds', AST:'Assists', STL:'Steals', BLK:'Blocks', GP:'Games', MIN:'Minutes', FGM:'Field Goals', FTM:'Free Throws', '3PM':'3-Pointers', DD2:'Double-Doubles', TD3:'Triple-Doubles', TO:'Turnovers'}, ['bar-fill-pts']);
   const num = k => x => { const v = getNum(x[k]); return v === -Infinity ? null : v; };
-  const board = (name, key, get, fmt) => ({ name, entries: (avgKey(key) ? avgPool() : careerPlayers()).filter(x => qualifies(x, key)).map(x => ({ x, v: get(x) }))
+  const board = (name, key, get, fmt) => ({ name, entries: avgPool().filter(x => qualifies(x, key)).map(x => ({ x, v: get(x) }))
     .filter(o => o.v !== null && o.v !== undefined && isFinite(o.v)).sort((a, b) => b.v - a.v).slice(0, 20).map(o => ({ player: o.x.Player, value: fmt(o.v) })) });
   const one = v => v.toFixed(1), pct = v => v.toFixed(1) + '%';
   buildRecordTabs('stat', [
@@ -171,7 +171,7 @@ function buildRecordTabs(prefix, categories, labels, colors) {
       const p = resolvePlayer(e.player), span = p && careerSpan(p.Season);
       const pg = p && PER_GAME_COL[cat.name] ? perGame(p, cat.name) : null;
       const sub = p ? posBadge(p.Position) + ' ' + [span ? `${span[0]}–${span[1] === Infinity ? 'now' : span[1]}` : '',
-        pg != null && isFinite(pg) ? `${pg.toFixed(1)} per game` : ''].filter(Boolean).join(' · ') : '';
+        pg != null && isFinite(pg) ? `${pg.toFixed(1)} per game` : ''].filter(Boolean).join(' | ') : '';
       return `<li class="ldr-row${e.rank <= 3 ? ' ldr-top' : ''}"><span class="ldr-rank">${e.rank}</span>
         <span class="ldr-name">${nameLink(e.player)}${sub ? `<small>${sub}</small>` : ''}</span>
         <span class="ldr-val">${e.value}</span></li>`; }).join('')}</ol>`;

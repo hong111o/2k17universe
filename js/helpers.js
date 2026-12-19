@@ -336,7 +336,7 @@ function buildPlayerRow(row, tblKey, mode, rank, showPos) {
     <td class="num">${row.DPOY||0}</td>
     <td class="num">${legacyCell(row)}</td>
     <td class="num">${badgeCell(row)}</td>
-    <td class="retired">${retiredNums(row).join(' · ')||'—'}</td>
+    <td class="retired">${retiredNums(row).join(' | ')||'—'}</td>
     <td>${teamTags(row)}</td>
   </tr>`;
 }

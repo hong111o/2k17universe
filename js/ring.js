@@ -34,7 +34,7 @@ function renderRing() {
   if (ringState.tab === 'multi') {
     body = `<div class="rb-grid ring-one">${recordCard(`${icon('people')} Honored by 2+ Teams`, multi.map(m => ({ rank: m.teams,
       main: m.rs.some(r => r.linked) ? nameLink(m.player) : `<span class="name-plain">${m.player}</span>`, val: '',
-      sub: m.rs.map(r => `#${r.num} ${teamLink(r.team, teamCode(r.team))}`).join(' · ') })), '', 'No player is honored by two teams yet.')}</div>`;
+      sub: m.rs.map(r => `#${r.num} ${teamLink(r.team, teamCode(r.team))}`).join(' | ') })), '', 'No player is honored by two teams yet.')}</div>`;
   } else if (ringState.tab === 'most') {
     body = `<div class="rb-grid">${recordCard(`${icon('jersey')} Most Retired Numbers`, withRanks(teams.map(([t, v]) => ({ t, v })), x => x.v.players).map(x => ({ rank: x.rank, main: teamLink(x.t), val: String(x.v.players),
         sub: x.v.all > x.v.players ? `+${x.v.all - x.v.players} coaches and others` : '' })))}
@@ -70,7 +70,7 @@ function renderRingList() {
   const groups = {};
   list.forEach(r => (groups[r.team] = groups[r.team] || []).push(r));
   const cnt = document.getElementById('ringCount'); if (!cnt) return;
-  cnt.textContent = q ? `${list.length} found · ${Object.keys(groups).length} franchises` : '';
+  cnt.textContent = q ? `${list.length} found | ${Object.keys(groups).length} franchises` : '';
   const listEl = document.getElementById('ringList'); listEl.classList.toggle('searching', !!q);
   listEl.innerHTML = Object.entries(groups).sort((a, b) => a[0].localeCompare(b[0])).map(([t, rs]) => `<div class="ring-team">
     <div class="ring-team-head">${teamLink(t)} <span class="muted">${rs.length}</span></div>

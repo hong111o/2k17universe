@@ -15,9 +15,8 @@ const everyPlayer = () => cached('everyPlayer', () => [...DB.allPlayers, ...DB.c
 const isActive = p => DB.currentPlayers.includes(p);
 // Active players have career averages (no totals until they retire)
 const hasAvg = p => perGame(p, 'PTS') !== null;
-// Per-game leaders and ranks also count active players with 400+ games (their averages are kept up to date)
+// Career leaders and ranks (averages, rates, percentages) also count active players with 400+ games
 const avgPool = () => cached('avgPool', () => [...careerPlayers(), ...DB.currentPlayers.filter(x => x.Player && hasAvg(x))]);
-const avgKey = key => /^pg|^advstocks$/.test(key);
 // Rookie of the Year: NBA History's ROTY column gives the season; All Players only marks "o"
 const rotyByPlayer = () => cached('rotyByPlayer', () => {
   const m = {};
@@ -52,9 +51,9 @@ function draftInfo(p) {
 }
 function draftLabel(d) {
   if (!d) return '—';
-  if (d.kind === 'territorial') return `${d.year} · Territorial pick`;
-  if (d.kind === 'undrafted') return `${d.year} · Undrafted`;
-  return `${d.year}${d.league === 'ABA' ? ' ABA' : ''} · Round ${d.round ?? '?'}${d.pick ? ' · Pick ' + d.pick : ''}`;
+  if (d.kind === 'territorial') return `${d.year} | Territorial pick`;
+  if (d.kind === 'undrafted') return `${d.year} | Undrafted`;
+  return `${d.year}${d.league === 'ABA' ? ' ABA' : ''} | Round ${d.round ?? '?'}${d.pick ? ' | Pick ' + d.pick : ''}`;
 }
 
 // Career advanced stats from the workbook's totals and per-game columns.
@@ -80,7 +79,8 @@ const ADV_DEFS = [
   { key: 'dd2r',   label: 'Dbl-Dbl Rate', fmt: v => (v * 100).toFixed(1) + '%', how: 'Share of games with a double-double: DD2 ÷ GP' },
 ];
 // Active players: only what career averages allow
-const ADV_ACTIVE = ['pts36', 'reb36', 'ast36', 'stocks', 'astTo', 'orebp'];
+// Active players: no double-double count, so Off. Reb % takes that box
+const ADV_ACTIVE = ADV_DEFS.map(d => d.key === 'dd2r' ? 'orebp' : d.key);
 const ADV_OREB = { key: 'orebp', label: 'Off. Reb %', fmt: v => (v * 100).toFixed(1) + '%', how: 'Share of his rebounds on offense: OREB ÷ REB' };
 // All-time rank of a career number among careers of 400+ games (3P% also needs 250+ attempts);
 // only the top 20 get a tag. Game Score / Efficiency already leave out careers before 1973-74.
@@ -89,7 +89,7 @@ const RANK_MIN_GP = 400, RANK_TOP = 20;
 const PCT_MIN = { 'FG%': ['FGM', 2000], '3P%': ['3PM', 250], 'FT%': ['FTM', 1200] };
 function qualifies(x, key) { if (getNum(x.GP) < RANK_MIN_GP) return false; const m = PCT_MIN[key]; return !m || getNum(x[m[0]]) >= m[1]; }
 function careerRank(p, key, get) {
-  const list = cached('crank|' + key, () => (avgKey(key) ? avgPool() : careerPlayers()).filter(x => qualifies(x, key))
+  const list = cached('crank|' + key, () => avgPool().filter(x => qualifies(x, key))
     .map(x => ({ x, v: get(x) })).filter(o => o.v !== null && o.v !== undefined && isFinite(o.v)).sort((a, b) => b.v - a.v));
   const me = list.find(o => o.x === p); if (!me) return null;
   const rk = list.filter(o => o.v > me.v).length + 1; return rk <= RANK_TOP ? rk : null;
@@ -98,7 +98,9 @@ function careerRank(p, key, get) {
 const rankTag = rk => rk ? `<div class="srank${rk <= 3 ? ' podium' : ''}" title="#${rk} all-time">#${rk}<span class="rk-w"> all-time</span></div>` : '';
 function advStats(p) {
   return cached('adv|' + p.Player, () => {
-    const n = k => { const v = getNum(p[k]); return v === -Infinity ? null : v; };
+    // Active players have averages, not totals: rebounds, assists, steals, blocks, turnovers and minutes are average x games
+    const n = k => { const v = getNum(p[k]); if (v !== -Infinity) return v;
+      if (!['REB', 'AST', 'STL', 'BLK', 'TO', 'MIN'].includes(k)) return null; const a = perGame(p, k), gp = getNum(p.GP); return a !== null && gp > 0 ? a * gp : null; };
     const pg = k => perGame(p, k);
     const div = (a, b) => (a === null || b === null || !b) ? null : a / b;
     const mpg = pg('MIN');
@@ -297,7 +299,7 @@ function setLegacyRatio(v) {
 function syncRatioBar() {
   const r = legacyRatio(), input = document.getElementById('legacyRatio'), out = document.getElementById('legacyRatioOut');
   if (input && Number(input.value) !== r) input.value = r;
-  if (out) out.textContent = r === 50 ? 'Awards 50% · Stats 50% (formula as set)' : `Awards ${100 - r}% · Stats ${r}%`;
+  if (out) out.textContent = r === 50 ? 'Awards 50% | Stats 50% (formula as set)' : `Awards ${100 - r}% | Stats ${r}%`;
 }
 function legacyRanking() {
   return cached('legacyRanking', () => withRanks(everyPlayer().map(p => ({ p, score: legacy(p).total })).sort((a, b) => b.score - a.score), r => Math.round(r.score)));
@@ -422,10 +424,10 @@ function draftRows() {
   return cached('draftRows', () => everyPlayer().map(p => ({ p, d: draftInfo(p) })).filter(r => r.d)
     .sort((a, b) => b.d.year - a.d.year || (a.d.round ?? 9) - (b.d.round ?? 9) || (a.d.pick ?? 99) - (b.d.pick ?? 99)));
 }
-const pickLabel = d => d.kind === 'territorial' ? 'Territorial' : d.kind === 'undrafted' ? 'Undrafted' : `${d.league === 'ABA' ? 'ABA ' : ''}R${d.round ?? '?'}${d.pick ? ' · #' + d.pick : ''}`;
+const pickLabel = d => d.kind === 'territorial' ? 'Territorial' : d.kind === 'undrafted' ? 'Undrafted' : `${d.league === 'ABA' ? 'ABA ' : ''}R${d.round ?? '?'}${d.pick ? ' | #' + d.pick : ''}`;
 function draftCareer(p) {
   const n = k => { const v = getNum(p[k]); return v === -Infinity ? 0 : v; };
-  return [[n('Champions'), 'title'], [n('MVP'), 'MVP'], [n('All Stars'), 'All-Star']].filter(([v]) => v > 0).map(([v, l]) => `${v} ${l}${v > 1 && l !== 'MVP' ? 's' : ''}`).join(' · ') || '—';
+  return [[n('Champions'), 'title'], [n('MVP'), 'MVP'], [n('All Stars'), 'All-Star']].filter(([v]) => v > 0).map(([v, l]) => `${v} ${l}${v > 1 && l !== 'MVP' ? 's' : ''}`).join(' | ') || '—';
 }
 const DRAFT_PAGE = 10, draftState = { tab: 'class', page: 0 };
 function setDraftYear(y) { draftYear = Number(y); renderDraft(); }
@@ -450,7 +452,7 @@ function draftClassRanks() {
   });
 }
 const classHonors = c => [[c.hof, 'Hall of Famer', 'Hall of Famers'], [c.mvp, 'MVP', 'MVPs'], [c.as, 'All-Star', 'All-Stars'], [c.titles, 'Title', 'Titles']]
-  .filter(([v]) => v > 0).map(([v, one, many]) => `${v} ${v === 1 ? one : many}`).join(' · ') || '—';
+  .filter(([v]) => v > 0).map(([v, one, many]) => `${v} ${v === 1 ? one : many}`).join(' | ') || '—';
 function renderDraft() {
   const rows = draftRows();
   const years = [...new Set(rows.map(r => r.d.year))].sort((a, b) => b - a);
@@ -472,8 +474,8 @@ function renderDraft() {
     class: ['Draft Class'],
     ranks: ['Class Rankings', ranks, c => `<div class="rb-row dc-row" role="button" tabindex="0" onclick="draftState.tab='class';setDraftYear(${c.year})" onkeydown="if(event.key==='Enter')this.click()"><span class="rb-rank">${c.rank}</span><span class="rb-main">${c.year}<span class="dc-names">${c.ps.slice(0, 3).map(p => surname(p.Player)).join(', ')}</span></span><span class="rb-val">${Math.round(c.score).toLocaleString()}</span><span class="rb-sub">${classHonors(c)}</span></div>`],
     firsts: ['#1 Picks', firsts, r => row(r.d.year, nameLink(r.p.Player), lg(r.p), draftCareer(r.p)), true],
-    steals: ['Steals', withRanks(steals, r => legacy(r.p).total), r => row(r.rank, nameLink(r.p.Player), lg(r.p), `${draftLabel(r.d)} · ${draftCareer(r.p)}`)],
-    best: ['Best of Each Class', bestByClass, r => row(r.d.year, nameLink(r.p.Player), lg(r.p), `${pickLabel(r.d)} · ${draftCareer(r.p)}`), true],
+    steals: ['Steals', withRanks(steals, r => legacy(r.p).total), r => row(r.rank, nameLink(r.p.Player), lg(r.p), `${draftLabel(r.d)} | ${draftCareer(r.p)}`)],
+    best: ['Best of Each Class', bestByClass, r => row(r.d.year, nameLink(r.p.Player), lg(r.p), `${pickLabel(r.d)} | ${draftCareer(r.p)}`), true],
     all: ['All Picks', rows],
   };
   if (!TABS[draftState.tab]) draftState.tab = 'class';
@@ -491,7 +493,7 @@ function renderDraft() {
       ${cur ? `<div class="dc-line"><b>#${cur.rank}</b> of ${ranks.length} classes<span>${classHonors(cur)}</span></div>` : ''}
       <div class="draft-class">${classRows.map(r => `<div class="draft-pick" role="button" tabindex="0" onclick="openPlayerModal('${jsArg(r.p.Player)}')" onkeydown="if(event.key==='Enter')this.click()">
         <div class="dp-slot">${r.d.pick ? '#' + r.d.pick : r.d.kind === 'territorial' ? 'T' : r.d.kind === 'undrafted' ? 'UD' : 'R' + r.d.round}</div>
-        <div><div class="dp-name">${r.p.Player} ${posBadge(r.p.Position)}</div><div class="dp-sub">${pickLabel(r.d)} · ${draftCareer(r.p)}</div></div>
+        <div><div class="dp-name">${r.p.Player} ${posBadge(r.p.Position)}</div><div class="dp-sub">${pickLabel(r.d)} | ${draftCareer(r.p)}</div></div>
         <div class="dp-legacy"><b>${Math.round(legacy(r.p).total).toLocaleString()}</b><span>legacy</span></div></div>`).join('')}</div></div>`
     : draftState.tab === 'all' ? `<div class="chart-card"><div class="chart-title">${icon('list')} All Picks</div>${table(slice)}${pager}</div>`
     : `<div class="chart-card rb-card dr-list${yrs ? ' rb-years' : ''}"><div class="chart-title">${label}</div><div class="dr-cols">${slice.map(draw).join('')}</div>${pager}</div>`;
@@ -500,7 +502,7 @@ function renderDraft() {
       <div class="stat-card"><div class="label">Draft classes</div><div class="value">${years.length}</div><div class="sub">${years[years.length - 1]} to ${years[0]}</div></div>
       <div class="stat-card"><div class="label">Number 1 picks</div><div class="value">${firsts.length}</div><div class="sub">in your database</div></div>
       <div class="stat-card"><div class="label">Biggest steal</div><div class="value value-name">${steals[0] ? nameLink(steals[0].p.Player) : '—'}</div><div class="sub">${steals[0] ? draftLabel(steals[0].d) : ''}</div></div>
-      <div class="stat-card"><div class="label">Best class</div><div class="value">${ranks[0].year}</div><div class="sub">${classHonors(ranks[0]).split(' · ').slice(0, 2).join(' · ')}</div></div>
+      <div class="stat-card"><div class="label">Best class</div><div class="value">${ranks[0].year}</div><div class="sub">${classHonors(ranks[0]).split(' | ').slice(0, 2).join(' | ')}</div></div>
     </div>
     <div class="seg stat-tabs dr-tabs">${Object.entries(TABS).map(([k, [l]]) => `<button class="${draftState.tab === k ? 'active' : ''}" onclick="setDraftTab('${k}')">${l}</button>`).join('')}</div>
     ${body}`;
@@ -514,7 +516,7 @@ function renderLegacy() {
   const q = normName(document.getElementById('legacySearch').value);
   const f = document.getElementById('legacyFilter').value, pos = document.getElementById('legacyPos').value;
   const rows = legacyRanking().filter(r => (!q || normName(r.p.Player).includes(q)) && (!pos || r.p.Position === pos) && (!f || (f === 'active') === isActive(r.p)) && playerMatchesFilters(r.p, 'legacy'));
-  document.getElementById('legacySub').textContent = `All-time ranking from honors and career production · ${everyPlayer().length} players`;
+  document.getElementById('legacySub').textContent = `All-time ranking from honors and career production | ${everyPlayer().length} players`;
   const fmt = v => Math.round(v).toLocaleString();
   document.getElementById('legacyContent').innerHTML = `
     <div class="legacy-edit"><button class="card-link" onclick="showSection('settings')">Change the formula in Settings</button></div>
@@ -561,7 +563,7 @@ function franchiseLegendsAuto(team) {
 function honorsHereText(l) {
   const h = l.honors, parts = [[l.titles, l.titles === 1 ? 'title' : 'titles'], [h.MVP, 'MVP'], [h.FMVP, 'Finals MVP'], [h.DPOY, 'DPOY'], [h.ROTY, 'ROTY'], [h.stat, h.stat === 1 ? 'stat title' : 'stat titles']]
     .filter(([v]) => v > 0).map(([v, t]) => `${v} ${t}`);
-  return parts.length ? parts.join(' · ') : 'No titles or awards here';
+  return parts.length ? parts.join(' | ') : 'No titles or awards here';
 }
 function legendsHtml(team) {
   const list = franchiseLegends(team);
@@ -605,11 +607,11 @@ function hofPlaque(p, showClass) {
   const honors = [[n('Champions'), n('Champions') === 1 ? 'Title' : 'Titles'], [n('MVP'), 'MVP'], [n('FMVP'), 'FMVP'], [n('All Stars'), 'All-Star']].filter(([v]) => v > 0).slice(0, 3);
   return `<button type="button" class="hof-plaque" style="${c ? `--tc:${c}` : ''}" onclick="openPlayer(resolvePlayer('${jsArg(p.Player)}'))">
     ${team ? `<span class="hp-logo${TEAM_LOGO_WHITE.has(team) ? ' tm-logo-white' : ''}" aria-hidden="true">${teamLogo(team, '', true)}</span>` : ''}
-    <span class="hp-kicker">${p.Position || ''}${yrs ? ` · ${yrs}` : ''}</span>
+    <span class="hp-kicker">${p.Position || ''}${yrs ? ` | ${yrs}` : ''}</span>
     <span class="hp-name">${p.Player}</span>
     <span class="hp-honors">${honors.length ? honors.map(([v, l]) => `<span><b>${v}</b> ${l}</span>`).join('') : '<span>&nbsp;</span>'}</span>
     ${h.active ? `<span class="hp-chance"><span class="hp-bar"><i style="width:${h.chance}%"></i></span><b>${h.chance}%</b></span>`
-      : `<span class="hp-foot">${showClass && h.cls ? `Class of ${h.cls} · ` : ''}#${legacyRankOf(p) || '—'} Legacy${h.why && h.why !== 'Legacy' ? ` · in by ${h.why}` : ''}</span>`}</button>`;
+      : `<span class="hp-foot">${showClass && h.cls ? `Class of ${h.cls} | ` : ''}#${legacyRankOf(p) || '—'} Legacy${h.why && h.why !== 'Legacy' ? ` | in by ${h.why}` : ''}</span>`}</button>`;
 }
 function renderHof() {
   const el = document.getElementById('hofContent'); if (!el) return;

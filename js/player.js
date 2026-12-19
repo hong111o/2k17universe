@@ -32,7 +32,7 @@ function careerEvents(name) {
     if (t.slots.some(sl => isMe(sl.player, s.season))) add(Number(s.season), `All-NBA ${['1st','2nd','3rd'][t.team-1] || t.team + 'th'} Team`, 'ev-nba' + Math.min(t.team, 3));
   }));
   const cats = [['PtsLeader','PPG','Scoring'],['RebLeader','RPG','Rebounding'],['AstLeader','APG','Assists'],['StlLeader','SPG','Steals'],['BlkLeader','BPG','Blocks']];
-  DB.statLeaders.forEach(r => cats.forEach(([k, unit, label]) => { if (isMe(r[k], r.Season)) add(Number(r.Season), `${label} leader · ${r[unit]} ${unit}`, 'ev-stat'); }));
+  DB.statLeaders.forEach(r => cats.forEach(([k, unit, label]) => { if (isMe(r[k], r.Season)) add(Number(r.Season), `${label} leader | ${r[unit]} ${unit}`, 'ev-stat'); }));
   // Rookie honors carry no year in the workbook; a rookie award belongs to the first season
   const me = everyPlayer().find(x => x.Player === name), first = me && careerSpan(me.Season)?.[0];
   if (first) {
@@ -108,20 +108,20 @@ function autoMainTeam(p) {
   if (teams.length === 1) return { team: teams[0], why: 'His only team' };
   const ret = [...new Set(retiredFor(p).map(r => r.team))].filter(t => teams.includes(t));
   if (ret.length === 1) return { team: ret[0], why: 'Retired his number' };
-  const ctx = legacyContext(), pre = ret.length > 1 ? 'Retired his number · ' : '';
+  const ctx = legacyContext(), pre = ret.length > 1 ? 'Retired his number | ' : '';
   let pool = ret.length > 1 ? ret : teams;
   const sc = Object.fromEntries(pool.map(t => [t, mainTeamScore(p, t) + (ret.length > 1 ? MAIN_SEASON_PTS * retiredSeasons(p, t) : 0)]));
   const fmt = v => String(Math.round(v * 10) / 10);
   const ranked = [...pool].sort((a, b) => sc[b] - sc[a]), best = sc[ranked[0]], next = ranked[1];
   if (best > 0) pool = pool.filter(t => sc[t] === best);
-  if (pool.length === 1) return { team: pool[0], why: pre + (best - sc[next] <= 2 ? 'Close call · ' : 'Score ') + `${fmt(best)} vs ${fmt(sc[next])} (${shortTeam(next)})` };
+  if (pool.length === 1) return { team: pool[0], why: pre + (best - sc[next] <= 2 ? 'Close call | ' : 'Score ') + `${fmt(best)} vs ${fmt(sc[next])} (${shortTeam(next)})` };
   // Tied: rotation titles there (not a ring with his last team once his career is over)
   const star = t => (ctx.roles[p.Player] || []).filter(r => finalsTeams(r.yr).champ === t).length;
   const lastT = playerTeams(p)[playerTeams(p).length - 1], done = !isActive(p);
   const rotation = t => (done && t === lastT) ? 0 : Math.max(0, titlesWithTeam(p, t) - star(t));
   const b2 = Math.max(...pool.map(rotation));
-  if (b2 > 0) { pool = pool.filter(t => rotation(t) === b2); if (pool.length === 1) return { team: pool[0], why: pre + `Tied at ${fmt(best)} · Titles there` }; }
-  return { team: teams.find(t => pool.includes(t)), why: pre + `Tied at ${fmt(best)} · first of the tied teams` };
+  if (b2 > 0) { pool = pool.filter(t => rotation(t) === b2); if (pool.length === 1) return { team: pool[0], why: pre + `Tied at ${fmt(best)} | Titles there` }; }
+  return { team: teams.find(t => pool.includes(t)), why: pre + `Tied at ${fmt(best)} | first of the tied teams` };
 }
 function mainTeam(p) {
   const o = mainTeamOverrides()[p.Player];
@@ -199,15 +199,15 @@ function renderPlayerPage() {
   const span0 = careerSpan(p.Season);
   const ROLE_ORDER = ['single core', 'franchise player', 'co-star', 'second star', 'core'];
   const roleLine = [...Object.entries(roleCount).sort((a, b) => ROLE_ORDER.indexOf(a[0]) - ROLE_ORDER.indexOf(b[0])).map(([l, c]) => `${c} as ${l}`),
-    ...(unlistedTitles ? [`${unlistedTitles} ${span0 && span0[0] < legacyContext().firstHistory ? 'before NBA History starts (estimated)' : 'as rotation player'}`] : [])].join(' · ');
+    ...(unlistedTitles ? [`${unlistedTitles} ${span0 && span0[0] < legacyContext().firstHistory ? 'before NBA History starts (estimated)' : 'as rotation player'}`] : [])].join(' | ');
   const legacyHtml = `<div class="chart-card"><div class="card-head"><div class="chart-title">${icon('chart')} Legacy Score</div>
       <button class="card-link" onclick="showSection('legacy')">Full ranking</button></div>
-    <div class="legacy-total fold-keep"><b>${Math.round(L.total).toLocaleString()}</b><span>points${rk ? ` · #${rk} of ${everyPlayer().length}` : ''}</span></div>
+    <div class="legacy-total fold-keep"><b>${Math.round(L.total).toLocaleString()}</b><span>points${rk ? ` | #${rk} of ${everyPlayer().length}` : ''}</span></div>
     ${partRows.length ? `<div class="lg-parts">${partRows.map(r => `<div class="lg-part"><span>${r.label}</span><span class="lg-track"><i style="width:${Math.max(2, r.v / partRows[0].v * 100)}%"></i></span><b>${Math.round(r.v).toLocaleString()}</b></div>`).join('')}</div>` : '<p class="muted">No points yet.</p>'}
     ${roleLine ? `<div class="lg-roles"><b>Titles:</b> ${roleLine}</div>` : ''}
     ${(() => { const rr = legacyContext().ruRoles[p.Player] || [], cnt = {}; rr.forEach(r => cnt[r.label] = (cnt[r.label] || 0) + 1);
       const un = Math.max(0, n('Finals App') - n('Champions') - rr.length);
-      const line = [...Object.entries(cnt).sort((a, b) => ROLE_ORDER.indexOf(a[0]) - ROLE_ORDER.indexOf(b[0])).map(([l, c]) => `${c} as ${l}`), ...(un ? [`${un} as rotation player`] : [])].join(' · ');
+      const line = [...Object.entries(cnt).sort((a, b) => ROLE_ORDER.indexOf(a[0]) - ROLE_ORDER.indexOf(b[0])).map(([l, c]) => `${c} as ${l}`), ...(un ? [`${un} as rotation player`] : [])].join(' | ');
       return line ? `<div class="lg-roles lg-roles-ru"><b>Conference titles:</b> ${line}</div>` : ''; })()}</div>`;
   const shelfHtml = `<div class="chart-card"><div class="chart-title">${icon('trophy', 'ic-champ')} Trophy Shelf</div>
     ${shelf.length ? `<div class="trophy-shelf">${shelf.map(([ic, label, count, tone]) => `<div class="trophy ${tone}">${icon(ic)}<b>${count}</b><span>${label}</span></div>`).join('')}</div>` : '<p class="muted">No awards recorded yet.</p>'}
@@ -303,13 +303,17 @@ function renderPlayerPage() {
   // Career numbers (active players: per game only, totals come when they retire)
   if (hasStats || avgOnly) {
     const avg = k => { const v = perGame(p, k); return v === null ? '—' : v.toFixed(1); };
-    C.stats = (`<div class="chart-card"><div class="chart-title">${icon('list')} Career Stats</div>
+    // Active players' stats can lag behind the league: say which season they run to when they do
+    const upTo = avgOnly ? (DB.currentUpdated || {}).stats : null, stale = upTo && DB.latestSeason && upTo < DB.latestSeason;
+    C.stats = (`<div class="chart-card"><div class="card-head"><div class="chart-title">${icon('list')} Career Stats</div>${stale ? `<span class="muted">To ${seasonLabel(upTo)}</span>` : ''}</div>
       <div class="modal-section-title" style="border:0;margin:0 0 6px;padding:0;font-size:13px;color:var(--ink-3)">Per game</div>
       <div class="stat-grid">${[['PPG',avg('PTS')],['RPG',avg('REB')],['APG',avg('AST')],['SPG',avg('STL')],['BPG',avg('BLK')],['MPG',avg('MIN')],['FG%',pctFmt(p['FG%'])],['3P%',pctFmt(p['3P%'])],['FT%',pctFmt(p['FT%'])],['TOV',avg('TO')]].map(([l,v])=>{ const k = { PPG: 'PTS', RPG: 'REB', APG: 'AST', SPG: 'STL', BPG: 'BLK', MPG: 'MIN' }[l], pk = { 'FG%': 'FG%', '3P%': '3P%', 'FT%': 'FT%' }[l];
         const rk = k ? careerRank(p, 'pg' + k, x => perGame(x, k)) : pk ? careerRank(p, pk, x => { const v = getNum(x[pk]); return v === -Infinity ? null : v; }) : null;
         return `<div class="stat-box avg-box"><div class="sv">${v}</div><div class="sl">${l}</div>${rankTag(rk)}</div>`; }).join('')}</div>
-${avgOnly ? '</div>' : `      <div class="modal-section-title" style="border:0;margin:16px 0 6px;padding:0;font-size:13px;color:var(--ink-3)">Totals</div>
-      <div class="stat-grid">${[['Points',numFmt(p.PTS),'PTS'],['Rebounds',numFmt(p.REB),'REB'],['Assists',numFmt(p.AST),'AST'],['Steals',numFmt(p.STL),'STL'],['Blocks',numFmt(p.BLK),'BLK'],['Minutes',numFmt(p.MIN),'MIN'],['Games',numFmt(p.GP),'GP'],['Double-Dbl',numFmt(p.DD2),'DD2'],['Triple-Dbl',numFmt(p.TD3),'TD3'],['FGM / FGA',`${numFmt(p.FGM)} / ${numFmt(p.FGA)}`,'FGM'],['3PM / 3PA',`${numFmt(p['3PM'])} / ${numFmt(p['3PA'])}`,'3PM'],['FTM / FTA',`${numFmt(p.FTM)} / ${numFmt(p.FTA)}`,'FTM']].map(([l,v,k])=>{
+${avgOnly && getNum(p.PTS) === -Infinity ? '</div>' : `      <div class="modal-section-title" style="border:0;margin:16px 0 6px;padding:0;font-size:13px;color:var(--ink-3)">Totals</div>
+      <div class="stat-grid">${[['Points',numFmt(p.PTS),'PTS'],['Rebounds',numFmt(p.REB),'REB'],['Assists',numFmt(p.AST),'AST'],['Steals',numFmt(p.STL),'STL'],['Blocks',numFmt(p.BLK),'BLK'],['Minutes',numFmt(p.MIN),'MIN'],['Games',numFmt(p.GP),'GP'],['Double-Dbl',numFmt(p.DD2),'DD2'],['Triple-Dbl',numFmt(p.TD3),'TD3'],['FGM / FGA',`${numFmt(p.FGM)} / ${numFmt(p.FGA)}`,'FGM'],['3PM / 3PA',`${numFmt(p['3PM'])} / ${numFmt(p['3PA'])}`,'3PM'],['FTM / FTA',`${numFmt(p.FTM)} / ${numFmt(p.FTA)}`,'FTM']]
+        // Active players have no double-double counts yet
+        .map(([l, v, k]) => avgOnly && (k === 'DD2' || k === 'TD3') && getNum(p[k]) === -Infinity ? [l, 'TBC', k] : [l, v, k]).map(([l,v,k])=>{
         const r = ranks.find(x => x.key === k);
         return `<div class="stat-box${String(v).includes('/') ? ' wide' : ''}"><div class="sv">${v}</div><div class="sl">${l}</div>${rankTag(r ? r.rank : null)}</div>`; }).join('')}</div></div>`}`);
   } else {
@@ -328,10 +332,10 @@ ${avgOnly ? '</div>' : `      <div class="modal-section-title" style="border:0;m
   // Similar players
   const sim = similarPlayers(p, 5);
   if (sim.length) C.similar = (`<div class="chart-card"><div class="chart-title">${icon('people')} Similar Players</div>
-    <div class="sim-me"><b>${p.Player}</b><div class="sim-line">${one(perGame(p, 'PTS'))} PPG · ${one(perGame(p, 'REB'))} RPG · ${one(perGame(p, 'AST'))} APG</div>${Object.values(simStyle(p)).some(v => v !== null) ? `<div class="sim-line">${simLine(p)}</div>` : ''}</div>
+    <div class="sim-me"><b>${p.Player}</b><div class="sim-line">${one(perGame(p, 'PTS'))} PPG | ${one(perGame(p, 'REB'))} RPG | ${one(perGame(p, 'AST'))} APG</div>${Object.values(simStyle(p)).some(v => v !== null) ? `<div class="sim-line">${simLine(p)}</div>` : ''}</div>
     <div class="sim-grid">${sim.map(sp => `<div class="sim" role="button" tabindex="0" onclick="openPlayerModal('${jsArg(sp.p.Player)}')" onkeydown="if(event.key==='Enter')this.click()">
       <div class="sim-match">${sp.match}%</div><div class="sim-name">${sp.p.Player} ${posBadge(sp.p.Position)}</div>
-      <div class="sim-line">${one(perGame(sp.p, 'PTS'))} PPG · ${one(perGame(sp.p, 'REB'))} RPG · ${one(perGame(sp.p, 'AST'))} APG</div>
+      <div class="sim-line">${one(perGame(sp.p, 'PTS'))} PPG | ${one(perGame(sp.p, 'REB'))} RPG | ${one(perGame(sp.p, 'AST'))} APG</div>
       <div class="sim-line">${simLine(sp.p)}</div>
       <button class="card-link" onclick="event.stopPropagation();compareWith('${jsArg(p.Player)}','${jsArg(sp.p.Player)}')">Compare</button></div>`).join('')}</div></div>`);
   // Closest match, drawn as a percentile fingerprint
@@ -369,7 +373,7 @@ function playerHeroHtml(p) {
   const stops = playerTeams(p).map((t, i, arr) => {
     const ti = titlesWithTeam(p, t), cf = (ctx.ruRoles[p.Player] || []).filter(r => finalsTeams(r.yr).ru === t).length;
     const seen = arr.indexOf(t) !== i;   // a second spell with the same team: show the box again, counts only once
-    const tip = `${t}${!seen && ti ? ` · ${ti} title${ti > 1 ? 's' : ''}` : ''}${!seen && cf ? ` · ${cf} conf. title${cf > 1 ? 's' : ''}` : ''}${t === team ? ' · main team' : ''}`;
+    const tip = `${t}${!seen && ti ? ` | ${ti} title${ti > 1 ? 's' : ''}` : ''}${!seen && cf ? ` | ${cf} conf. title${cf > 1 ? 's' : ''}` : ''}${t === team ? ' | main team' : ''}`;
     return `<button type="button" class="pl-stopbox${!seen && ti ? ' is-title' : !seen && cf ? ' is-conf' : ''}${t === team ? ' is-main' : ''}" title="${tip}" aria-label="${tip}" onclick="openTeamModal('${jsArg(t)}')">${teamLogo(t) || `<span>${teamCode(t)}</span>`}</button>`;
   }).join('');
   // Rows: per-game stats, his three biggest awards, his rankings
@@ -404,10 +408,10 @@ function playerHeroHtml(p) {
     <div class="pl-top">
       <div class="tm-kicker pl-kicker">${kicker}</div>
       <h1 class="tm-name pl-name">${p.Player}</h1>
-      ${(() => { const st = playerStyle(p); return st.length ? `<div class="pl-style">${st.join(' · ')}</div>` : ''; })()}
-      ${(() => { const eras = playerDecades(p).filter(x => x.era); return eras.length ? `<div class="pl-era">${icon('crown')} Face of an Era <span>· ${eras.map(x => x.decade).join(' & ')}</span></div>` : ''; })()}
-      ${(() => { const h = hofStatus(p); return h.in ? `<div class="pl-era pl-hof">${icon('medal')} Hall of Fame <span>· ${h.cls ? `Class of ${h.cls}` : 'Inducted'}</span></div>`
-        : h.active ? `<div class="pl-era pl-hof">${icon('medal')} Hall of Fame <span>· ${h.chance}%</span></div>` : ''; })()}
+      ${(() => { const st = playerStyle(p); return st.length ? `<div class="pl-style">${st.join(' | ')}</div>` : ''; })()}
+      ${(() => { const eras = playerDecades(p).filter(x => x.era); return eras.length ? `<div class="pl-era">${icon('crown')} Face of an Era <span>| ${eras.map(x => x.decade).join(' & ')}</span></div>` : ''; })()}
+      ${(() => { const h = hofStatus(p); return h.in ? `<div class="pl-era pl-hof">${icon('medal')} Hall of Fame <span>| ${h.cls ? `Class of ${h.cls}` : 'Inducted'}</span></div>`
+        : h.active ? `<div class="pl-era pl-hof">${icon('medal')} Hall of Fame <span>| ${h.chance}%</span></div>` : ''; })()}
       ${stops ? `<div class="pl-stops" aria-label="Team journey">${stops}</div>` : ''}
     </div>
     <div class="pl-rows">
@@ -464,7 +468,7 @@ function playerHomeLegacy(p) {
   const L = legacy(p), rk = legacyRankOf(p);
   const rows = LEGACY_PARTS.map(([k, label]) => ({ label, v: L.parts[k] })).filter(r => r.v > 0).sort((a, b) => b.v - a.v).slice(0, 8);
   return `<div class="chart-card"><div class="card-head"><div class="chart-title">${icon('chart')} Legacy</div>${plMore('honors', 'Full breakdown')}</div>
-    <div class="legacy-total"><b>${Math.round(L.total).toLocaleString()}</b><span>points${rk ? ` · #${rk} of ${everyPlayer().length}` : ''}</span></div>
+    <div class="legacy-total"><b>${Math.round(L.total).toLocaleString()}</b><span>points${rk ? ` | #${rk} of ${everyPlayer().length}` : ''}</span></div>
     ${rows.length ? `<div class="lg-parts">${rows.map((r, i) => `<div class="lg-part${i >= 3 ? ' fill-x' : ''}"${i >= 3 ? ' hidden' : ''}><span>${r.label}</span><span class="lg-track"><i style="width:${Math.max(2, r.v / rows[0].v * 100)}%"></i></span><b>${Math.round(r.v).toLocaleString()}</b></div>`).join('')}</div>` : ''}</div>`;
 }
 function playerHomeBadges(p) {
@@ -477,7 +481,7 @@ function playerHomeBadges(p) {
 }
 // Shot diet and efficiency: true shooting, share of shots from three, free throws per shot
 function simLine(p) { const s = simStyle(p), f = v => v === null ? '—' : v.toFixed(2).replace(/^0/, '');
-  return `TS ${s.ts === null ? '—' : s.ts.toFixed(1) + '%'} · 3PAr ${f(s.tpr)} · FTr ${f(s.ftr)}`; }
+  return `TS ${s.ts === null ? '—' : s.ts.toFixed(1) + '%'} | 3PAr ${f(s.tpr)} | FTr ${f(s.ftr)}`; }
 // Points Mix: one bar, share of points from 2s, 3s and free throws
 function pointsMixHtml(m) {
   if (!m) return '';
@@ -560,7 +564,7 @@ function compareMetrics() {
   const unit = { avg: ' per game', total: '', per36: ' per 36' }[cmpMode];
   const L = (cmpMode === 'total' ? ['Points','Rebounds','Assists','Steals','Blocks'] : ['Points','Rebounds','Assists','Steals','Blocks']).map(x => x + unit);
   return [
-    { header: 'Production' + ({ avg: ' · per game', total: ' · career totals', per36: ' · per 36 minutes' }[cmpMode]) },
+    { header: 'Production' + ({ avg: ' | per game', total: ' | career totals', per36: ' | per 36 minutes' }[cmpMode]) },
     { label: L[0], get: statVal('PTS'), fmt: fmtStat }, { label: L[1], get: statVal('REB'), fmt: fmtStat },
     { label: L[2], get: statVal('AST'), fmt: fmtStat }, { label: L[3], get: statVal('STL'), fmt: fmtStat },
     { label: L[4], get: statVal('BLK'), fmt: fmtStat },
@@ -630,7 +634,7 @@ function renderAwards() {
   const most = withRanks(Object.entries(counts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).filter(([, c]) => c >= 2).slice(0, 15), ([, c]) => c);
   const span = list.length ? `${seasonLabel(list[0].yr)} to ${seasonLabel(list[list.length - 1].yr)}` : '';
   document.getElementById('awardsSub').textContent = `${list.length} ${awardTab === 'ROY' ? 'Rookies of the Year' : label + ' winners'} from NBA History${span ? ', ' + span : ''}`
-    + (guessed ? ` · * ${guessed} from All Players, shown in the first season` : '');
+    + (guessed ? ` | * ${guessed} from All Players, shown in the first season` : '');
   document.getElementById('awardsContent').innerHTML = `<div class="player-grid aw-grid">
     <div><div class="table-wrap stat-table"><table><thead><tr><th class="stick-1">Season</th><th>${label}</th><th>Team</th>${awardTab === 'ROY' ? '' : `<th class="num" title="Which win of the player's career">Win</th>`}</tr></thead><tbody>${rows || '<tr><td colspan="4" class="muted">No winners recorded.</td></tr>'}</tbody></table></div></div>
     <div>${(() => {
@@ -714,13 +718,13 @@ function renderTeamCompare() {
     const a = st[i].v, b = st[j].v, meet = fin.filter(f => (f.champ === a && f.ru === b) || (f.champ === b && f.ru === a)).sort((x, y) => y.yr - x.yr);
     if (meet.length) h2h.push(`<div class="rb-row"><span class="rb-rank"></span><span class="rb-main">${teamLink(a)} vs ${teamLink(b)}</span>
       <span class="rb-val">${meet.filter(f => f.champ === a).length}-${meet.filter(f => f.champ === b).length}</span>
-      <span class="rb-sub">${meet.map(f => `<span class="nowrap">${teamLogo(f.champ)}${seasonLink(f.yr)}</span>`).join(' · ')}</span></div>`);
+      <span class="rb-sub">${meet.map(f => `<span class="nowrap">${teamLogo(f.champ)}${seasonLink(f.yr)}</span>`).join(' | ')}</span></div>`);
   }
   const top = Math.max(...wins);
   out.innerHTML = `<div class="cmp-board">${st.map((x, i) => `<div class="cmp-score${wins[i] === top && wins.filter(w => w === top).length === 1 ? ' lead' : ''}">
       <i class="cmp-swatch" style="background:${colors[i]}"></i><span class="cs-name">${teamLink(x.v)}</span><b>${wins[i]}</b><span class="cs-label">categories led</span></div>`).join('')}</div>
     <div style="overflow-x:auto;margin-top:8px"><table class="cmp-table cmp-teams cmp-n${st.length}"><thead><tr><th>Stat</th>${st.map((x, i) => `<th><div class="cmp-name" data-code="${teamCode(x.v)}"><i class="cmp-swatch" style="background:${colors[i]}"></i><span class="cmp-full">${teamLink(x.v)}</span><span class="cmp-short">${teamLink(x.v, shortTeam(x.v))}</span></div>
-      <div class="cmp-sub">${x.s.t.Conference === 'EAST' ? 'East' : 'West'} · Est. ${x.s.t['Est. Date'] || '—'}${x.s.legend ? `<span class="cmp-legend"> · top legend ${nameLink(x.s.legend.p.Player)}</span><span class="cmp-legend-s">legend: ${nameLink(x.s.legend.p.Player, { label: x.s.legend.p.Player.split(' ').slice(-1)[0] })}</span>` : ''}</div></th>`).join('')}</tr></thead>
+      <div class="cmp-sub">${x.s.t.Conference === 'EAST' ? 'East' : 'West'} | Est. ${x.s.t['Est. Date'] || '—'}${x.s.legend ? `<span class="cmp-legend"> | top legend ${nameLink(x.s.legend.p.Player)}</span><span class="cmp-legend-s">legend: ${nameLink(x.s.legend.p.Player, { label: x.s.legend.p.Player.split(' ').slice(-1)[0] })}</span>` : ''}</div></th>`).join('')}</tr></thead>
       <tbody>${rows}</tbody></table></div>
     <div class="chart-card rb-card" style="margin-top:16px"><div class="chart-title">${icon('trophy', 'ic-champ')} Finals Meetings</div>
       ${h2h.length ? h2h.join('') : '<p class="muted">These teams have never met in the Finals.</p>'}</div>`;
@@ -756,11 +760,11 @@ function renderCompare() {
       ${team ? `<div class="ch-logo${TEAM_LOGO_WHITE.has(team) ? ' tm-logo-white' : ''}">${teamLogo(team)}</div>` : ''}
       <div class="ch-kicker">${p.Position || ''}<i>|</i>${yrs}</div>
       <div class="ch-name">${nameLink(p.Player)}</div>
-      <div class="ch-era">${face.length ? `${icon('crown')}<b>Face of an Era</b> · ${face.map(x => x.decade).join(' & ')}` : dec.length ? `${icon('star')}<b>All-Decade</b> · ${dec.length}×` : '&nbsp;'}</div>
-      <div class="ch-chips"><span><b>${n('Champions')}</b> Titles</span><span><b>${n('MVP')}</b> MVP</span><span><b>${b.length}</b> Badges${leg ? ` · ${leg}★` : ''}</span></div>
-      <div class="ch-score"><b>${wins[i]}</b> categories led${lead ? ' · leads' : ''}</div></div>`;
+      <div class="ch-era">${face.length ? `${icon('crown')}<b>Face of an Era</b> | ${face.map(x => x.decade).join(' & ')}` : dec.length ? `${icon('star')}<b>All-Decade</b> | ${dec.length}×` : '&nbsp;'}</div>
+      <div class="ch-chips"><span><b>${n('Champions')}</b> Titles</span><span><b>${n('MVP')}</b> MVP</span><span><b>${b.length}</b> Badges${leg ? ` | ${leg}★` : ''}</span></div>
+      <div class="ch-score"><b>${wins[i]}</b> categories led${lead ? ' | leads' : ''}</div></div>`;
   }).join('')}</div>`;
-  const head = `<thead><tr><th>Stat</th>${players.map((p, i) => `<th><div class="cmp-name"><i class="cmp-swatch" style="background:${colors[i]}"></i><span class="cmp-full">${nameLink(p.Player)}</span><span class="cmp-short">${nameLink(p.Player, { label: p.Player.split(' ').slice(-1)[0] })}</span></div><div class="cmp-sub">${p.Position||''} · ${(() => { const sp = careerSpan(p.Season); return sp ? `${sp[0]}–${sp[1] === Infinity ? 'now' : sp[1]}` : (p.Season || ''); })()}${isActive(p) ? ' · Active' : ''}</div></th>`).join('')}</tr></thead>`;
+  const head = `<thead><tr><th>Stat</th>${players.map((p, i) => `<th><div class="cmp-name"><i class="cmp-swatch" style="background:${colors[i]}"></i><span class="cmp-full">${nameLink(p.Player)}</span><span class="cmp-short">${nameLink(p.Player, { label: p.Player.split(' ').slice(-1)[0] })}</span></div><div class="cmp-sub">${p.Position||''} | ${(() => { const sp = careerSpan(p.Season); return sp ? `${sp[0]}–${sp[1] === Infinity ? 'now' : sp[1]}` : (p.Season || ''); })()}${isActive(p) ? ' | Active' : ''}</div></th>`).join('')}</tr></thead>`;
   out.innerHTML = `${board}
     ${fingerprintHtml(players, colors, { title: 'Fingerprint' })}
     <div style="overflow-x:auto;margin-top:8px"><table class="cmp-table cmp-n${players.length}">${head}<tbody>${rows}</tbody></table></div>`;
@@ -787,9 +791,9 @@ function renderSearch() {
   const score = name => { const nn = normName(name); return nn.startsWith(q) ? 0 : nn.split(' ').some(w => w.startsWith(q)) ? 1 : nn.includes(q) ? 2 : 9; };
   const players = everyPlayer().map(p => ({ p, sc: score(p.Player) })).filter(x => x.sc < 9)
     .sort((a, b) => a.sc - b.sc || legacy(b.p).total - legacy(a.p).total).slice(0, 8)
-    .map(({ p }) => ({ kind: 'Player', label: p.Player, sub: `${POS_NAMES[p.Position] || ''}${p.Season ? ' · ' + p.Season : ''}${isActive(p) ? ' · Active' : ''}`, go: () => openPlayer(p) }));
+    .map(({ p }) => ({ kind: 'Player', label: p.Player, sub: `${POS_NAMES[p.Position] || ''}${p.Season ? ' | ' + p.Season : ''}${isActive(p) ? ' | Active' : ''}`, go: () => openPlayer(p) }));
   const teams = DB.teams.filter(t => !t.defunct && score(t.Team) < 9).slice(0, 5)
-    .map(t => ({ kind: 'Team', label: t.Team, sub: `${t.Conference} · ${t.Championship || 0} titles`, go: () => { closeSearch(); openTeamModal(t.Team); } }));
+    .map(t => ({ kind: 'Team', label: t.Team, sub: `${t.Conference} | ${t.Championship || 0} titles`, go: () => { closeSearch(); openTeamModal(t.Team); } }));
   const yrs = allSeasonYears().filter(y => String(y).includes(q.replace(/\D/g, '')) && /\d/.test(q) || seasonLabel(y).replace(/\D/g, '').includes(q.replace(/\D/g, '')) && q.replace(/\D/g, '').length >= 2)
     .slice(0, 5).map(y => ({ kind: 'Season', label: seasonLabel(y), sub: (() => { const f = finalsTeams(y); return f.champ ? 'Champion: ' + f.champ : ''; })(), go: () => { closeSearch(); openSeason(y); } }));
   searchHits = [...players, ...teams, ...yrs];

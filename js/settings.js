@@ -53,6 +53,16 @@ function runDataCheck() {
   (DB.currentPlayers || []).forEach(r => { if (!r.Player) return;
     const sum = ['1st Team','2nd Team','3rd Team'].reduce((a, k) => a + (num(r, k) || 0), 0), all = num(r, 'All NBA Team');
     if (all !== null && Math.abs(all - sum) > 0.01) add('error', 'Current Player', cellOf(r, 'All NBA Team', DB.currentPlayers.headers), `${r.Player}: All NBA Team is ${Math.round(all * 10) / 10}, but 1st + 2nd + 3rd = ${sum}.`); });
+  // Current Player: the Award / Stats box says when each was last brought up to date
+  [['stats', 'Stats'], ['awards', 'Award']].forEach(([k, l]) => { const y = (DB.currentUpdated || {})[k];
+    if (y && DB.latestSeason && y < DB.latestSeason) add('info', 'Current Player', l + ' box', `Active players' ${k} were last updated for ${seasonLabel(y)}; the latest season is ${seasonLabel(DB.latestSeason)}.`); });
+  // Current Player: points from the makes (2 x FGM + 3PM + FTM) must match points per game
+  (DB.currentPlayers || []).forEach(r => { if (!r.Player) return;
+    const fgm = num(r, 'FGM'), tpm = num(r, '3PM'), ftm = num(r, 'FTM'), gp = num(r, 'GP'), ppg = num(r, 'APG');
+    if (fgm === null || ftm === null || !gp || ppg === null) return;
+    const v = (2 * fgm + (tpm || 0) + ftm) / gp;
+    if (Math.abs(v - ppg) > 0.15) add('warn', 'Current Player', cellOf(r, 'APG', DB.currentPlayers.headers), `${r.Player}: points per game is ${ppg}, but the makes give ${(2 * fgm + (tpm || 0) + ftm).toLocaleString()} points ÷ ${gp.toLocaleString()} games = ${v.toFixed(1)}.`);
+    if (tpm !== null && tpm > fgm) add('error', 'Current Player', cellOf(r, '3PM', DB.currentPlayers.headers), `${r.Player}: 3PM ${tpm.toLocaleString()} is more than FGM ${fgm.toLocaleString()}.`); });
   // Red team cells (title teams) must agree with Champions
   if (DB.hasTitleColors) [['All Players', DB.allPlayers], ['Current Player', DB.currentPlayers]].forEach(([sheet, list]) => (list || []).forEach(r => {
     if (!r._titleStints || !r.Player) return;
@@ -192,7 +202,7 @@ function updateDataCheckDot() {
   const fresh = newDataProblems().length;
   const dot = document.getElementById('dcDot');
   dot.hidden = !fresh;
-  document.getElementById('settingsBtn').title = fresh ? `Settings · Data check found ${fresh} new problem${fresh > 1 ? 's' : ''}` : errs ? `Settings · ${errs} known data problems` : 'Settings and data check';
+  document.getElementById('settingsBtn').title = fresh ? `Settings | Data check found ${fresh} new problem${fresh > 1 ? 's' : ''}` : errs ? `Settings | ${errs} known data problems` : 'Settings and data check';
 }
 const dcKey = r => [r.sheet, r.cell, r.msg].join('|');
 function newDataProblems() {
@@ -283,10 +293,10 @@ function renderSettings() {
   el.innerHTML = `
     <div class="settings-links">
       ${link('legacy', 'trophy', 'Legacy Formula', changedW ? `${changedW} value${changedW === 1 ? '' : 's'} changed from the defaults` : 'The points behind the Legacy Ranking')}
-      ${link('badges', 'star', 'Badges', `${activeBadges().length} of ${BADGES.length} on · switch on or off, rename, change levels`)}
-      ${link('faces', 'star', 'Faces of the Franchise', (() => { const n = Object.keys(faceOverrides()).length; return n ? `${n} chosen by you · the top legend of each team` : 'The top legend of each team'; })())}
-      ${link('styles', 'people', 'Play Styles', (() => { const n = Object.keys(styleGroupOverrides()).length; return n ? `${n} chosen by you · guard, wing or big` : 'Guard, wing or big for each player'; })())}
-      ${link('mainteams', 'jersey', 'Main Teams', (() => { const n = Object.keys(mainTeamOverrides()).length; return n ? `${n} chosen by you · the team colour of each player page` : 'The team colour of each player page'; })())}
+      ${link('badges', 'star', 'Badges', `${activeBadges().length} of ${BADGES.length} on | switch on or off, rename, change levels`)}
+      ${link('faces', 'star', 'Faces of the Franchise', (() => { const n = Object.keys(faceOverrides()).length; return n ? `${n} chosen by you | the top legend of each team` : 'The top legend of each team'; })())}
+      ${link('styles', 'people', 'Play Styles', (() => { const n = Object.keys(styleGroupOverrides()).length; return n ? `${n} chosen by you | guard, wing or big` : 'Guard, wing or big for each player'; })())}
+      ${link('mainteams', 'jersey', 'Main Teams', (() => { const n = Object.keys(mainTeamOverrides()).length; return n ? `${n} chosen by you | the team colour of each player page` : 'The team colour of each player page'; })())}
     </div>
     <div class="chart-card"><div class="card-head"><div class="chart-title">${icon('list')} Data Check</div><button class="card-link" onclick="updateDataCheckDot();renderSettings()">Run again</button></div>
       <div class="dc-summary">${groups.map(([l, t]) => `<div class="dc-pill dc-${l}"><b>${by(l).length}</b><span>${t}</span></div>`).join('')}</div>
@@ -314,7 +324,7 @@ function mainTeamsHtml() {
     <div class="mt-list">${rows.map(({ p, auto }) => { const pick = d[p.Player] || '';
       // Close calls (top two within 2 points, or tied) get a tag so they stand out in every view
       const close = /Close call|Tied/.test(auto.why), tag = close ? `<span class="mt-close" title="The rule's top two teams are within 2 points">${/Tied/.test(auto.why) ? 'Tied' : 'Close call'}</span>` : '';
-      return `<div class="mt-row${close ? ' is-close' : ''}"><div class="mt-who"><span>${nameLink(p.Player)} ${tag}</span><small class="muted">${pick ? `Chosen by you · rule: ${shortTeam(auto.team)}` : `${shortTeam(auto.team)} · ${auto.why.replace('Close call · ', '')}`}</small></div>
+      return `<div class="mt-row${close ? ' is-close' : ''}"><div class="mt-who"><span>${nameLink(p.Player)} ${tag}</span><small class="muted">${pick ? `Chosen by you | rule: ${shortTeam(auto.team)}` : `${shortTeam(auto.team)} | ${auto.why.replace('Close call | ', '')}`}</small></div>
         <select id="mt-${playerSlug(p.Player)}" aria-label="Main team for ${p.Player.replace(/"/g, '&quot;')}" onchange="setMainTeamDraft('${jsArg(p.Player)}',this.value)">
           <option value="">Rule: ${auto.team}</option>${[...new Set(playerTeams(p))].map(t => `<option value="${t}"${pick === t ? ' selected' : ''}>${t}</option>`).join('')}</select></div>`; }).join('') || '<p class="muted">Nothing matches.</p>'}</div></div>`;
 }
@@ -329,7 +339,7 @@ function facesHtml() {
     <div class="toolbar mt-toolbar"><div class="seg">${[['close', 'Close calls'], ['chosen', 'Chosen by you'], ['all', 'All']].map(([k, l]) => `<button class="${show === k ? 'active' : ''}" onclick="settingsState.faceShow='${k}';refreshFaces()">${l}</button>`).join('')}</div></div>
     <div class="mt-list">${rows.map(({ team, list, close }) => { const pick = d[team] || '', a = list[0], b = list[1];
       return `<div class="mt-row${close ? ' is-close' : ''}"><div class="mt-who"><span>${teamLink(team)} ${close ? '<span class="mt-close">Close call</span>' : ''}</span>
-        <small class="muted">${pick ? `Chosen by you · rule: ${a.p.Player}` : `${a.p.Player} ${Math.round(a.here * 10) / 10}${b ? ` vs ${b.p.Player} ${Math.round(b.here * 10) / 10}` : ''}`}</small></div>
+        <small class="muted">${pick ? `Chosen by you | rule: ${a.p.Player}` : `${a.p.Player} ${Math.round(a.here * 10) / 10}${b ? ` vs ${b.p.Player} ${Math.round(b.here * 10) / 10}` : ''}`}</small></div>
         <select aria-label="Face of the Franchise for ${team}" onchange="setFaceDraft('${jsArg(team)}',this.value)">
           <option value="">Rule: ${a.p.Player}</option>${list.slice(0, 15).map(l => `<option value="${l.p.Player.replace(/"/g, '&quot;')}"${pick === l.p.Player ? ' selected' : ''}>${l.p.Player} (${Math.round(l.here * 10) / 10})</option>`).join('')}</select></div>`; }).join('') || '<p class="muted">Nothing here yet.</p>'}</div></div>`;
 }
@@ -356,7 +366,7 @@ function stylesHtml() {
       <div class="seg st-pos">${[['', 'All'], ...['PG', 'SG', 'SF', 'PF', 'C'].map(x => [x, x])].map(([k, l]) => `<button class="${(settingsState.stylePos || '') === k ? 'active' : ''}" onclick="settingsState.stylePos='${k}';refreshStyles()">${l}</button>`).join('')}</div></div>
     <div class="mt-list">${rows.map(({ p, auto, size, close }) => { const pick = d[p.Player] || '';
       return `<div class="mt-row${close ? ' is-close' : ''}"><div class="mt-who"><span>${nameLink(p.Player)} ${posBadge(p.Position)}${close ? ' <span class="mt-close">Close call</span>' : ''}</span>
-        <small class="muted">${pick ? `Chosen by you · rule: ${nm(auto)}` : `${nm(auto)}${size !== null ? ` · size ${Math.round(size)}` : ''}`} · ${playerStyle(p).join(' · ') || '—'}</small></div>
+        <small class="muted">${pick ? `Chosen by you | rule: ${nm(auto)}` : `${nm(auto)}${size !== null ? ` | size ${Math.round(size)}` : ''}`} | ${playerStyle(p).join(' | ') || '—'}</small></div>
         <select aria-label="Group for ${p.Player.replace(/"/g, '&quot;')}" onchange="setStyleDraft('${jsArg(p.Player)}',this.value)">
           <option value="">Rule: ${nm(auto)}</option>${['G', 'W', 'B'].map(g => `<option value="${g}"${pick === g ? ' selected' : ''}>${nm(g)}</option>`).join('')}</select></div>`; }).join('') || '<p class="muted">Nothing matches.</p>'}</div></div>`;
 }
@@ -402,10 +412,10 @@ function playerCard(row, rank, mode, active) {
     ${rank != null ? `<div class="pc-rank">${rank}</div>` : ''}
     <div class="pc-body">
       <div class="pc-top"><span class="pc-name">${row.Player}</span>${posBadge(row.Position)}</div>
-      <div class="pc-meta">${row.Season || ''}${active ? '' : ' · ' + [...new Set(['Team','Team2','Team3'].map(k => row[k]).filter(Boolean))].join(', ')}</div>
+      <div class="pc-meta">${row.Season || ''}${active ? '' : ' | ' + [...new Set(['Team','Team2','Team3'].map(k => row[k]).filter(Boolean))].join(', ')}</div>
       <div class="pc-stats">${statsLine}</div>
-      ${(() => { const l = legacyRow(row), b = badgeRow(row), r2 = (l ? `<span><b>#${l.rank}</b> legacy</span>` : '') + (b && b.n ? `<span><b>${b.n}</b> badges${b.leg ? ` · ${b.leg}★` : ''}</span>` : ''); return r2 ? `<div class="pc-stats pc-stats2">${r2}</div>` : ''; })()}
-      ${honors.length ? `<div class="pc-honors">${honors.join(' · ')}</div>` : ''}
+      ${(() => { const l = legacyRow(row), b = badgeRow(row), r2 = (l ? `<span><b>#${l.rank}</b> legacy</span>` : '') + (b && b.n ? `<span><b>${b.n}</b> badges${b.leg ? ` | ${b.leg}★` : ''}</span>` : ''); return r2 ? `<div class="pc-stats pc-stats2">${r2}</div>` : ''; })()}
+      ${honors.length ? `<div class="pc-honors">${honors.join(' | ')}</div>` : ''}
     </div>
   </div>`;
 }

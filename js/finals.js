@@ -97,7 +97,7 @@ function finalsCard(f) {
     <div class="fx-head" onclick="if(!event.target.closest('a'))this.parentNode.classList.toggle('open')"><span class="fx-season">${seasonLink(f.yr)}</span>${f.upset ? `<span class="fx-badge" title="The runner-up was the favorite by ${f.upset} (half star power, half record)">Upset</span>` : ''}<span class="fx-score">${f.h.Finals || ''}</span><span class="fx-caret" aria-hidden="true"></span></div>
     <div class="fx-sides">
       <div class="fx-side fx-win">${finalsMeta(f, f.cp, f.cr)}<div class="fx-team">${icon('trophy', 'ic-champ')} ${teamIn(f.champ, f.yr)}</div><div class="fx-stars">${finalsStars(f.cs, f.yr, 'roles')}</div>
-        ${f.fmvp ? `<div class="fx-fmvp">Finals MVP · ${nameLink(f.fmvp, { season: f.yr })}</div>` : ''}</div>
+        ${f.fmvp ? `<div class="fx-fmvp">Finals MVP | ${nameLink(f.fmvp, { season: f.yr })}</div>` : ''}</div>
       <div class="fx-side fx-lose">${finalsMeta(f, f.rp, f.rr)}<div class="fx-team">${icon('trophy', 'ic-silver')} ${teamIn(f.ru, f.yr)}</div><div class="fx-stars">${finalsStars(f.rs, f.yr, 'ruRoles')}</div></div>
     </div></div>`;
 }
@@ -176,7 +176,7 @@ function playerFinalsHtml(p) {
       <span class="pf-res ${r.won ? 'pf-w' : 'pf-l'}">${r.won ? 'W' : 'L'}</span>
       <span class="pf-opp"><span class="pf-team">${r.won ? 'over' : 'to'} ${teamIn(r.opp, r.f.yr, teamCode(r.opp))}</span>${r.oppStars.length ? `<span class="pf-stars">${r.oppStars.map(s => `<span class="nm">${s.name}</span>`).join(', ')}</span>` : ''}</span>
       <span class="pf-score">${score(r)}</span></div>`).join('')}</div>
-    ${rivals.length ? `<div class="pf-rivals"><span>Most-met</span> ${rivals.map(e => `${nameLink(e.name)} <span class="muted">${e.w}–${e.n - e.w}</span>`).join(' · ')}</div>` : ''}</div>`;
+    ${rivals.length ? `<div class="pf-rivals"><span>Most-met</span> ${rivals.map(e => `${nameLink(e.name)} <span class="muted">${e.w}–${e.n - e.w}</span>`).join(' | ')}</div>` : ''}</div>`;
 }
 
 // =====================================================================

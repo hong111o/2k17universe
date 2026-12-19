@@ -317,7 +317,7 @@ function badgeSettingRow(b) {
       aria-label="${BADGE_TIERS[k]}${lab ? ' ' + lab : ''}" onchange="setBadgeLevel('${b.id}',${k},${j === undefined ? 'null' : j},this.value)">${lab ? `<small>${lab}</small>` : ''}</span>`;
   const grandChip = inner => `<span class="bd-level bd-grand"><i></i>${inner}</span>`;
   const levels = b.kind === 'flag'
-    ? (b.type === 'grand' ? grandChip('Grand · no levels')
+    ? (b.type === 'grand' ? grandChip('Grand | no levels')
       : `<span class="bd-level ${tierClass((b.tiers.findIndex(t => t) + 1) || 3)}"><i></i><select id="bs-${b.id}-flag" aria-label="Level" onchange="saveBadgeSetting('${b.id}',{flagLevel:Number(this.value)});refreshBadgeSettings()">${BADGE_TIERS.slice(0, 4).map((n, i) => `<option value="${i}"${b.tiers[i] ? ' selected' : ''}>${n}</option>`).join('')}</select></span>`)
     : b.type === 'grand'
       ? grandChip(`Grand at ${b.kind === 'club' ? parts.map((lab, j) => lab === null ? '' : box(4, j, b.tiers[4] ? b.tiers[4][j] : null, lab)).join('') : box(4, undefined, b.tiers[4])} <em>${c[4]}</em>`)
@@ -333,7 +333,7 @@ function badgeSettingsHtml() {
   const list = BADGES.filter(b => b.group === badgeSetState.group);
   return `<div class="chart-card" id="badgeSettings"><div class="card-head"><div class="chart-title">${icon('star')} Badges</div><button class="card-link" onclick="resetAllBadgeSettings()">Reset all</button></div>
     <p class="muted" style="margin-bottom:10px">Switch badges on or off, rename them and change the number each level needs. The player counts update as you change a level; leave a box empty to skip that level. Tap Save to keep your changes (saved on this device).</p>
-    <div class="bs-summary"><b>${activeBadges().length}</b> of ${BADGES.length} badges on · <b>${badgeSettingsAvg()}</b> per player</div>
+    <div class="bs-summary"><b>${activeBadges().length}</b> of ${BADGES.length} badges on | <b>${badgeSettingsAvg()}</b> per player</div>
     <div class="bs-groups">${groups.map(g => `<button type="button" class="${badgeSetState.group === g ? 'active' : ''}" onclick="badgeSetState.group='${g}';refreshBadgeSettings()">${g} <span class="muted">${BADGES.filter(b => b.group === g && b.on).length}/${BADGES.filter(b => b.group === g).length}</span></button>`).join('')}</div>
     <div class="bs-list">${list.map(badgeSettingRow).join('')}</div></div>`;
 }
@@ -464,7 +464,7 @@ function renderBadges() {
         </div>`; }).join('')}</div><div class="bd-main">${pager}</div></div>
     <div><div class="chart-card rb-card bd-rank"><div class="card-head card-head-wrap"><div class="chart-title nowrap">${icon('star')} ${rankTitle}</div>
       <div class="seg stand-seg"><button class="${leg ? '' : 'active'}" onclick="setBadgeRank('all')">Total</button><button class="${leg ? 'active' : ''}" onclick="setBadgeRank('leg')">Legendary</button></div></div>
-      ${top.map((x, i) => `<div class="rb-row"><span class="rb-rank">${i + 1}</span><span class="rb-main">${nameLink(x.p.Player)}</span><span class="rb-val">${leg ? x.leg : x.n}</span><span class="rb-sub">${(leg ? [`${x.n} badges`, x.gold && `${x.gold} Gold`] : [x.leg && `${x.leg} Legendary`, x.gold && `${x.gold} Gold`]).filter(Boolean).join(' · ')}</span></div>`).join('') || '<p class="muted">Nobody yet.</p>'}</div></div></div>`;
+      ${top.map((x, i) => `<div class="rb-row"><span class="rb-rank">${i + 1}</span><span class="rb-main">${nameLink(x.p.Player)}</span><span class="rb-val">${leg ? x.leg : x.n}</span><span class="rb-sub">${(leg ? [`${x.n} badges`, x.gold && `${x.gold} Gold`] : [x.leg && `${x.leg} Legendary`, x.gold && `${x.gold} Gold`]).filter(Boolean).join(' | ')}</span></div>`).join('') || '<p class="muted">Nobody yet.</p>'}</div></div></div>`;
 }
 
 // Play Styles page: each style and who plays it (main style first, then those for whom it is the second style)

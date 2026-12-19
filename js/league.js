@@ -213,9 +213,9 @@ function seasonBannerHtml(yr) {
   const lead = champ || best?.team, row = st.find(r => r.team === lead), color = lead && TEAM_COLORS[lead], era = seasonEra(yr);
   return `<button type="button" class="hm-banner" ${color ? `style="--tc:${color}"` : ''} onclick="openSeason(${yr})">
     ${lead ? `<span class="hb-logo${TEAM_LOGO_WHITE.has(lead) ? ' tm-logo-white' : ''}">${teamLogo(lead, '', true)}</span>` : ''}
-    <span class="hb-txt"><span class="hb-k">${seasonLabel(yr)} · ${champ ? 'Champions' : lead ? 'Best record' : 'Latest season'}${row ? ` ${row.w}-${row.l}` : ''}</span>
+    <span class="hb-txt"><span class="hb-k">${seasonLabel(yr)} | ${champ ? 'Champions' : lead ? 'Best record' : 'Latest season'}${row ? ` ${row.w}-${row.l}` : ''}</span>
       <span class="hb-name">${lead ? shortTeam(DB.teams.find(t => t.Team === lead)?.seasonRecords?.[yr]?.label || lead) : 'Season'}</span>
-      ${era ? `<span class="hb-era">${icon('crown')} The ${era.name} Era · ${era.decade}</span>` : ''}</span>
+      ${era ? `<span class="hb-era">${icon('crown')} The ${era.name} Era | ${era.decade}</span>` : ''}</span>
     <span class="hb-go">Season ›</span></button>`;
 }
 // One season's champion in his colours, laid out like the team page. Home shows the short version;
@@ -247,7 +247,7 @@ function finalsBannerHtml(yr) {
       <span class="fb-code" aria-hidden="true">${teamCode(t)}</span>
       <button type="button" class="fb-team${TEAM_LOGO_WHITE.has(t) ? ' tm-logo-white' : ''}" onclick="openTeamModal('${jsArg(t)}')">${teamLogo(t, 'fb-logo', true)}
         <span class="fb-city">${label(t).slice(0, label(t).length - shortTeam(label(t)).length).trim()}</span><span class="fb-name">${shortTeam(label(t))}</span>
-        ${stRow(t) ? `<span class="fb-seed">${stRow(t).conf && stRow(t).confRk ? `${confName(stRow(t).conf)} #${stRow(t).confRk} · ` : ''}${stRow(t).w}-${stRow(t).l}</span>` : ''}</button></div>`;
+        ${stRow(t) ? `<span class="fb-seed">${stRow(t).conf && stRow(t).confRk ? `${confName(stRow(t).conf)} #${stRow(t).confRk} | ` : ''}${stRow(t).w}-${stRow(t).l}</span>` : ''}</button></div>`;
   // Both names at one size, small enough for the longer one to stay on one line
   const nameLen = Math.max(...[champ, ru].map(t => shortTeam(label(t)).length)), cityLen = Math.max(...[champ, ru].map(t => label(t).length - shortTeam(label(t)).length));
   const fit = `--fbn:${Math.min(1, 11 / Math.max(11, nameLen)).toFixed(3)};--fbc:${Math.min(1, 12 / Math.max(12, cityLen)).toFixed(3)}`;
@@ -276,7 +276,7 @@ function seasonHeroHtml(yr, full) {
       ${aw('Finals MVP', has(h.FMVP) && (h.FMVPTeam ? teamLogo(h.FMVPTeam) : '') + who(h.FMVP))}${aw('MVP', has(h.MVP) && (h.MVPTeam ? teamLogo(h.MVPTeam) : '') + who(h.MVP))}
       ${aw('DPOY', has(h.DPOY) && (h.DPOYTeam ? teamLogo(h.DPOYTeam) : '') + who(h.DPOY))}${aw('ROTY', has(h.ROTY) && (h.ROTYTeam ? teamLogo(h.ROTYTeam) : '') + who(h.ROTY))}
       ${best && champ ? aw('Best record', teamShortIn(best.team, yr), `${best.w}-${best.l}`) : ''}
-      ${mi ? aw('Most improved', teamShortIn(mi.team, yr), `${mi.prev.w}-${mi.prev.l} → ${mi.w}-${mi.l} · +${mi.gain} wins`) : ''}
+      ${mi ? aw('Most improved', teamShortIn(mi.team, yr), `${mi.prev.w}-${mi.prev.l} → ${mi.w}-${mi.l} | +${mi.gain} wins`) : ''}
     </div>`
     // Home: the awards in one short row
     : `<div class="hm-awrow">${[['Finals MVP', h.FMVP], ['MVP', h.MVP], ['DPOY', h.DPOY], ['ROTY', h.ROTY]].filter(([, v]) => has(v)).map(([l, v]) => `<span><em>${l}</em> ${who(v)}</span>`).join('<i>|</i>')}</div>`;
@@ -289,8 +289,8 @@ function seasonHeroHtml(yr, full) {
           ? `<span>${champ ? 'Champions' : 'Best record'}</span><i>|</i><span>${tName}</span>${leadRow ? `<i>|</i><span>${leadRow.w}-${leadRow.l}</span>` : ''}`
           : `<span>${seasonLabel(yr)} ${champ ? 'Champions' : lead ? 'Best record' : 'Season'}</span>${leadRow ? `<i>|</i><span>${leadRow.w}-${leadRow.l}</span>` : ''}`}</div>
         <h1 class="tm-name">${lead ? `<span class="hm-team" onclick="openTeamModal('${jsArg(lead)}')">${city ? `<span>${city}</span> ` : ''}<span>${nick}</span></span>` : 'Champion not recorded'}</h1>
-        <div class="hm-sub">${ru ? `Beat ${teamIn(ru, yr)} ${score} in the Finals` : 'Finals not recorded yet'}${full ? '' : ` · ${seasonLink(yr, 'Season recap')}`}</div>
-        ${era ? `<div class="tm-era"><div class="pl-era">${icon('crown')}<b>The ${era.player ? nameLink(era.player.Player, { label: era.name }) : era.name} Era</b><span>· ${era.decade}</span></div></div>` : ''}
+        <div class="hm-sub">${ru ? `Beat ${teamIn(ru, yr)} ${score} in the Finals` : 'Finals not recorded yet'}${full ? '' : ` | ${seasonLink(yr, 'Season recap')}`}</div>
+        ${era ? `<div class="tm-era"><div class="pl-era">${icon('crown')}<b>The ${era.player ? nameLink(era.player.Player, { label: era.name }) : era.name} Era</b><span>| ${era.decade}</span></div></div>` : ''}
       </div>
       ${lead ? `<div class="tm-logo${TEAM_LOGO_WHITE.has(lead) ? ' tm-logo-white' : ''}">${teamLogo(lead, 'tm-logo-img', true)}</div>` : ''}
     </div>
@@ -317,33 +317,30 @@ function decadeRace(yr) {
 function decadeRaceCard(yr) {
   const r = decadeRace(yr); if (!r.list.length) return '';
   const era = seasonEra(yr);
-  return `<div class="chart-card span-6"><div class="card-head"><div class="chart-title">${icon('crown')} Decade Leaders · ${r.start}s</div><span class="muted">${r.n} of 10 seasons</span></div>
+  return `<div class="chart-card span-6"><div class="card-head"><div class="chart-title">${icon('crown')} Decade Leaders | ${r.start}s</div><span class="muted">${r.n} of 10 seasons</span></div>
     <div class="leader-list">${r.list.map((e, i) => `<div class="rb-row${i >= 5 ? ' fill-x' : ''}"${i >= 5 ? ' hidden' : ''}><span class="rb-rank">${i + 1}</span><span class="rb-main">${nameLink(e.p.Player)}${era?.player === e.p ? ` ${icon('crown', 'ic-champ')}` : ''}</span><span class="rb-val">${e.score}</span>
-      <span class="rb-sub">${e.items.MVP ? `${e.items.MVP} MVP · ` : ''}All-NBA ${e.items[1]} / ${e.items[2]} / ${e.items[3]}</span></div>`).join('')}</div>
-    <p class="muted hm-note">Glory Score: MVP 2 · All-NBA 1st 3 · 2nd 2 · 3rd 1${era ? ` · ${icon('crown', 'ic-champ')} the decade's era` : ''}</p></div>`;
+      <span class="rb-sub">${e.items.MVP ? `${e.items.MVP} MVP | ` : ''}All-NBA ${e.items[1]} / ${e.items[2]} / ${e.items[3]}</span></div>`).join('')}</div>
+    <p class="muted hm-note">Glory Score: MVP 2 | All-NBA 1st 3 | 2nd 2 | 3rd 1${era ? ` | ${icon('crown', 'ic-champ')} the decade's era` : ''}</p></div>`;
 }
-// Milestones: active players one or two honours from a new all-time spot, or close behind the next Legacy rank
+// Milestones: active players closing in on a new all-time top-20 spot in a career stat
 function milestonesCard() {
-  const all = everyPlayer(), actives = all.filter(p => isActive(p)), n = (p, k) => { const v = getNum(p[k]); return v === -Infinity ? 0 : v; };
-  const cats = [['All Stars', 'All-Star selection'], ['MVP', 'MVP'], ['Champions', 'title'], ['FMVP', 'Finals MVP'], ['All NBA Team', 'All-NBA selection'], ['DPOY', 'DPOY']];
-  const items = [];
-  actives.forEach(p => cats.forEach(([k, word]) => {
-    const v = n(p, k); if (v <= 0) return;
-    const above = all.map(x => n(x, k)).filter(x => x > v); if (!above.length) return;
-    const nv = Math.min(...above), gap = nv - v, rk = all.filter(x => n(x, k) > nv).length + 1;
-    if (gap > 2 || rk > 20) return;
-    const holders = all.filter(x => n(x, k) === nv && x !== p).map(x => x.Player);
-    const plural = word + 's';
-    items.push({ p, k, rk, gap, html: `<b>${gap}</b> more ${gap === 1 ? word : plural} → <b>${holders.length ? 'T-' : ''}#${rk}</b> all-time${holders.length ? ` · with ${nameLink(holders[0])}${holders.length > 1 ? ` +${holders.length - 1}` : ''}` : ''}` });
+  const actives = everyPlayer().filter(p => isActive(p)), items = [];
+  // The next spot in the NBA All-Time Record top 20, within about two seasons at their per-game pace
+  const STAT_WORD = { PTS: 'Points', REB: 'Rebounds', AST: 'Assists', STL: 'Steals', BLK: 'Blocks', '3PM': 'Threes', FTM: 'Free Throws', FGM: 'Field Goals', GP: 'Games', MIN: 'Minutes' };
+  const num = v => parseFloat(String(v).replace(/,/g, ''));
+  (DB.allTimeStats || []).filter(c => STAT_WORD[c.name]).forEach(c => actives.forEach(p => {
+    const v = getNum(p[c.name]); if (v === -Infinity || v <= 0) return;
+    const list = c.entries.filter(e => e.player !== p.Player).map(e => ({ who: e.player, v: num(e.value) })).filter(e => !isNaN(e.v)).sort((a, b) => b.v - a.v).slice(0, 20);
+    const ahead = list.filter(e => e.v >= v); if (!ahead.length) return;
+    const target = ahead[ahead.length - 1], rk = ahead.length, gap = Math.floor(target.v - v) + 1;
+    const gp = getNum(p.GP), pace = c.name === 'GP' ? 1 : PER_GAME_COL[c.name] ? perGame(p, c.name) : gp > 0 ? v / gp : null;
+    const games = pace ? Math.ceil(gap / pace) : null; if (games === null || games > 164) return;
+    items.push({ p, k: c.name, rk, gap: games, what: STAT_WORD[c.name], html: `<span><b>${gap.toLocaleString()}</b> to pass ${nameLink(target.who)} for <b>#${rk}</b></span>${c.name === 'GP' ? '' : `<span class="ms-games">${games} games</span>`}` });
   }));
-  const lr = legacyRanking();
-  actives.forEach(p => { const i = lr.findIndex(r => r.p === p); if (i < 1 || lr[i].rank > 40) return;
-    const up = lr.slice(0, i).reverse().find(r => r.rank < lr[i].rank); if (!up) return;
-    items.push({ p, k: 'legacy', rk: up.rank, gap: 0, html: `<b>${Math.round(up.score - lr[i].score).toLocaleString()}</b> Legacy points behind ${nameLink(up.p.Player)} for <b>#${up.rank}</b>` }); });
   const seen = {}, perCat = {}, list = items.sort((a, b) => a.rk - b.rk || a.gap - b.gap).filter(x => (seen[x.p.Player] || 0) < 2 && (perCat[x.k] || 0) < 3 && (seen[x.p.Player] = (seen[x.p.Player] || 0) + 1) && (perCat[x.k] = (perCat[x.k] || 0) + 1)).slice(0, 12);
   if (!list.length) return '';
   return `<div class="chart-card span-6"><div class="card-head"><div class="chart-title">${icon('star')} Milestones Ahead</div><span class="muted">Active players</span></div>
-    <div class="ms-list">${list.map((x, i) => `<div class="ms-row${i >= 5 ? ' fill-x' : ''}"${i >= 5 ? ' hidden' : ''}><span class="ms-name">${nameLink(x.p.Player)}</span><span class="ms-txt">${x.html}</span></div>`).join('')}</div></div>`;
+    <div class="ms-list">${list.map((x, i) => `<div class="ms-row${i >= 5 ? ' fill-x' : ''}"${i >= 5 ? ' hidden' : ''}><span class="ms-name">${nameLink(x.p.Player)} - ${x.what}</span><span class="ms-txt">${x.html}</span></div>`).join('')}</div></div>`;
 }
 function renderHome() {
   queueBalance();
@@ -387,10 +384,10 @@ function archiveCard() {
   const award = (label, v) => v && v !== '-' ? `<div class="rb-row"><span class="rb-rank"></span><span class="rb-main">${nameLink(v, { season: yr })}</span><span class="rb-val"></span><span class="rb-sub">${label}</span></div>` : '';
   return `<div class="chart-card span-12 rb-card" id="archiveCard"><div class="card-head"><div class="chart-title">${icon('calendar')} From the Archives</div>
       <button class="card-link" onclick="rerollHome('archive')">Another season</button></div>
-    <div class="arch-head">${seasonLink(yr)} <span class="muted">· ${ago} season${ago === 1 ? '' : 's'} ago</span></div>
+    <div class="arch-head">${seasonLink(yr)} <span class="muted">| ${ago} season${ago === 1 ? '' : 's'} ago</span></div>
     <div class="arch-rows">
     <div class="rb-row"><span class="rb-rank">${icon('trophy', 'ic-champ')}</span><span class="rb-main">${teamIn(champ, yr)}</span><span class="rb-val">${cr ? `${cr.w}-${cr.l}` : ''}</span>
-      <span class="rb-sub">Champion${ru ? ` · beat ${teamIn(ru, yr)} ${finalsScore(h)}` : ''}</span></div>
+      <span class="rb-sub">Champion${ru ? ` | beat ${teamIn(ru, yr)} ${finalsScore(h)}` : ''}</span></div>
     ${award('Finals MVP', h.FMVP)}${award('MVP', h.MVP)}${award('DPOY', h.DPOY)}${award('ROTY', h.ROTY)}
     ${best && best.team !== champ ? `<div class="rb-row"><span class="rb-rank"></span><span class="rb-main">${teamIn(best.team, yr)}</span><span class="rb-val">${best.w}-${best.l}</span><span class="rb-sub">Best record</span></div>` : ''}</div>
   </div>`;
@@ -404,7 +401,7 @@ function spotlightCard() {
       <button class="card-link" onclick="rerollHome('spotlight')">Another legend</button></div>
     <div class="spot">
       <div class="spot-name">${nameLink(p.Player)} ${posBadge(p.Position)}</div>
-      <div class="spot-sub">${span ? `${seasonLabel(span[0])} to ${seasonLabel(span[1])}` : (p.Season || '')} · Legacy #${rank}</div>
+      <div class="spot-sub">${span ? `${seasonLabel(span[0])} to ${seasonLabel(span[1])}` : (p.Season || '')} | Legacy #${rank}</div>
       <div class="spot-stats">${[['PPG', 'PTS'], ['RPG', 'REB'], ['APG', 'AST']].map(([l, k]) => `<div><b>${one(perGame(p, k))}</b><span>${l}</span></div>`).join('')}</div>
       <div class="spot-honors">${draftCareer(p)}</div>
       ${badges.length ? `<div class="rank-badges">${badges.map(r => `<span class="rank-badge${r.rank <= 3 ? ' rb-podium' : ''}"><b>#${r.rank}</b> all-time ${r.label}</span>`).join('')}</div>` : ''}
@@ -459,13 +456,13 @@ function diffSnapshots(prev, cur) {
     const later = DB.history.filter(x => Number(x.Season) > yr && finalsTeams(x.Season).champ === champ).length;
     const nth = t && Number(t.Championship) ? Number(t.Championship) - later : 0;
     return `<b>${seasonLink(yr)}:</b> ${champ ? `${teamLink(champ)} win ${nth > 0 ? `their ${ordinal(nth)} title` : 'the title'}${ru ? `, beating ${teamLink(ru)} ${finalsScore(h)}` : ''}.` : ''}
-      ${[award('Finals MVP', h.FMVP, yr), award('MVP', h.MVP, yr), award('DPOY', h.DPOY, yr), award('ROTY', h.ROTY, yr)].filter(Boolean).join(' · ')}`;
+      ${[award('Finals MVP', h.FMVP, yr), award('MVP', h.MVP, yr), award('DPOY', h.DPOY, yr), award('ROTY', h.ROTY, yr)].filter(Boolean).join(' | ')}`;
   });
   if (seasons.length) groups.push({ title: 'New season' + (seasons.length > 1 ? 's' : ''), icon: 'trophy', items: seasons });
   if (backfill.length) groups.push({ title: 'History added', icon: 'calendar', items: [`${backfill.length} earlier season${backfill.length > 1 ? 's' : ''} added to NBA History (${seasonLabel(backfill[0])}${backfill.length > 1 ? ' to ' + seasonLabel(backfill[backfill.length - 1]) : ''})`] });
   // Retirements
   const retired = Object.keys(cur.players).filter(n => prev.players[n]?.a === 1 && cur.players[n].a === 0).map(n => {
-    const p = P(n); return `${nameLink(n)} retired · ${p ? draftCareer(p) : ''}${cur.players[n].L ? ` · legacy #${cur.players[n].L}` : ''}`;
+    const p = P(n); return `${nameLink(n)} retired | ${p ? draftCareer(p) : ''}${cur.players[n].L ? ` | legacy #${cur.players[n].L}` : ''}`;
   });
   if (retired.length) groups.push({ title: 'Retired', icon: 'jersey', items: retired });
   // New players
@@ -571,11 +568,11 @@ function renderSeason() {
   // Champion and runner-up stars, each with the role the legacy score gives them
   const starCard = (title, list, roleMap, team) => {
     const stars = list.filter(Boolean); if (!stars.length) return;
-    sections.push(`<div class="chart-card"><div class="chart-title">${icon('star')} ${title} <span class="muted">(rating)</span>${team ? ` <span class="muted">· ${teamIn(team, yr)}</span>` : ''}</div>
+    sections.push(`<div class="chart-card"><div class="chart-title">${icon('star')} ${title} <span class="muted">(rating)</span>${team ? ` <span class="muted">| ${teamIn(team, yr)}</span>` : ''}</div>
     <div class="decade-player-chips">${stars.map(st => {
       const clean = String(st).replace(/\s*\(\d+\)\s*$/, '').trim(), rating = String(st).match(/\((\d+)\)$/)?.[1];
       const p = resolvePlayer(clean, yr), role = p && (legacyContext()[roleMap][p.Player] || []).find(r => r.yr === yr);
-      return `<div class="decade-chip starter">${nameLink(clean, {season: yr})}${rating ? ` <span class="muted">(${rating})</span>` : ''}${role ? ` <span class="muted">· ${role.label}</span>` : ''}</div>`;
+      return `<div class="decade-chip starter">${nameLink(clean, {season: yr})}${rating ? ` <span class="muted">(${rating})</span>` : ''}${role ? ` <span class="muted">| ${role.label}</span>` : ''}</div>`;
     }).join('')}</div></div>`);
   };
   if (h) { starCard('Champion Stars', [h.Star1, h.Star2, h.Star3], 'roles', champ); starCard('Runner-up Stars', [h.RU1, h.RU2, h.RU3], 'ruRoles', ru); }
@@ -707,7 +704,7 @@ function renderRecords() {
     const pct = r => r.w / Math.max(1, r.w + r.l);
     const swings = yrs.slice(1).flatMap(yr => { const prev = Object.fromEntries(seasonStandings(yr - 1).map(r => [r.team, r]));
       return seasonStandings(yr).filter(r => prev[r.team]).map(r => ({ ...r, yr, prev: prev[r.team], gain: Math.round((pct(r) - pct(prev[r.team])) * 82) })); });
-    const swingRow = r => ({ main: teamIn(r.team, r.yr), val: `${r.gain > 0 ? '+' : ''}${r.gain}`, sub: `${r.prev.w}-${r.prev.l} → ${r.w}-${r.l} · ${seasonLink(r.yr)}${resultIcon(r.team, r.yr)}` });
+    const swingRow = r => ({ main: teamIn(r.team, r.yr), val: `${r.gain > 0 ? '+' : ''}${r.gain}`, sub: `${r.prev.w}-${r.prev.l} → ${r.w}-${r.l} | ${seasonLink(r.yr)}${resultIcon(r.team, r.yr)}` });
     const ups = withRanks(swings.filter(r => r.gain > 0).sort((a, b) => b.gain - a.gain || b.yr - a.yr).slice(0, 20), r => r.gain).map(r => ({ ...swingRow(r), rank: r.rank }));
     const downs = withRanks(swings.filter(r => r.gain < 0).sort((a, b) => a.gain - b.gain || b.yr - a.yr).slice(0, 20), r => r.gain).map(r => ({ ...swingRow(r), rank: r.rank }));
     // Worst to first: a team with one of the league's three worst records won the title within five seasons
@@ -724,7 +721,7 @@ function renderRecords() {
     section('Turnarounds', 'Change in wins from one season to the next (by win %, scaled to 82 games)', [
       recordCard('Biggest Turnarounds', ups, '', 'No turnarounds yet.', 10),
       recordCard('Biggest Collapses', downs, '', 'No collapses yet.', 10),
-      recordCard(`Worst to First · ${w2f.length}`, w2f.sort((a, b) => b.f.yr - a.f.yr).map(x => ({ main: teamIn(x.f.champ, x.f.yr), val: `${x.back} yr${x.back > 1 ? 's' : ''}`,
+      recordCard(`Worst to First | ${w2f.length}`, w2f.sort((a, b) => b.f.yr - a.f.yr).map(x => ({ main: teamIn(x.f.champ, x.f.yr), val: `${x.back} yr${x.back > 1 ? 's' : ''}`,
         sub: `${x.me.leagueRk === x.n ? 'worst' : x.me.leagueRk === x.n - 1 ? '2nd-worst' : '3rd-worst'} record in ${seasonLink(x.f.yr - x.back)} (${x.me.w}-${x.me.l}), champion ${seasonLink(x.f.yr)}` })), 'Bottom three in the league, then a title within five seasons', 'No worst-to-first champions yet.'),
     ]);
   }
@@ -742,8 +739,8 @@ function renderRecords() {
     runCard('Consecutive Finals Appearances', seasonRuns(finals.flatMap(f => [{ key: f.champ, yr: f.yr }, { key: f.ru, yr: f.yr }])), 3, 8, k => teamLink(k), histSpan, 'Finals'),
     runCard('Consecutive MVPs', seasonRuns(DB.history.filter(h => h.MVP && h.MVP !== '-').map(h => ({ key: playerKey(h.MVP, h.Season), yr: Number(h.Season) }))), 2, 8, (k, yr) => nameLink(k, {season: yr}), histSpan, 'MVPs'),
     ...(yrs.length ? [
-      runCard('Longest Playoff Streaks', seasonRuns(teamPlayoffEntries(true)), 3, 8, k => teamLink(k), `${teamSpan} · playoffs = top 8 in conference`),
-      runCard('Longest Playoff Droughts', seasonRuns(teamPlayoffEntries(false)), 3, 8, k => teamLink(k), `${teamSpan} · playoffs = top 8 in conference`),
+      runCard('Longest Playoff Streaks', seasonRuns(teamPlayoffEntries(true)), 3, 8, k => teamLink(k), `${teamSpan} | playoffs = top 8 in conference`),
+      runCard('Longest Playoff Droughts', seasonRuns(teamPlayoffEntries(false)), 3, 8, k => teamLink(k), `${teamSpan} | playoffs = top 8 in conference`),
     ] : []),
   ]);
 
@@ -751,7 +748,7 @@ function renderRecords() {
   const appear = {};
   finals.forEach(f => { [[f.champ, 'w'], [f.ru, 'l']].forEach(([t, k]) => { appear[t] = appear[t] || { w: 0, l: 0 }; appear[t][k]++; }); });
   const appearRows = withRanks(Object.entries(appear).map(([t, v]) => ({ t, n: v.w + v.l, v })).sort((a,b) => b.n - a.n || b.v.w - a.v.w).slice(0, 20), r => r.n)
-    .map(r => ({ rank: r.rank, main: teamLink(r.t), val: `${r.n}`, sub: `${r.v.w} won · ${r.v.l} lost` }));
+    .map(r => ({ rank: r.rank, main: teamLink(r.t), val: `${r.n}`, sub: `${r.v.w} won | ${r.v.l} lost` }));
   const pairs = {};
   finals.forEach(f => { const k = [f.champ, f.ru].sort().join('|'); (pairs[k] = pairs[k] || []).push(f.yr); });
   const pairRows = withRanks(Object.entries(pairs).filter(([, v]) => v.length >= 2).sort((a,b) => b[1].length - a[1].length || Math.max(...b[1]) - Math.max(...a[1])).slice(0, 8), ([, v]) => v.length)
@@ -762,8 +759,8 @@ function renderRecords() {
   section('Finals', histSpan ? `From NBA History, ${histSpan}` : '', [
     recordCard('Most Finals Appearances', appearRows, '', '', 10),
     recordCard('Most Common Finals Matchups', pairRows, '', 'No repeat matchups yet.'),
-    recordCard(`Sweeps (4-0) · ${sweeps.length}`, sweeps),
-    recordCard(`Went to Game 7 (4-3) · ${sevens.length}`, sevens),
+    recordCard(`Sweeps (4-0) | ${sweeps.length}`, sweeps),
+    recordCard(`Went to Game 7 (4-3) | ${sevens.length}`, sevens),
   ]);
 
   // ----- Heartbreak: Finals lost, and greats without a ring
@@ -771,13 +768,13 @@ function renderRecords() {
     const n = (p, k) => { const v = getNum(p[k]); return v === -Infinity ? 0 : Math.round(v); };
     const ps = everyPlayer().map(p => ({ p, app: n(p, 'Finals App'), won: n(p, 'Champions') })).map(x => ({ ...x, lost: Math.max(0, x.app - x.won) }));
     const mostLost = withRanks(ps.filter(x => x.lost > 0).sort((a, b) => b.lost - a.lost || a.won - b.won).slice(0, 20), x => x.lost)
-      .map(x => ({ rank: x.rank, main: nameLink(x.p.Player), val: `${x.lost}`, sub: `${x.app} Finals · ${x.won} title${x.won === 1 ? '' : 's'}` }));
+      .map(x => ({ rank: x.rank, main: nameLink(x.p.Player), val: `${x.lost}`, sub: `${x.app} Finals | ${x.won} title${x.won === 1 ? '' : 's'}` }));
     const noRing = ps.filter(x => x.won === 0).map(x => ({ ...x, rk: legacyRankOf(x.p) })).filter(x => x.rk).sort((a, b) => a.rk - b.rk).slice(0, 20)
-      .map((x, i) => ({ rank: i + 1, main: nameLink(x.p.Player), val: `#${x.rk}`, sub: `${x.app ? `${x.app} Finals, no title` : 'never reached the Finals'}${isActive(x.p) ? ' · <span class="rb-active">active</span>' : ''}` }));
+      .map((x, i) => ({ rank: i + 1, main: nameLink(x.p.Player), val: `#${x.rk}`, sub: `${x.app ? `${x.app} Finals, no title` : 'never reached the Finals'}${isActive(x.p) ? ' | <span class="rb-active">active</span>' : ''}` }));
     const confNoRing = withRanks(ps.filter(x => x.won === 0 && x.app > 0).sort((a, b) => b.app - a.app || (legacyRankOf(a.p) || 999) - (legacyRankOf(b.p) || 999)).slice(0, 20), x => x.app)
       .map(x => ({ rank: x.rank, main: nameLink(x.p.Player), val: `${x.app}`, sub: `conference title${x.app > 1 ? 's' : ''}, never won the Finals` }));
     const teamLost = withRanks(Object.entries(appear).filter(([, v]) => v.l > 0).map(([t, v]) => ({ t, v })).sort((a, b) => b.v.l - a.v.l || a.v.w - b.v.w).slice(0, 20), r => r.v.l)
-      .map(r => ({ rank: r.rank, main: teamLink(r.t), val: `${r.v.l}`, sub: `${r.v.w + r.v.l} Finals · ${r.v.w} won` }));
+      .map(r => ({ rank: r.rank, main: teamLink(r.t), val: `${r.v.l}`, sub: `${r.v.w + r.v.l} Finals | ${r.v.w} won` }));
     section('Heartbreak', 'Finals lost (Finals App − Champions on each player row) and the best players without a title', [
       recordCard('Most Finals Lost', mostLost, '', 'No Finals losses recorded.', 10),
       recordCard('Best Players Without a Title', noRing, 'Ranked by legacy score', '', 10),
@@ -790,7 +787,7 @@ function renderRecords() {
   const runRows = (len, minTitles) => withRanks(teamWindows(len).filter(r => r.titles >= minTitles).slice(0, 20), r => r.titles * 100 + r.finals)
     .map(r => ({ rank: r.rank, main: teamLink(r.team), val: `${r.titles} title${r.titles > 1 ? 's' : ''}`, sub: runLabel(r) }));
   const decadeRows = teamsOfDecades().map(({ d, best }) => ({ rank: `${d}s`, main: teamLink(best.team), val: `${best.titles} title${best.titles > 1 ? 's' : ''}`,
-    sub: `${best.finals} Finals${best.w + best.l ? ` · ${best.w}-${best.l}` : ''}` }));
+    sub: `${best.finals} Finals${best.w + best.l ? ` | ${best.w}-${best.l}` : ''}` }));
   section('Dynasties', histSpan ? `From NBA History, ${histSpan}` : '', [
     recordCard('Best 3-Season Runs', runRows(3, 2), '', 'No team has won 2 titles in 3 seasons yet.', 8),
     recordCard('Best 5-Season Runs', runRows(5, 2), '', 'No team has won 2 titles in 5 seasons yet.', 8),
@@ -810,7 +807,7 @@ function renderRecords() {
     rows.total = hits.length; return rows;
   };
   const mvpFmvp = doubles('MVP', 'FMVP'), mvpDpoy = doubles('MVP', 'DPOY');
-  const dblTitle = (label, r) => `${label} · ${r.total}` + (r.total !== r.length ? ` by ${r.length} players` : '');
+  const dblTitle = (label, r) => `${label} | ${r.total}` + (r.total !== r.length ? ` by ${r.length} players` : '');
   section('Award Doubles', histSpan ? `From NBA History, ${histSpan}` : '', [
     recordCard(dblTitle('MVP + Finals MVP (+ Title)', mvpFmvp), mvpFmvp),
     recordCard(dblTitle('MVP + DPOY', mvpDpoy), mvpDpoy, '', 'No player has won both in the same season yet.'),
@@ -823,7 +820,7 @@ function renderRecords() {
   const titleCats = [['Scoring Titles', 'PtsLeader'], ['Rebounding Titles', 'RebLeader'], ['Assists Titles', 'AstLeader'],
                      ['Steals Titles', 'StlLeader'], ['Blocks Titles', 'BlkLeader'], ['Minutes Titles', 'MinLeader']];
   const entered = DB.statLeaders.filter(statRowEntered).length;
-  section('Stat Titles', entered ? `From Season Stat Leader · ${entered} season${entered === 1 ? '' : 's'} entered` : '', titleCats.map(([title, k]) => {
+  section('Stat Titles', entered ? `From Season Stat Leader | ${entered} season${entered === 1 ? '' : 's'} entered` : '', titleCats.map(([title, k]) => {
     const by = new Map();
     DB.statLeaders.filter(r => r[k]).forEach(r => { const key = playerKey(r[k], r.Season); if (!by.has(key)) by.set(key, []); by.get(key).push(r); });
     const groups = [...by.entries()].map(([key, rs]) => ({ key, rs: rs.sort((a, b) => b.Season - a.Season) })).sort((a, b) => b.rs.length - a.rs.length || b.rs[0].Season - a.rs[0].Season).slice(0, 16);
@@ -835,7 +832,7 @@ function renderRecords() {
     const rows = DB.statLeaders.filter(r => r[k] && !isNaN(parseFloat(r[unit]))).map(r => ({ ...r, v: parseFloat(r[unit]) }));
     const top = withRanks(rows.sort((a,b) => b.v - a.v).slice(0, 20), r => r.v);
     return recordCard(title, top.map(r => ({ rank: r.rank, main: nameLink(r[k], {season: r.Season}), val: r.v.toFixed(1),
-      sub: seasonLink(r.Season) + (r[tk] ? ' · ' + teamLink(r[tk]) : '') })), `Based on ${rows.length} season${rows.length === 1 ? '' : 's'} entered`, 'No seasons entered yet.', 10);
+      sub: seasonLink(r.Season) + (r[tk] ? ' | ' + teamLink(r[tk]) : '') })), `Based on ${rows.length} season${rows.length === 1 ? '' : 's'} entered`, 'No seasons entered yet.', 10);
   }));
 
   // A few headline records for the Home page
@@ -851,7 +848,7 @@ function renderRecords() {
     if (live) homeHighlights.push({ label: 'Longest active playoff streak', main: teamLink(live.key), val: `${live.len} seasons`, sub: spanLabel(live) });
   }
   const mostFinals = Object.entries(appear).sort((x,y) => (y[1].w + y[1].l) - (x[1].w + x[1].l))[0];
-  if (mostFinals) homeHighlights.push({ label: 'Most Finals appearances', main: teamLink(mostFinals[0]), val: `${mostFinals[1].w + mostFinals[1].l}`, sub: `${mostFinals[1].w} won · ${mostFinals[1].l} lost` });
+  if (mostFinals) homeHighlights.push({ label: 'Most Finals appearances', main: teamLink(mostFinals[0]), val: `${mostFinals[1].w + mostFinals[1].l}`, sub: `${mostFinals[1].w} won | ${mostFinals[1].l} lost` });
 
   recordPaging = false;
   if (!tabs.some(([id]) => id === recState.tab)) recState.tab = tabs[0]?.[0];
@@ -880,7 +877,7 @@ function filterStat() {
   statState.page = 1;
   // Seasons marked "-" (stat not tracked yet) aren't missing data
   const entered = matches.filter(has).length, untracked = matches.filter(s => s[cat + 'NA']).length, missing = matches.length - entered - untracked;
-  document.getElementById('statCount').textContent = `${entered} seasons with a ${label.toLowerCase()} leader` + (missing ? ` · ${missing} not entered` : '') + (untracked ? ` · not tracked before ${seasonLabel(Math.max(...matches.filter(s => s[cat + 'NA']).map(s => Number(s.Season))) + 1)}` : '');
+  document.getElementById('statCount').textContent = `${entered} seasons with a ${label.toLowerCase()} leader` + (missing ? ` | ${missing} not entered` : '') + (untracked ? ` | not tracked before ${seasonLabel(Math.max(...matches.filter(s => s[cat + 'NA']).map(s => Number(s.Season))) + 1)}` : '');
   renderStat();
 }
 function renderStat() {

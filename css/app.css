@@ -1201,7 +1201,7 @@ button.bd-chip:focus-visible{outline:2px solid var(--link);outline-offset:2px;}
 .hm-note{font-size:12px;margin:8px 0 0;} .hm-note .ic{width:12px;height:12px;}
 .ms-list{display:flex;flex-direction:column;}
 .ms-row{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr);gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px;align-items:baseline;}
-.ms-row:last-child{border-bottom:none;} .ms-name{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .ms-txt{color:var(--ink-2);}
+.ms-row:last-child{border-bottom:none;} .ms-name{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .ms-txt{color:var(--ink-2);display:flex;gap:10px;align-items:baseline;} .ms-games{margin-left:auto;white-space:nowrap;}
 @media (max-width:640px){.hm-awrow{font-size:14px;} .ms-row{grid-template-columns:1fr;gap:2px;}}
 /* Home as a hub: search, recent shortcuts, a slim season strip */
 .hm-top{margin-bottom:12px;}
