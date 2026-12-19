@@ -638,6 +638,15 @@ function parseWorkbook(wb) {
   if (wb.Sheets['NBA All-Time Record']) {
     parseAllTimeRecords(sheetToArr(wb.Sheets['NBA All-Time Record']));
   }
+  // Double-doubles and triple-doubles: active players go in from Current Player, so these lists are always current
+  const actNames = new Set((DB.currentPlayers || []).filter(r => r.Player).map(r => String(r.Player)));
+  (DB.allTimeStats || []).filter(c => c.name === 'DD2' || c.name === 'TD3').forEach(c => {
+    const val = e => parseFloat(String(e.value).replace(/,/g, ''));
+    const list = c.entries.filter(e => !actNames.has(e.player)).map(e => ({ player: e.player, v: val(e) }))
+      .concat(DB.currentPlayers.filter(r => r.Player && getNum(r[c.name]) > 0).map(r => ({ player: String(r.Player), v: getNum(r[c.name]) })))
+      .filter(e => !isNaN(e.v)).sort((x, y) => y.v - x.v).slice(0, 20);
+    c.entries = list.map(e => ({ rank: 1 + list.filter(o => o.v > e.v).length, player: e.player, value: numFmt(e.v) }));
+  });
 
   playerIndex = null; // rebuilt from the new data on first lookup
   engineCache = {};

@@ -10,7 +10,6 @@ they are still in the git history if ever needed.
 |---|---|---|
 | `v20.html` | v20: phone app, custom icon, locked table headers | player pages, compare v2, draft, legacy ranking, search, data check |
 | `v22.html` | v22: player pages, compare v2, draft, simple legacy formula, search, data check | points-system legacy formula |
-| `v54.1.html` | v54.1: Similar Players matched by playing style | Images kept on the phone across releases |
 | `v54.2.html` | v54.2: images kept on the phone across releases | Fonts kept on the phone, header always fits |
 | `v54.3.html` | v54.3: fonts kept on the phone, header always fits | Usage per 36, Assist Ratio, Turnover %, Points Mix |
 | `v54.4.html` | v54.4: Usage per 36, Assist Ratio, Turnover %, Points Mix | Play-style labels, active players' averages and leaderboards |
@@ -20,6 +19,7 @@ they are still in the git history if ever needed.
 | `v56.html` | v56: Play Styles page, style groups chosen in Settings, two-row player cards | Position buttons in Settings → Play Styles |
 | `v56.1.html` | v56.1: position buttons in Settings > Play Styles | Stat milestones, active totals from makes, \| separators |
 | `v56.2.html` | v56.2: stat milestones, active totals from makes, \| separators | Active players' double-doubles and triple-doubles |
+| `v56.3.html` | v56.3: active players' double-doubles and triple-doubles | Active players in the double-double and triple-double leaders |
 
 Numbering: from v53.3 on, a big release (new page, new feature, page rebuilt) gets the next whole number and a small one adds a decimal.
 v119 was renamed v53.2: v20 plus the 33 big releases since, and two small ones. Older backups keep their old names.
