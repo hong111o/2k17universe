@@ -326,7 +326,7 @@ function decadeRaceCard(yr) {
 function milestonesCard() {
   const actives = everyPlayer().filter(p => isActive(p)), items = [];
   // The next spot in the NBA All-Time Record top 20, within about two seasons at their per-game pace
-  const STAT_WORD = { PTS: 'Points', REB: 'Rebounds', AST: 'Assists', STL: 'Steals', BLK: 'Blocks', '3PM': 'Threes', FTM: 'Free Throws', FGM: 'Field Goals', GP: 'Games', MIN: 'Minutes' };
+  const STAT_WORD = { PTS: 'Points', REB: 'Rebounds', AST: 'Assists', STL: 'Steals', BLK: 'Blocks', '3PM': 'Threes', FTM: 'Free Throws', FGM: 'Field Goals', GP: 'Games', MIN: 'Minutes', DD2: 'Double-Doubles', TD3: 'Triple-Doubles' };
   const num = v => parseFloat(String(v).replace(/,/g, ''));
   (DB.allTimeStats || []).filter(c => STAT_WORD[c.name]).forEach(c => actives.forEach(p => {
     const v = getNum(p[c.name]); if (v === -Infinity || v <= 0) return;

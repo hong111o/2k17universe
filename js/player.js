@@ -51,10 +51,10 @@ const ALL_TIME_CHECKS = [['PTS','Points','c'],['REB','Rebounds','c'],['AST','Ass
   ['MIN','Minutes','c'],['GP','Games','c'],['DD2','Double-doubles','c'],['TD3','Triple-doubles','c'],['FGM','Field goals','c'],['3PM','3-pointers','c'],['FTM','Free throws','c'],
   ['Champions','Titles','e'],['MVP','MVPs','e'],['FMVP','Finals MVPs','e'],['DPOY','DPOY awards','e'],['All Stars','All-Star selections','e'],['1st Team','All-NBA 1st Teams','e']];
 function allTimeRanks(p) {
-  const careers = DB.allPlayers, everyone = [...DB.allPlayers, ...DB.currentPlayers];
-  return ALL_TIME_CHECKS.map(([key, label, w]) => {
-    const pool = w === 'c' ? careers : everyone;
-    if (!pool.includes(p)) return null;
+  // Active players count too now that their career totals are in the workbook or estimated
+  const pool = [...DB.allPlayers, ...DB.currentPlayers];
+  if (!pool.includes(p)) return [];
+  return ALL_TIME_CHECKS.map(([key, label]) => {
     const v = getNum(p[key]);
     if (v === -Infinity || v <= 0) return null;
     return { key, label, rank: 1 + pool.filter(x => getNum(x[key]) > v).length };
@@ -227,7 +227,7 @@ function renderPlayerPage() {
 
   // Advanced stats (active players: only what career averages allow)
   if (hasStats || avgOnly) {
-    const adv = advStats(p), defs = avgOnly ? ADV_ACTIVE.map(k => ADV_DEFS.find(d => d.key === k) || ADV_OREB) : ADV_DEFS;
+    const adv = advStats(p), defs = avgOnly && getNum(p.DD2) === -Infinity ? ADV_ACTIVE.map(k => ADV_DEFS.find(d => d.key === k) || ADV_OREB) : ADV_DEFS;
     C.adv = (`<div class="chart-card"><div class="chart-title">${icon('line')} Advanced Stats</div>
       <div class="adv-grid">${defs.map(d => `<div class="adv stat-box" title="${d.how}"><b>${adv[d.key] === null ? '—' : d.fmt(adv[d.key])}</b><span>${d.label}</span>${rankTag(adv[d.key] === null ? null : careerRank(p, 'adv' + d.key, x => { const v = advStats(x)[d.key]; return v === null ? null : d.low ? -v : v; }))}</div>`).join('')}</div>${pointsMixHtml(adv.mix)}</div>`);
   }
@@ -312,7 +312,7 @@ function renderPlayerPage() {
         return `<div class="stat-box avg-box"><div class="sv">${v}</div><div class="sl">${l}</div>${rankTag(rk)}</div>`; }).join('')}</div>
 ${avgOnly && getNum(p.PTS) === -Infinity ? '</div>' : `      <div class="modal-section-title" style="border:0;margin:16px 0 6px;padding:0;font-size:13px;color:var(--ink-3)">Totals</div>
       <div class="stat-grid">${[['Points',numFmt(p.PTS),'PTS'],['Rebounds',numFmt(p.REB),'REB'],['Assists',numFmt(p.AST),'AST'],['Steals',numFmt(p.STL),'STL'],['Blocks',numFmt(p.BLK),'BLK'],['Minutes',numFmt(p.MIN),'MIN'],['Games',numFmt(p.GP),'GP'],['Double-Dbl',numFmt(p.DD2),'DD2'],['Triple-Dbl',numFmt(p.TD3),'TD3'],['FGM / FGA',`${numFmt(p.FGM)} / ${numFmt(p.FGA)}`,'FGM'],['3PM / 3PA',`${numFmt(p['3PM'])} / ${numFmt(p['3PA'])}`,'3PM'],['FTM / FTA',`${numFmt(p.FTM)} / ${numFmt(p.FTA)}`,'FTM']]
-        // Active players have no double-double counts yet
+        // An older workbook without DD2/TD3 for active players
         .map(([l, v, k]) => avgOnly && (k === 'DD2' || k === 'TD3') && getNum(p[k]) === -Infinity ? [l, 'TBC', k] : [l, v, k]).map(([l,v,k])=>{
         const r = ranks.find(x => x.key === k);
         return `<div class="stat-box${String(v).includes('/') ? ' wide' : ''}"><div class="sv">${v}</div><div class="sl">${l}</div>${rankTag(r ? r.rank : null)}</div>`; }).join('')}</div></div>`}`);

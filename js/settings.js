@@ -63,6 +63,11 @@ function runDataCheck() {
     const v = (2 * fgm + (tpm || 0) + ftm) / gp;
     if (Math.abs(v - ppg) > 0.15) add('warn', 'Current Player', cellOf(r, 'APG', DB.currentPlayers.headers), `${r.Player}: points per game is ${ppg}, but the makes give ${(2 * fgm + (tpm || 0) + ftm).toLocaleString()} points ÷ ${gp.toLocaleString()} games = ${v.toFixed(1)}.`);
     if (tpm !== null && tpm > fgm) add('error', 'Current Player', cellOf(r, '3PM', DB.currentPlayers.headers), `${r.Player}: 3PM ${tpm.toLocaleString()} is more than FGM ${fgm.toLocaleString()}.`); });
+  // Current Player: triple-doubles are also double-doubles, and neither can pass games played
+  (DB.currentPlayers || []).forEach(r => { if (!r.Player) return;
+    const dd = num(r, 'DD2'), td = num(r, 'TD3'), gp = num(r, 'GP'), H = DB.currentPlayers.headers;
+    if (dd !== null && td !== null && td > dd) add('error', 'Current Player', cellOf(r, 'TD3', H), `${r.Player}: TD3 ${td.toLocaleString()} is more than DD2 ${dd.toLocaleString()}.`);
+    if (dd !== null && gp && dd > gp) add('error', 'Current Player', cellOf(r, 'DD2', H), `${r.Player}: DD2 ${dd.toLocaleString()} is more than GP ${gp.toLocaleString()}.`); });
   // Red team cells (title teams) must agree with Champions
   if (DB.hasTitleColors) [['All Players', DB.allPlayers], ['Current Player', DB.currentPlayers]].forEach(([sheet, list]) => (list || []).forEach(r => {
     if (!r._titleStints || !r.Player) return;
