@@ -1738,3 +1738,15 @@ body.cg-open .bd-tip{z-index:700;}
 /* Playing style under the player's name: plain text, never a badge look */
 .pl-style{margin-top:-8px;margin-bottom:10px;font-size:17px;font-weight:600;color:rgba(255,255,255,.9);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 @media (max-width:640px){.pl-style{font-size:15px;margin-top:-6px;}}
+
+/* Glossary */
+.gl-list{display:flex;flex-direction:column;}
+.gl-row{padding:10px 0;border-bottom:1px solid var(--line);}
+.gl-row:last-child{border-bottom:none;}
+.gl-term{font-weight:700;font-size:15px;}
+.gl-what{color:var(--ink-2);font-size:14px;margin-top:2px;}
+.gl-how{color:var(--ink-3);font-size:13px;margin-top:2px;}
+#sec-glossary .chart-card+.chart-card{margin-top:14px;}
+.gl-pts{margin:4px 0 2px;}
+.gl-pt{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--ink-2);padding:2px 0;}
+.gl-pt b{color:var(--ink);font-variant-numeric:tabular-nums;}

@@ -13,6 +13,9 @@ const POS_NAMES = { PG: 'Point Guard', SG: 'Shooting Guard', SF: 'Small Forward'
 const careerPlayers = () => DB.allPlayers.filter(p => p.Player);
 const everyPlayer = () => cached('everyPlayer', () => [...DB.allPlayers, ...DB.currentPlayers].filter(p => p.Player));
 const isActive = p => DB.currentPlayers.includes(p);
+// The player's own record. Top 20 / position sheet rows are copies, and a page left open across a workbook
+// reload holds the old record; results are stored under the player's name, so they must come from his own record.
+const ownRecord = p => { if (!p || !p.Player || cached('everySet', () => new Set(everyPlayer())).has(p)) return p; return resolvePlayer(p.Player) || p; };
 // Active players have career averages (no totals until they retire)
 const hasAvg = p => perGame(p, 'PTS') !== null;
 // Career leaders and ranks (averages, rates, percentages) also count active players with 400+ games
@@ -29,6 +32,7 @@ const isRoty = p => !!p && (/^o$/i.test(String(p.ROTY || '').trim()) || rotySeas
 // "03Rnd1Pick1" -> {year: 2003, round: 1, pick: 1}; also handles Territorial, Undrafted,
 // ABA picks and the typos in the sheet ("58Rnd1Pcik1", "67Rick1Pick14", "79RndPick1")
 function draftInfo(p) {
+  p = ownRecord(p);
   return cached('draft|' + p.Player, () => {
     const code = String(p.Draft || '').trim();
     const m = code.match(/^(\d{2})/);
@@ -97,6 +101,7 @@ function careerRank(p, key, get) {
 // Rank tag in the box's top-right corner ("#1", plus "all-time" where there is room); none outside the top 20
 const rankTag = rk => rk ? `<div class="srank${rk <= 3 ? ' podium' : ''}" title="#${rk} all-time">#${rk}<span class="rk-w"> all-time</span></div>` : '';
 function advStats(p) {
+  p = ownRecord(p);
   return cached('adv|' + p.Player, () => {
     // Active players have averages, not totals: rebounds, assists, steals, blocks, turnovers and minutes are average x games
     const n = k => { const v = getNum(p[k]); if (v !== -Infinity) return v;
@@ -245,6 +250,7 @@ function legacyContext() {
 }
 const championRole = (p, yr) => (legacyContext().roles[p.Player] || []).find(r => r.yr === yr);
 function legacy(p) {
+  p = ownRecord(p);
   return cached('legacy|' + p.Player, () => {
     const w = legacyWeights(), ctx = legacyContext();
     const n = k => { const v = getNum(p[k]); return v === -Infinity ? 0 : Math.round(v); };
@@ -319,6 +325,7 @@ function eraPlayer(d) {
 }
 // Every Decade Team spot a player holds: [{ decade, start, role: 'starter' | 'bench', era }]
 function playerDecades(p) {
+  p = ownRecord(p);
   return cached('decades|' + p.Player, () => (DB.decades || []).flatMap(d => {
     const has = list => (list || []).some(n => resolvePlayer(n) === p);
     const role = has(d.starter) ? 'starter' : has(d.subs) ? 'bench' : null;
@@ -399,6 +406,7 @@ function titlesWithTeam(p, team) {
   return hist;
 }
 function titlesWithTeamHistory(p, team) {
+  p = ownRecord(p);
   return cached('titlesWith|' + p.Player + '|' + team, () => DB.history.filter(h => {
     const champ = fullTeamName(extractChampTeam(h.Finals || ''));
     if (champ !== team) return false;
@@ -588,6 +596,7 @@ function legendsHtml(team) {
 const HOF_BAR = 700, HOF_CAREER = 16;
 function hofSeasons(p) { const sp = careerSpan(p.Season); return Number(p.Exp) || (sp ? Math.max(1, Math.min(sp[1], DB.latestSeason || sp[1]) - sp[0] + 1) : 1); }
 function hofStatus(p) {
+  p = ownRecord(p);
   return cached('hof|' + p.Player, () => {
     const n = k => { const v = getNum(p[k]); return v === -Infinity ? 0 : v; }, score = legacy(p).total;
     const why = score >= HOF_BAR ? 'Legacy' : n('MVP') ? 'MVP' : n('FMVP') ? 'Finals MVP' : n('All Stars') >= 10 ? '10+ All-Stars' : null;
@@ -657,6 +666,7 @@ const SIZE_SIG = {
   blk: p => { const b = perGame(p, 'BLK'), m = perGame(p, 'MIN'), sp = careerSpan(p.Season); return b === null || !m || (sp && sp[0] < 1974) ? null : b * 36 / m; },
 };
 function sizeIndex(p) {
+  p = ownRecord(p);
   return cached('size|' + p.Player, () => {
     const ok = v => v !== null && v !== undefined && !isNaN(v);
     const a = Object.keys(SIZE_SIG).map(k => { const v = SIZE_SIG[k](p); if (!ok(v)) return null;
@@ -679,6 +689,7 @@ const STYLE_SIG = {
   stl: p => { const v = perGame(p, 'STL'), m = perGame(p, 'MIN'), sp = careerSpan(p.Season); return v === null || !m || (sp && sp[0] < 1974) ? null : v * 36 / m; },
 };
 function styleSignals(p) {
+  p = ownRecord(p);
   return cached('style|' + p.Player, () => {
     const g = hasAvg(p) ? styleGroup(p) : null; if (!g) return null;
     const pool = cached('stylePool|' + g, () => careerPlayers().filter(x => styleGroup(x) === g));

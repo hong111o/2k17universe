@@ -358,6 +358,7 @@ function resetAllBadgeSettings() { badgeDraft = {}; applyBadgeSettings(badgeDraf
 
 // Every badge a player holds, best first
 function playerBadges(p) {
+  p = ownRecord(p);
   return cached('badges|' + p.Player, () => activeBadges().map(b => ({ b, lv: b.level(p) })).filter(x => x.lv > 0)
     .sort((a, c) => c.lv - a.lv || BADGE_GROUPS.indexOf(a.b.group) - BADGE_GROUPS.indexOf(c.b.group)));
 }

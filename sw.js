@@ -2,14 +2,14 @@
 // The page itself is fetched from the network first so updates show up on the next open;
 // the cached copy is used only when offline. Libraries and fonts never change, so they
 // come from the cache first.
-const VERSION = 'v56.4';
+const VERSION = 'v57';
 const CACHE = '2k17-stats-' + VERSION;
 const APP_SHELL = [
   './',
   './index.html',
   './css/app.css',
   './js/data.js', './js/helpers.js', './js/nav-players.js', './js/teams.js', './js/league.js',
-  './js/player.js', './js/engine.js', './js/finals.js', './js/ring.js', './js/viz.js', './js/badges.js', './js/settings.js', './js/cards.js', './js/main.js',
+  './js/player.js', './js/engine.js', './js/finals.js', './js/ring.js', './js/viz.js', './js/badges.js', './js/settings.js', './js/glossary.js', './js/cards.js', './js/main.js',
   './manifest.webmanifest?v=2',
 ];
 // Images never change between releases, so they live in their own cache that a release keeps:
