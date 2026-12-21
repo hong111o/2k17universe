@@ -98,6 +98,27 @@ function careerRank(p, key, get) {
   const me = list.find(o => o.x === p); if (!me) return null;
   const rk = list.filter(o => o.v > me.v).length + 1; return rk <= RANK_TOP ? rk : null;
 }
+// Average games per season, counted as 82-game seasons: real NBA seasons before the game era were
+// sometimes shorter (60–80 games in the early years, 50 in 1999, 66 in 2012); every other season has 82
+const SEASON_GAMES = { 1947: 60, 1948: 48, 1949: 60, 1950: 68, 1951: 68, 1952: 66, 1953: 71, 1954: 72, 1955: 72, 1956: 72, 1957: 72, 1958: 72, 1959: 72,
+  1960: 75, 1961: 79, 1962: 80, 1963: 80, 1964: 80, 1965: 80, 1966: 80, 1967: 81, 1999: 50, 2012: 66 };
+// Every season in a career string like "1985-93,94-98,01-03" or "2062-"
+function careerYears(season) {
+  const out = []; let prev = null;
+  for (const seg of String(season || '').split(',')) {
+    const m = seg.trim().match(/^(\d{2,4})\s*-\s*(\d{2,4})?$/); if (!m) continue;
+    let a = +m[1]; if (m[1].length < 4) { if (prev === null) continue; a += Math.floor(prev / 100) * 100; if (a < prev) a += 100; }
+    let b = m[2] === undefined ? (DB.latestSeason || a) : +m[2]; if (m[2] !== undefined && m[2].length < 4) { b += Math.floor(a / 100) * 100; if (b < a) b += 100; }
+    for (let y = a; y <= b; y++) out.push(y); prev = b;
+  }
+  return out;
+}
+function gpSeasonNum(p) {
+  const gp = getNum(p.GP), ex = getNum(p.Exp); if (!(gp > 0 && ex > 0)) return null;
+  const yrs = careerYears(p.Season), len = yrs.length ? yrs.reduce((t, y) => t + (SEASON_GAMES[y] || 82), 0) / yrs.length : 82;
+  return Math.min(82, gp / ex * 82 / len);
+}
+function gpSeason(p) { const v = gpSeasonNum(p); return v === null ? '—' : v.toFixed(1); }
 // Rank tag in the box's top-right corner ("#1", plus "all-time" where there is room); none outside the top 20
 const rankTag = rk => rk ? `<div class="srank${rk <= 3 ? ' podium' : ''}" title="#${rk} all-time">#${rk}<span class="rk-w"> all-time</span></div>` : '';
 function advStats(p) {
@@ -398,6 +419,24 @@ function similarPlayers(p, count) {
 // Titles won with a team: NBA History gives exact counts; red team cells in the
 // workbook mark every title team (also before 1979–80 and for non-star players)
 function titleTeams(p) { return p._titleStints ? playerTeams(p).filter((t, i) => p._titleStints[i]) : null; }
+// Finals years for a player: seasons he is named in NBA History, plus the rest when his teams
+// (red title teams for wins) leave exactly as many Finals in his career as are still missing
+function finalsYears(p) {
+  p = ownRecord(p);
+  return cached('finalsYears|' + p.Player, () => {
+    const span = careerSpan(p.Season), out = { won: [], lost: [] }; if (!span) return out;
+    const end = Math.min(span[1], DB.latestSeason || span[1]), teams = playerTeams(p), red = titleTeams(p) || teams;
+    const isMe = (raw, yr) => raw && raw !== '-' && resolvePlayer(String(raw).replace(/\s*\(\d+\)\s*$/, '').trim(), yr) === p;
+    const won = Math.max(getNum(p.Champions), 0), lost = Math.max(getNum(p['Finals App']) - won, 0);
+    const nW = [], nL = [], cW = [], cL = [];
+    DB.history.forEach(h => { const y = Number(h.Season); if (!(y >= span[0] && y <= end)) return; const f = finalsTeams(y);
+      if ([h.Star1, h.Star2, h.Star3, h.FMVP].some(x => isMe(x, y))) nW.push(y); else if (red.includes(f.champ)) cW.push(y);
+      if ([h.RU1, h.RU2, h.RU3].some(x => isMe(x, y))) nL.push(y); else if (teams.includes(f.ru)) cL.push(y); });
+    out.won = cW.length && cW.length === won - nW.length ? [...nW, ...cW] : nW;
+    out.lost = cL.length && cL.length === lost - nL.length ? [...nL, ...cL] : nL;
+    return out;
+  });
+}
 function titlesWithTeam(p, team) {
   const teams = playerTeams(p), total = Math.max(getNum(p.Champions), 0);
   if (teams.length === 1 && teams[0] === team) return total;

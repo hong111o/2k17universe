@@ -59,6 +59,7 @@ function renderGlossary() {
     glRow('Stats / Award box', 'The last season the sheet was brought up to date', ''),
   ]);
   if (t === 'other') body = glCard('Other', 'star', [
+    glRow('GP/Season', 'Average games played per season', 'Career games ÷ seasons played, counted as 82-game seasons'),
     glRow('Glory Score', 'A decade\'s honors in one number', 'MVP 2 | All-NBA 1st Team 3 | 2nd Team 2 | 3rd Team 1'),
     glRow('Similar Players', 'Careers with the closest statistical shape', 'Per-game stats, shot mix, shooting and role compared stat by stat | Stats a player\'s era did not record are skipped'),
     glRow('Closest Match', 'The most similar player, side by side', 'Match % from the same comparison'),
