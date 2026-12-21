@@ -769,18 +769,22 @@ function styleSignals(p) {
 }
 // Triple-Double Threat: open to every group, for players who fill all three columns
 const TDT = ['Triple-Double Threat', o => [o.td, o.pass, o.glass], o => o.td >= 85];
+// All-Around Star: picked in styleRanking (never by its own signals) from five areas, each his best skill in it:
+// Scoring (points, efficiency, threes, free throws, slashing) | Playmaking | Rebounding | Defense (steals, blocks) | Versatility
+const AROUND_AREAS = [['ptsk', 'ts', 'shootk', 'ftp', 'ftr'], ['pass'], ['drebk', 'oreb36'], ['stl', 'blk'], ['vers']];
+const AAS = ['All-Around Star', () => [null]];
 // Each type: its signals (averaged) and the conditions it needs. A type can belong to more than one group;
 // a player is only ever measured against his own group.
 const STYLES = {
   G: [['Scoring Machine', o => [o.scr], o => o.scr >= 60 && o.pass < 50], ['Pure Point', o => [o.pass], o => o.scr < 50],
       ['Playmaker', o => [o.scr, o.pass], o => o.scr >= 50 && o.pass >= 50], ['Sharpshooter', o => [o.three]],
-      ['Slasher', o => [o.ftr], o => o.three === null || o.three < 50], ['Perimeter Stopper', o => [o.stl], o => o.scr < 55], TDT],
+      ['Slasher', o => [o.ftr], o => o.three === null || o.three < 50], ['Perimeter Stopper', o => [o.stl], o => o.scr < 55], TDT, AAS],
   W: [['Scoring Machine', o => [o.scr], o => o.scr >= 60 && (o.def === null || o.def < 60)], ['Sharpshooter', o => [o.three]], ['Slasher', o => [o.ftr], o => o.three === null || o.three < 50],
       ['Playmaker', o => [o.pass]], ['Two-Way Star', o => [o.def, o.scr], o => o.def >= 60 && o.scr >= 55],
-      ['3-and-D', o => [o.three, o.def], o => o.scr < 55], TDT],
+      ['3-and-D', o => [o.three, o.def], o => o.scr < 55], TDT, AAS],
   B: [['Post Scorer', o => [o.scr], o => (o.three === null || o.three < 50) && o.scr >= 55], ['Stretch Big', o => [o.three]],
       ['Glass Cleaner', o => [o.glass]], ['Rim Protector', o => [o.blk], o => o.scr < 55], ['Point Center', o => [o.pass]],
-      ['Two-Way Big', o => [o.scr, o.blk], o => o.scr >= 60 && o.blk >= 60], TDT],
+      ['Two-Way Big', o => [o.scr, o.blk], o => o.scr >= 60 && o.blk >= 60], TDT, AAS],
 };
 const STYLE_DESC = {
   'Scoring Machine': 'Carries the scoring load', 'Pure Point': 'Sets up others first', 'Playmaker': 'Creates for himself and others',
@@ -788,12 +792,12 @@ const STYLE_DESC = {
   'Two-Way Star': 'Defends and scores', '3-and-D': 'Spaces the floor and defends',
   'Post Scorer': 'Scores inside', 'Stretch Big': 'Spaces the floor with threes', 'Glass Cleaner': 'Owns the glass',
   'Rim Protector': 'Blocks shots and guards the rim', 'Point Center': 'Passes like a guard', 'Two-Way Big': 'Scores inside and protects the rim',
-  'Triple-Double Threat': 'Fills all three columns',
+  'Triple-Double Threat': 'Fills all three columns', 'All-Around Star': 'Outstanding in three different areas',
 };
 // One name, 2K style: his next best type as a word in front of his main type ("Slashing Playmaker")
 const STYLE_ADJ = { 'Scoring Machine': 'Scoring', 'Pure Point': 'Pass-First', 'Playmaker': 'Playmaking', 'Sharpshooter': 'Sharpshooting', 'Slasher': 'Slashing',
   'Perimeter Stopper': 'Defensive', 'Two-Way Star': 'Two-Way', '3-and-D': '3-and-D', 'Post Scorer': 'Post', 'Stretch Big': 'Stretch', 'Glass Cleaner': 'Glass-Cleaning',
-  'Rim Protector': 'Rim-Protecting', 'Point Center': 'Passing', 'Two-Way Big': 'Two-Way', 'Triple-Double Threat': 'Triple-Double' };
+  'Rim Protector': 'Rim-Protecting', 'Point Center': 'Passing', 'Two-Way Big': 'Two-Way', 'Triple-Double Threat': 'Triple-Double', 'All-Around Star': 'All-Around' };
 const STYLE_NOUN = { '3-and-D': '3-and-D Wing' };
 // Second types that would contradict or repeat the main type ("Scoring Pure Point", "Two-Way 3-and-D Wing") are skipped
 const STYLE_CLASH = [['Scoring Machine', 'Pure Point'], ['Scoring Machine', 'Perimeter Stopper'], ['Pure Point', 'Perimeter Stopper'],
@@ -808,17 +812,11 @@ function playerTypeName(p) {
 // Top skills, 2K style: his three best signals within his group, with stars (90th percentile 3, 75th 2, 60th 1)
 const SKILLS = [['Scoring', 'ptsk'], ['Efficiency', 'ts'], ['Playmaking', 'pass'], ['Three-Point', 'shootk'], ['Free Throws', 'ftp'], ['Slashing', 'ftr'],
   ['Rebounding', 'drebk'], ['Offensive Rebounding', 'oreb36'], ['Steals', 'stl'], ['Shot Blocking', 'blk'], ['Versatility', 'vers']];
-// The skill each main type is built on: it is always among his three when he has a star in it
-const TYPE_SKILL = { 'Scoring Machine': 'ptsk', 'Pure Point': 'pass', 'Playmaker': 'pass', 'Sharpshooter': 'shootk', 'Slasher': 'ftr', 'Perimeter Stopper': 'stl',
-  'Two-Way Star': 'stl', '3-and-D': 'shootk', 'Post Scorer': 'ptsk', 'Stretch Big': 'shootk', 'Glass Cleaner': 'drebk', 'Rim Protector': 'blk',
-  'Point Center': 'pass', 'Two-Way Big': 'blk', 'Triple-Double Threat': 'vers' };
 function playerSkills(p) {
   const s = styleSignals(p); if (!s) return [];
   const all = SKILLS.map(([label, k]) => ({ k, label: k === 'ftr' && s.g === 'B' ? 'Drawing Fouls' : label, v: s.o[k] })).filter(x => x.v !== null && x.v !== undefined && x.v >= 60)
     .sort((a, b) => b.v - a.v);
-  const top = all.slice(0, 3), main = (styleRanking(p)[0] || {}).name, key = all.find(x => x.k === TYPE_SKILL[main]);
-  if (key && !top.includes(key)) top[top.length === 3 ? 2 : top.length] = key;
-  return top.sort((a, b) => b.v - a.v).map(x => ({ label: x.label, stars: x.v >= 90 ? 3 : x.v >= 75 ? 2 : 1 }));
+  return all.slice(0, 3).map(x => ({ label: x.label, stars: x.v >= 90 ? 3 : x.v >= 75 ? 2 : 1 }));
 }
 // Every type that fits him, best first
 // Shooting types need a real three-point diet: 1+ attempt per game
@@ -826,9 +824,12 @@ const SHOOT_TYPES = ['Sharpshooter', 'Stretch Big', '3-and-D'];
 const threesPerGame = p => { const a = getNum(p['3PA']), g = getNum(p.GP); return a > 0 && g > 0 ? a / g : 0; };
 function styleRanking(p) {
   const s = styleSignals(p); if (!s) return [];
-  return STYLES[s.g].map(([name, sig, need]) => { const v = sig(s.o); if (v.some(x => x === null || x === undefined)) return null;
+  const r = STYLES[s.g].map(([name, sig, need]) => { const v = sig(s.o); if (v.some(x => x === null || x === undefined)) return null;
     if (need && !need(s.o)) return null; if (SHOOT_TYPES.includes(name) && threesPerGame(p) < 1) return null; return { name, score: v.reduce((a, b) => a + b, 0) / v.length }; })
     .filter(Boolean).sort((a, b) => b.score - a.score);
+  // Top 15% of his group in three of five areas makes him an All-Around Star
+  const top = AROUND_AREAS.map(ks => Math.max(...ks.map(k => s.o[k] ?? -1))).filter(v => v >= 85).sort((a, b) => b - a);
+  return top.length >= 3 ? [{ name: 'All-Around Star', score: (top[0] + top[1] + top[2]) / 3 }, ...r] : r;
 }
 function playerStyle(p) {
   const ranked = styleRanking(p);
