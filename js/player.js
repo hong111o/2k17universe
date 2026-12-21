@@ -413,7 +413,7 @@ function playerHeroHtml(p) {
     <div class="pl-top">
       <div class="tm-kicker pl-kicker">${kicker}</div>
       <h1 class="tm-name pl-name">${p.Player}</h1>
-      ${(() => { const st = playerStyle(p); return st.length ? `<div class="pl-style">${st.join(' | ')}</div>` : ''; })()}
+      ${(() => { const st = playerTypeName(p), sk = playerSkills(p); return (st ? `<div class="pl-style">${st}</div>` : '') + (sk.length ? `<div class="pl-skills">${sk.map(x => `<span>${x.label} <b>${'★'.repeat(x.stars)}</b></span>`).join('<i>|</i>')}</div>` : ''); })()}
       ${(() => { const eras = playerDecades(p).filter(x => x.era); return eras.length ? `<div class="pl-era">${icon('crown')} Face of an Era <span>| ${eras.map(x => x.decade).join(' & ')}</span></div>` : ''; })()}
       ${(() => { const h = hofStatus(p); return h.in ? `<div class="pl-era pl-hof">${icon('medal')} Hall of Fame <span>| ${h.cls ? `Class of ${h.cls}` : 'Inducted'}</span></div>`
         : h.active ? `<div class="pl-era pl-hof">${icon('medal')} Hall of Fame <span>| ${h.chance}%</span></div>` : ''; })()}

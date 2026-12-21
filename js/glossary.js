@@ -45,10 +45,23 @@ function renderGlossary() {
   if (t === 'styles') body = [
     glCard('How styles work', 'people', [
       glRow('Group', 'Each player is compared with his own group', 'PG: Guard | SG: Guard, or Wing if he rebounds and blocks like a forward | SF: Wing | PF, C: Big'),
-      glRow('Main style', 'The style his numbers fit best within his group', 'Each style scores his percentiles in its stats'),
-      glRow('Second style', 'The next best fit, shown only when it is clearly part of his game too', 'Score of 70 or more'),
+      glRow('Era', 'Every stat is first compared with his era', 'His number ÷ the average of his group whose career middle is within 10 years of his'),
+      glRow('Main type', 'The type his numbers fit best within his group', 'Each type scores his percentiles in its stats'),
+      glRow('Shooting types', 'Sharpshooter | Stretch Big | 3-and-D', '1+ three-point attempt per game'),
+      glRow('Second type', 'The next best fit, listed on the Play Styles page when it is clearly part of his game too', 'Score of 70 or more'),
+      glRow('Type name', 'His next best type in front of his main type', 'Slasher + Playmaker = Slashing Playmaker | Types that repeat or contradict it are skipped'),
     ]),
-    ...['Guard', 'Wing', 'Big'].map(g => glCard(g + 's', 'jersey', Object.entries(STYLE_DESC).filter(([n]) => n.endsWith(' ' + g)).map(([n, d]) => glRow(n, d, '')))),
+    ...[['G', 'Guards'], ['W', 'Wings'], ['B', 'Bigs']].map(([g, l]) => glCard(l, 'jersey', STYLES[g].map(([n]) => glRow(n, STYLE_DESC[n], '')))),
+    glCard('Top skills', 'star', [glRow('Stars', 'His three best skills within his group, always with the skill his main type is built on', '90th percentile ★★★ | 75th ★★ | 60th ★'), glRow('Scoring', 'Points per game and per 36 minutes', ''),
+      glRow('Efficiency', 'True shooting', 'Points ÷ (2 × (FGA + 0.44 × FTA)) | 2,000+ shots'),
+      glRow('Playmaking', 'Assists per 36 minutes and per turnover', ''),
+      glRow('Three-Point', 'How often he shoots threes and how well', 'Share of shots from three and 3P% (250+ threes made)'),
+      glRow('Free Throws', 'FT%', '500+ free throws made'),
+      glRow('Slashing', 'Free throws drawn per shot', 'Drawing Fouls for bigs'),
+      glRow('Rebounding', 'Defensive rebounds per 36 minutes', 'All rebounds before 1973-74'),
+      glRow('Offensive Rebounding', 'Offensive rebounds per 36 minutes', 'From 1973-74'),
+      glRow('Steals | Shot Blocking', 'Per 36 minutes', 'From 1973-74'),
+      glRow('Versatility', 'Triple-doubles per game', '')]),
   ].join('');
   if (t === 'active') body = glCard('Active Players', 'people', [
     glRow('Averages', 'Career per-game numbers from the Current Player sheet', ''),

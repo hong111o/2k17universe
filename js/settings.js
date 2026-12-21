@@ -371,7 +371,7 @@ function stylesHtml() {
       <div class="seg st-pos">${[['', 'All'], ...['PG', 'SG', 'SF', 'PF', 'C'].map(x => [x, x])].map(([k, l]) => `<button class="${(settingsState.stylePos || '') === k ? 'active' : ''}" onclick="settingsState.stylePos='${k}';refreshStyles()">${l}</button>`).join('')}</div></div>
     <div class="mt-list">${rows.map(({ p, auto, size, close }) => { const pick = d[p.Player] || '';
       return `<div class="mt-row${close ? ' is-close' : ''}"><div class="mt-who"><span>${nameLink(p.Player)} ${posBadge(p.Position)}${close ? ' <span class="mt-close">Close call</span>' : ''}</span>
-        <small class="muted">${pick ? `Chosen by you | rule: ${nm(auto)}` : `${nm(auto)}${size !== null ? ` | size ${Math.round(size)}` : ''}`} | ${playerStyle(p).join(' | ') || '—'}</small></div>
+        <small class="muted">${pick ? `Chosen by you | rule: ${nm(auto)}` : `${nm(auto)}${size !== null ? ` | size ${Math.round(size)}` : ''}`} | ${playerTypeName(p) || '—'}</small></div>
         <select aria-label="Group for ${p.Player.replace(/"/g, '&quot;')}" onchange="setStyleDraft('${jsArg(p.Player)}',this.value)">
           <option value="">Rule: ${nm(auto)}</option>${['G', 'W', 'B'].map(g => `<option value="${g}"${pick === g ? ' selected' : ''}>${nm(g)}</option>`).join('')}</select></div>`; }).join('') || '<p class="muted">Nothing matches.</p>'}</div></div>`;
 }

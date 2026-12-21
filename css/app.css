@@ -1750,3 +1750,6 @@ body.cg-open .bd-tip{z-index:700;}
 .gl-pts{margin:4px 0 2px;}
 .gl-pt{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--ink-2);padding:2px 0;}
 .gl-pt b{color:var(--ink);font-variant-numeric:tabular-nums;}
+.pl-skills{display:flex;flex-wrap:wrap;gap:4px 8px;font-size:14px;color:rgba(255,255,255,.8);margin:-4px 0 12px;}
+.pl-skills b{color:#f5c451;letter-spacing:1px;font-weight:400;}
+.pl-skills i{font-style:normal;opacity:.5;}

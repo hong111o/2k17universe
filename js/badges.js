@@ -475,10 +475,11 @@ function renderStylesPage() {
   const byStyle = cached('styleHolders', () => { const m = {}; everyPlayer().forEach(p => playerStyle(p).forEach((s, i) => { (m[s] = m[s] || [[], []])[i].push(p); }));
     const lv = p => legacy(p).total; Object.values(m).forEach(h => h.forEach(a => a.sort((x, y) => lv(y) - lv(x)))); return m; });
   const names = STYLES[styleState.group].map(s => s[0]);
+  const inGroup = ps => ps.filter(p => styleGroup(p) === styleState.group);
   const list = (ps, label) => ps.length ? `<div><span class="muted">${label}</span> ${ps.map(p => isActive(p) ? `<span class="st-active">${nameLink(p.Player)}</span>` : nameLink(p.Player)).join(', ')}</div>` : '';
   el.innerHTML = `<div class="seg dr-tabs bd-groups st-tabs">${[['G', 'Guards'], ['W', 'Wings'], ['B', 'Bigs']].map(([g, l]) => `<button class="${styleState.group === g ? 'active' : ''}" onclick="styleState.group='${g}';styleState.open=null;renderStylesPage()">${l}</button>`).join('')}</div>
     <div class="st-key"><span class="st-active"><i></i>Active</span></div>
-    <div class="bd-list">${names.map(n => { const h = byStyle[n] || [[], []], open = styleState.open === n;
+    <div class="bd-list">${names.map(n => { const h = (byStyle[n] || [[], []]).map(inGroup), open = styleState.open === n;
       return `<div class="bd-row${open ? ' open' : ''}"><div class="bd-row-head" role="button" tabindex="0" aria-expanded="${open}" onclick="styleState.open=${open ? 'null' : `'${n}'`};renderStylesPage()" onkeydown="if(event.key==='Enter')this.click()">
         <b class="bd-name">${n}</b><span class="muted bd-group">${STYLE_DESC[n] || ''}</span><span class="bd-total">${h[0].length + h[1].length}</span><span class="bd-caret" aria-hidden="true">${open ? '▴' : '▾'}</span></div>
         ${open ? `<div class="bd-holders">${list(h[0], 'Main style')}${list(h[1], 'Second style')}${h[0].length + h[1].length ? '' : '<div class="muted">No one yet.</div>'}</div>` : ''}</div>`; }).join('')}</div>`;
