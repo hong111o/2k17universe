@@ -430,7 +430,7 @@ function finalsYears(p) {
     const won = Math.max(getNum(p.Champions), 0), lost = Math.max(getNum(p['Finals App']) - won, 0);
     const nW = [], nL = [], cW = [], cL = [];
     DB.history.forEach(h => { const y = Number(h.Season); if (!(y >= span[0] && y <= end)) return; const f = finalsTeams(y);
-      if ([h.Star1, h.Star2, h.Star3, h.FMVP].some(x => isMe(x, y))) nW.push(y); else if (red.includes(f.champ)) cW.push(y);
+      if ([h.Star1, h.Star2, h.Star3, champFmvp(h)].some(x => isMe(x, y))) nW.push(y); else if (red.includes(f.champ)) cW.push(y);
       if ([h.RU1, h.RU2, h.RU3].some(x => isMe(x, y))) nL.push(y); else if (teams.includes(f.ru)) cL.push(y); });
     out.won = cW.length && cW.length === won - nW.length ? [...nW, ...cW] : nW;
     out.lost = cL.length && cL.length === lost - nL.length ? [...nL, ...cL] : nL;
@@ -449,7 +449,7 @@ function titlesWithTeamHistory(p, team) {
   return cached('titlesWith|' + p.Player + '|' + team, () => DB.history.filter(h => {
     const champ = fullTeamName(extractChampTeam(h.Finals || ''));
     if (champ !== team) return false;
-    return [h.Star1, h.Star2, h.Star3, h.FMVP].some(x => x && x !== '-' && resolvePlayer(String(x).replace(/\s*\(\d+\)\s*$/, '').trim(), h.Season) === p);
+    return [h.Star1, h.Star2, h.Star3, champFmvp(h)].some(x => x && x !== '-' && resolvePlayer(String(x).replace(/\s*\(\d+\)\s*$/, '').trim(), h.Season) === p);
   }).length);
 }
 // Teams in the order recorded on the player's row (full names; repeats kept as separate stints)
@@ -740,10 +740,10 @@ const STYLE_SIG = {
 const careerMid = p => { const sp = careerSpan(p.Season); if (!sp || !sp[0]) return null; const e = sp[1] === Infinity || isActive(p) ? (DB.latestSeason || sp[0]) : sp[1]; return (sp[0] + e) / 2; };
 // A stat against its era: his number ÷ the average of his group (guards, wings or bigs) among players whose career
 // middle is within 10 years of his (the 15 nearest when fewer had it), so a 1985 three-point shooter and a 2020 one
-// are judged by their own times
+// are judged by their own times (g '*' compares every position)
 function eraRatio(k, p, g) {
   const v = STYLE_SIG[k](p), mid = careerMid(p); if (v === null || v === undefined || isNaN(v) || mid === null) return null;
-  const all = cached('eraVals|' + k + g, () => everyPlayer().filter(x => hasAvg(x) && styleGroup(x) === g).map(x => ({ m: careerMid(x), v: STYLE_SIG[k](x) })).filter(x => x.m !== null && x.v !== null && x.v !== undefined && !isNaN(x.v)));
+  const all = cached('eraVals|' + k + g, () => everyPlayer().filter(x => hasAvg(x) && (g === '*' || styleGroup(x) === g)).map(x => ({ m: careerMid(x), v: STYLE_SIG[k](x) })).filter(x => x.m !== null && x.v !== null && x.v !== undefined && !isNaN(x.v)));
   const mean = cached('eraMean|' + k + g + '|' + Math.round(mid), () => { const c = Math.round(mid), d = all.map(x => ({ v: x.v, d: Math.abs(x.m - c) })).sort((x, y) => x.d - y.d); let l = d.filter(x => x.d <= 10); if (l.length < 15) l = d.slice(0, 15); return l.length ? l.reduce((t, x) => t + x.v, 0) / l.length : null; });
   return mean > 1e-9 ? v / mean : null;
 }
@@ -757,6 +757,10 @@ function styleSignals(p) {
       const vals = cached('styleVals|' + g + k, () => pool.map(x => eraRatio(k, x, g)).filter(x => x !== null));
       return vals.length < 10 ? null : (vals.filter(x => x < v).length + vals.filter(x => x === v).length / 2) / vals.length * 100; };
     const o = {}; Object.keys(STYLE_SIG).forEach(k => o[k] = pct(k));
+    // A triple-double is the same 10/10/10 at every position, so it is judged against every retired player of his era
+    o.tdAll = (() => { const v = eraRatio('td', p, '*'); if (v === null) return null;
+      const vals = cached('styleVals|*td', () => careerPlayers().map(x => eraRatio('td', x, '*')).filter(x => x !== null));
+      return vals.length < 10 ? null : (vals.filter(x => x < v).length + vals.filter(x => x === v).length / 2) / vals.length * 100; })();
     const both = (a, b) => a !== null && b !== null ? (a + b) / 2 : a ?? b;
     // Types and the Scoring skill both count points only, so a Scoring Machine always has scoring stars
     o.ptsk = both(o.pts, o.ppg); o.scr = o.ptsk; o.pass = both(o.astr, o.ast); o.def = o.stl !== null && o.blk !== null ? (o.stl + o.blk) / 2 : null;
@@ -768,7 +772,7 @@ function styleSignals(p) {
   });
 }
 // Triple-Double Threat: open to every group, for players who fill all three columns
-const TDT = ['Triple-Double Threat', o => [o.td, o.pass, o.glass], o => o.td >= 85];
+const TDT = ['Triple-Double Threat', o => [o.tdAll, o.pass, o.glass], (o, p) => o.tdAll >= 85 && STYLE_SIG.td(p) >= 0.05];
 // All-Around Star: picked in styleRanking (never by its own signals) from five areas, each his best skill in it:
 // Scoring (points, efficiency, threes, free throws, slashing) | Playmaking | Rebounding | Defense (steals, blocks) | Versatility
 const AROUND_AREAS = [['ptsk', 'ts', 'shootk', 'ftp', 'ftr'], ['pass'], ['drebk', 'oreb36'], ['stl', 'blk'], ['vers']];
@@ -801,7 +805,7 @@ const STYLE_ADJ = { 'Scoring Machine': 'Scoring', 'Pure Point': 'Pass-First', 'P
 const STYLE_NOUN = { '3-and-D': '3-and-D Wing' };
 // Second types that would contradict or repeat the main type ("Scoring Pure Point", "Two-Way 3-and-D Wing") are skipped
 const STYLE_CLASH = [['Scoring Machine', 'Pure Point'], ['Scoring Machine', 'Perimeter Stopper'], ['Pure Point', 'Perimeter Stopper'],
-  ['Playmaker', 'Pure Point'], ['Playmaker', 'Scoring Machine'], ['Two-Way Star', '3-and-D'], ['Two-Way Big', 'Rim Protector'], ['Two-Way Big', 'Post Scorer']];
+  ['Playmaker', 'Pure Point'], ['Playmaker', 'Scoring Machine'], ['Two-Way Star', '3-and-D'], ['Two-Way Big', 'Rim Protector'], ['Two-Way Big', 'Post Scorer'], ['Triple-Double Threat', 'All-Around Star']];
 const styleClash = (a, b) => STYLE_CLASH.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
 function playerTypeName(p) {
   // The name always takes his next best type, so nearly everyone gets a two-part name
@@ -825,8 +829,11 @@ const threesPerGame = p => { const a = getNum(p['3PA']), g = getNum(p.GP); retur
 function styleRanking(p) {
   const s = styleSignals(p); if (!s) return [];
   const r = STYLES[s.g].map(([name, sig, need]) => { const v = sig(s.o); if (v.some(x => x === null || x === undefined)) return null;
-    if (need && !need(s.o)) return null; if (SHOOT_TYPES.includes(name) && threesPerGame(p) < 1) return null; return { name, score: v.reduce((a, b) => a + b, 0) / v.length }; })
+    if (need && !need(s.o, p)) return null; if (SHOOT_TYPES.includes(name) && threesPerGame(p) < 1) return null; return { name, score: v.reduce((a, b) => a + b, 0) / v.length }; })
     .filter(Boolean).sort((a, b) => b.score - a.score);
+  // Triple-Double Threat is the top level: it leads his list, and All-Around Star is left out
+  const tdt = r.find(x => x.name === 'Triple-Double Threat');
+  if (tdt) return [tdt, ...r.filter(x => x !== tdt)];
   // Top 15% of his group in three of five areas makes him an All-Around Star
   const top = AROUND_AREAS.map(ks => Math.max(...ks.map(k => s.o[k] ?? -1))).filter(v => v >= 85).sort((a, b) => b - a);
   return top.length >= 3 ? [{ name: 'All-Around Star', score: (top[0] + top[1] + top[2]) / 3 }, ...r] : r;

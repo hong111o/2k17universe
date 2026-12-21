@@ -43,6 +43,11 @@ function finalsTeams(season) {
   const champAbbr = h ? extractChampTeam(h.Finals || '') : '', ruAbbr = h ? extractLoserTeam(h.Finals || '') : '';
   return { champ: champAbbr ? fullTeamName(champAbbr) : '', ru: ruAbbr ? fullTeamName(ruAbbr) : '' };
 }
+// The Finals MVP as a champion: none when he is also listed among the runner-up stars (Jerry West, 1969)
+function champFmvp(h) {
+  const nm = x => String(x || '').replace(/\s*\(\d+\)\s*$/, '').trim();
+  return h.FMVP && h.FMVP !== '-' && ![h.RU1, h.RU2, h.RU3].some(x => nm(x) && nm(x) === nm(h.FMVP)) ? h.FMVP : null;
+}
 function extractLoserTeam(finals) {
   if (!finals) return '';
   // Format: "WINNER 4-N LOSER" or "WINNER 4–N LOSER" (en-dash variant)

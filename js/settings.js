@@ -192,6 +192,25 @@ function runDataCheck() {
     const n = k => { const v = getNum(p[k]); return v === -Infinity ? 0 : Math.round(v); }, losses = n('Finals App') - n('Champions');
     if (yrs.length > losses) add('warn', isActive(p) ? 'Current Player' : 'All Players', cellOf(p, 'Finals App'), `${p.Player}: listed in Runner-Up Stars for ${yrs.length} Finals (${yrs.sort((a, b) => a - b).map(seasonLabel).join(', ')}), but Finals App − Champions = ${losses}.`);
   });
+  // 14. Finals each player's numbers need must exist: named Champion Stars can't outnumber Champions, and his
+  //     teams (red ones for titles) must have won or lost enough Finals during his career to cover the counts
+  everyPlayer().forEach(p => {
+    const span = careerSpan(p.Season); if (!span || !p.Player) return;
+    const sheet = isActive(p) ? 'Current Player' : 'All Players', hd = isActive(p) ? DB.currentPlayers.headers : H;
+    const end = Math.min(span[1], DB.latestSeason || span[1]), teams = playerTeams(p), red = titleTeams(p) || teams;
+    const isMe = (raw, yr) => raw && raw !== '-' && resolvePlayer(String(raw).replace(/\s*\(\d+\)\s*$/, '').trim(), yr) === p;
+    const won = Math.max(getNum(p.Champions), 0), lost = Math.max(getNum(p['Finals App']) - won, 0);
+    const named = [], wins = [], losses = [];
+    DB.history.forEach(h => { const y = Number(h.Season), f = finalsTeams(y), me = [h.Star1, h.Star2, h.Star3, champFmvp(h)].some(x => isMe(x, y));
+      if (me) named.push(y);
+      if (!(y >= span[0] && y <= end)) return;
+      if (me || red.includes(f.champ)) wins.push(y);
+      if ([h.RU1, h.RU2, h.RU3].some(x => isMe(x, y)) || teams.includes(f.ru)) losses.push(y); });
+    const yrs = l => l.sort((a, b) => a - b).map(seasonLabel).join(', ');
+    if (named.length > won) add('warn', sheet, cellOf(p, 'Champions', hd), `${p.Player}: named in Champion Stars for ${named.length} titles (${yrs(named)}), but Champions is ${won}.`);
+    else if (won > wins.length) add('warn', sheet, cellOf(p, 'Champions', hd), `${p.Player}: ${won} titles, but his ${titleTeams(p) ? 'red ' : ''}teams won only ${wins.length} Finals during his career${wins.length ? ` (${yrs(wins)})` : ''}.`);
+    if (lost > losses.length) add('warn', sheet, cellOf(p, 'Finals App', hd), `${p.Player}: ${lost} Finals loss${lost > 1 ? 'es' : ''} (Finals App − Champions), but his teams lost only ${losses.length} Finals during his career${losses.length ? ` (${yrs(losses)})` : ''}.`);
+  });
   // 8. Gaps the user is still filling in
   const missingLeaders = DB.statLeaders.filter(r => !statRowEntered(r)).map(r => r.Season);
   if (missingLeaders.length) add('info', 'Season Stat Leader', '', `${missingLeaders.length} seasons have no leaders entered yet.`);

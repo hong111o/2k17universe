@@ -47,6 +47,7 @@ function renderGlossary() {
       glRow('Group', 'Each player is compared with his own group', 'PG: Guard | SG: Guard, or Wing if he rebounds and blocks like a forward | SF: Wing | PF, C: Big'),
       glRow('Era', 'Every stat is first compared with his era', 'His number ÷ the average of his group whose career middle is within 10 years of his'),
       glRow('Main type', 'The type his numbers fit best within his group', 'Each type scores his percentiles in its stats'),
+      glRow('Triple-Double Threat', 'The top type: fills all three columns', '85th percentile in triple-doubles per game against every position in his era | 5%+ of games'),
       glRow('All-Around Star', 'Outstanding in three different areas', '85th percentile in three of: Scoring | Playmaking | Rebounding | Defense | Versatility'),
       glRow('Shooting types', 'Sharpshooter | Stretch Big | 3-and-D', '1+ three-point attempt per game'),
       glRow('Second type', 'The next best fit, listed on the Play Styles page when it is clearly part of his game too', 'Score of 70 or more'),

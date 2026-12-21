@@ -15,7 +15,7 @@ function careerEvents(name) {
   const isMe = (raw, yr) => raw && raw !== '-' && resolvePlayer(String(raw).replace(/\s*\(\d+\)\s*$/, '').trim(), yr)?.Player === name;
   DB.history.forEach(h => {
     const yr = Number(h.Season);
-    if ([h.Star1, h.Star2, h.Star3].some(x => isMe(x, yr)) || isMe(h.FMVP, yr)) {
+    if ([h.Star1, h.Star2, h.Star3].some(x => isMe(x, yr)) || isMe(champFmvp(h), yr)) {
       const role = (legacyContext().roles[name] || []).find(r => r.yr === yr);
       add(yr, 'Champion', 'ev-champ', role ? `Title as ${role.label}` : '');
     }
