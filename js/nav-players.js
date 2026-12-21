@@ -142,9 +142,10 @@ function renderStatLeaders() {
     board('PPG', 'pgPTS', x => perGame(x, 'PTS'), one), board('RPG', 'pgREB', x => perGame(x, 'REB'), one), board('APG', 'pgAST', x => perGame(x, 'AST'), one),
     board('SPG', 'pgSTL', x => perGame(x, 'STL'), one), board('BPG', 'pgBLK', x => perGame(x, 'BLK'), one), board('STOCKS', 'advstocks', x => advStats(x).stocks, one),
     board('MPG', 'pgMIN', x => perGame(x, 'MIN'), one),
+    board('GPS', 'gpSeason', gpSeasonNum, one),
     board('FG%', 'FG%', num('FG%'), pct), board('3P%', '3P%', num('3P%'), pct), board('FT%', 'FT%', num('FT%'), pct),
     board('GMSC', 'advgmsc', x => advStats(x).gmsc, one), board('EFF', 'adveff', x => advStats(x).eff, one),
-  ], { PPG: 'Points', RPG: 'Rebounds', APG: 'Assists', SPG: 'Steals', BPG: 'Blocks', STOCKS: 'Stocks', MPG: 'Minutes', 'FG%': 'FG%', '3P%': '3P%', 'FT%': 'FT%', GMSC: 'Game Score', EFF: 'Efficiency' }, ['bar-fill-pts']);
+  ], { PPG: 'Points', RPG: 'Rebounds', APG: 'Assists', SPG: 'Steals', BPG: 'Blocks', STOCKS: 'Stocks', MPG: 'Minutes', GPS: 'GP/Season', 'FG%': 'FG%', '3P%': '3P%', 'FT%': 'FT%', GMSC: 'Game Score', EFF: 'Efficiency' }, ['bar-fill-pts']);
 }
 
 // Tab row + top-20 bar chart per category, used for award and stat records.
