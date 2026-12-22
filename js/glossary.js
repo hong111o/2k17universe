@@ -50,6 +50,7 @@ function renderGlossary() {
       glRow('Triple-Double Threat', 'The top type: fills all three columns', '85th percentile in triple-doubles per game against every position in his era | 5%+ of games'),
       glRow('All-Around Star', 'Outstanding in three different areas', '85th percentile in three of: Scoring | Playmaking | Rebounding | Defense | Versatility'),
       glRow('Shooting types', 'Sharpshooter | Stretch Big | 3-and-D', '1+ three-point attempt per game'),
+      glRow('Minimums', 'Career averages some types also need', 'Scoring Machine 20+ PPG | Pure Point 7+ APG | Glass Cleaner 9+ RPG | Sharpshooter 35%+ 3P% | Stretch Big 33%+ 3P%'),
       glRow('Second type', 'The next best fit, listed on the Play Styles page when it is clearly part of his game too', 'Score of 70 or more'),
       glRow('Type name', 'His next best type in front of his main type', 'Slasher + Playmaker = Slashing Playmaker | Types that repeat or contradict it are skipped'),
     ]),

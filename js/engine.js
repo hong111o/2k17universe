@@ -825,11 +825,15 @@ function playerSkills(p) {
 // Every type that fits him, best first
 // Shooting types need a real three-point diet: 1+ attempt per game
 const SHOOT_TYPES = ['Sharpshooter', 'Stretch Big', '3-and-D'];
+// Types whose name promises a real number also need it in his career averages
+const pct3 = p => { const v = getNum(p['3P%']); return v === -Infinity ? null : v > 1 ? v / 100 : v; };
+const TYPE_FLOOR = { 'Scoring Machine': p => perGame(p, 'PTS') >= 20, 'Glass Cleaner': p => perGame(p, 'REB') >= 9,
+  'Pure Point': p => perGame(p, 'AST') >= 7, 'Sharpshooter': p => pct3(p) >= 0.35, 'Stretch Big': p => pct3(p) >= 0.33 };
 const threesPerGame = p => { const a = getNum(p['3PA']), g = getNum(p.GP); return a > 0 && g > 0 ? a / g : 0; };
 function styleRanking(p) {
-  const s = styleSignals(p); if (!s) return [];
+  p = ownRecord(p); const s = styleSignals(p); if (!s) return [];
   const r = STYLES[s.g].map(([name, sig, need]) => { const v = sig(s.o); if (v.some(x => x === null || x === undefined)) return null;
-    if (need && !need(s.o, p)) return null; if (SHOOT_TYPES.includes(name) && threesPerGame(p) < 1) return null; return { name, score: v.reduce((a, b) => a + b, 0) / v.length }; })
+    if (need && !need(s.o, p)) return null; if (SHOOT_TYPES.includes(name) && threesPerGame(p) < 1) return null; if (TYPE_FLOOR[name] && !TYPE_FLOOR[name](p)) return null; return { name, score: v.reduce((a, b) => a + b, 0) / v.length }; })
     .filter(Boolean).sort((a, b) => b.score - a.score);
   // Triple-Double Threat is the top level: it leads his list, and All-Around Star is left out
   const tdt = r.find(x => x.name === 'Triple-Double Threat');
