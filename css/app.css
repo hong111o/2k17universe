@@ -1371,6 +1371,15 @@ button.bd-chip:focus-visible{outline:2px solid var(--link);outline-offset:2px;}
   .hof-nav{display:grid;grid-template-columns:auto 1fr auto;} .hof-nav select{min-width:0;}
   .hof-grid{grid-template-columns:1fr 1fr;gap:8px;} .hof-plaque{min-height:118px;padding:10px 11px;} .hp-name{font-size:16px;} .hp-logo .tlogo{width:88px;height:88px;}}
 .pl-hof{margin-top:2px;}
+.pl-top{position:relative;}
+.pl-style{display:flex;align-items:center;gap:10px;}
+.pl-type{min-width:0;overflow:hidden;text-overflow:ellipsis;}
+.pl-style .pl-type{flex-shrink:0;}
+.pl-title{flex-shrink:0;display:inline-flex;align-items:center;gap:4px;padding:2px 9px 2px 7px;border:1px solid #ffe08a;border-radius:999px;background:rgba(255,224,138,.1);color:#ffe08a;font:inherit;font-weight:700;font-size:11px;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.pl-title[aria-expanded="true"]{background:rgba(255,224,138,.25);}
+.pl-title .ic{width:11px;height:11px;}
+.pl-tip{position:absolute;z-index:5;max-width:280px;padding:8px 12px;border-radius:10px;background:#fff;color:#14213d;font-size:14px;font-weight:600;line-height:1.3;box-shadow:0 6px 20px rgba(0,0,0,.3);white-space:nowrap;}
+.pl-tip[hidden]{display:none;}
 @media (max-width:640px){.hof-top{grid-template-columns:1fr;} .hof-tools{justify-content:stretch;} .hof-tools .search-wrap{flex:1 1 100%;}
   .hof-grid{grid-template-columns:1fr 1fr;gap:8px;} .hof-plaque{min-height:112px;padding:10px 11px;} .hp-name{font-size:16px;} .hp-logo .tlogo{width:84px;height:84px;}}
 .hof-tabs{border:1px solid rgba(255,255,255,.35);} .hof-tabs button{background:transparent;color:#fff;font-size:14px;padding:8px 16px;} .hof-tabs button.active{background:#fff;color:#2b2006;}
@@ -1750,6 +1759,6 @@ body.cg-open .bd-tip{z-index:700;}
 .gl-pts{margin:4px 0 2px;}
 .gl-pt{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--ink-2);padding:2px 0;}
 .gl-pt b{color:var(--ink);font-variant-numeric:tabular-nums;}
-.pl-skills{display:flex;flex-wrap:wrap;gap:4px 8px;font-size:14px;color:rgba(255,255,255,.8);margin:-4px 0 12px;}
+.pl-skills{display:flex;flex-wrap:nowrap;white-space:nowrap;overflow:hidden;gap:4px 8px;font-size:14px;color:rgba(255,255,255,.8);margin:-4px 0 12px;}
 .pl-skills b{color:#f5c451;letter-spacing:1px;font-weight:400;}
 .pl-skills i{font-style:normal;opacity:.5;}

@@ -742,8 +742,8 @@ const careerMid = p => { const sp = careerSpan(p.Season); if (!sp || !sp[0]) ret
 // middle is within 10 years of his (the 15 nearest when fewer had it), so a 1985 three-point shooter and a 2020 one
 // are judged by their own times (g '*' compares every position)
 function eraRatio(k, p, g) {
-  const v = STYLE_SIG[k](p), mid = careerMid(p); if (v === null || v === undefined || isNaN(v) || mid === null) return null;
-  const all = cached('eraVals|' + k + g, () => everyPlayer().filter(x => hasAvg(x) && (g === '*' || styleGroup(x) === g)).map(x => ({ m: careerMid(x), v: STYLE_SIG[k](x) })).filter(x => x.m !== null && x.v !== null && x.v !== undefined && !isNaN(x.v)));
+  const sig = STYLE_SIG[k] || TITLE_SIG[k], v = sig(p), mid = careerMid(p); if (v === null || v === undefined || isNaN(v) || mid === null) return null;
+  const all = cached('eraVals|' + k + g, () => everyPlayer().filter(x => hasAvg(x) && (g === '*' || styleGroup(x) === g)).map(x => ({ m: careerMid(x), v: sig(x) })).filter(x => x.m !== null && x.v !== null && x.v !== undefined && !isNaN(x.v)));
   const mean = cached('eraMean|' + k + g + '|' + Math.round(mid), () => { const c = Math.round(mid), d = all.map(x => ({ v: x.v, d: Math.abs(x.m - c) })).sort((x, y) => x.d - y.d); let l = d.filter(x => x.d <= 10); if (l.length < 15) l = d.slice(0, 15); return l.length ? l.reduce((t, x) => t + x.v, 0) / l.length : null; });
   return mean > 1e-9 ? v / mean : null;
 }
@@ -842,6 +842,55 @@ function styleRanking(p) {
   const top = AROUND_AREAS.map(ks => Math.max(...ks.map(k => s.o[k] ?? -1))).filter(v => v >= 85).sort((a, b) => b - a);
   return top.length >= 3 ? [{ name: 'All-Around Star', score: (top[0] + top[1] + top[2]) / 3 }, ...r] : r;
 }
+// Titles: one holder each, all-time. Half quality (per-game numbers against every position in his era),
+// half quantity (career totals), each as a share of the best in the database; 500+ games
+const careerTotal = (p, k) => { const v = getNum(p[k]); if (v !== -Infinity && v > 0) return v; const pg = perGame(p, k), g = getNum(p.GP); return pg !== null && g > 0 ? pg * g : null; };
+const TITLE_SIG = {
+  apg: p => perGame(p, 'AST'), rpg: p => perGame(p, 'REB'),
+  astto: p => { const sp = careerSpan(p.Season); return sp && sp[0] >= 1978 ? advStats(p).astTo : null; },
+};
+const TITLE_TOTAL = {
+  pts: p => careerTotal(p, 'PTS'), ast: p => careerTotal(p, 'AST'), reb: p => careerTotal(p, 'REB'), tpm: p => careerTotal(p, '3PM'),
+  td: p => { const v = getNum(p.TD3); return v === -Infinity ? null : v; },
+  stocks: p => { const sp = careerSpan(p.Season); if (sp && sp[0] < 1974) return null; const s = careerTotal(p, 'STL'), b = careerTotal(p, 'BLK'); return s === null || b === null ? null : s + b; },
+};
+// In the order they are handed out: each goes to the best player who has no title yet
+const TITLES = [
+  ['The GOAT', 'pool'], ['The Champion', 'pool'], ['The Scorer', ['ppg', 'pts'], 'pts'], ['Point God', ['apg', 'astto'], 'ast'],
+  ['Mr. Triple-Double', ['td'], 'td'], ['The Sniper', ['tpp'], 'tpm'], ['King of the Glass', ['rpg', 'reb'], 'reb'],
+  ['The Wall', ['stl', 'blk'], 'stocks'], ['The Machine', ['ts'], 'pts'], ['One of a Kind', 'pool'],
+];
+const TITLE_MEANING = {
+  'The GOAT': 'The greatest player of all time', 'The Champion': 'The greatest winner of all time', 'The Scorer': 'The best scorer of all time',
+  'Point God': 'The best passer of all time', 'Mr. Triple-Double': 'The best triple-double player of all time', 'The Sniper': 'The best three-point shooter of all time',
+  'King of the Glass': 'The best rebounder of all time', 'The Wall': 'The best defender of all time', 'The Machine': 'The most efficient scorer of all time',
+  'One of a Kind': 'The most complete skill set of all time',
+};
+function titleHolders() {
+  return cached('titles', () => {
+    const pool = everyPlayer().filter(x => hasAvg(x) && getNum(x.GP) >= 500);
+    const shares = {};
+    const share = (key, f, x) => { if (!shares[key]) { const m = new Map(); pool.forEach(y => { const v = f(y); if (v !== null && v !== undefined && !isNaN(v)) m.set(y.Player, v); });
+      const mx = Math.max(...m.values()); shares[key] = new Map([...m].map(([n, v]) => [n, mx > 0 ? v / mx * 100 : 0])); } return shares[key].get(x.Player) ?? null; };
+    const quality = (k, x) => share('q|' + k, y => eraRatio(k, y, '*'), x), quantity = (k, x) => share('t|' + k, TITLE_TOTAL[k], x);
+    const mean = a => a.some(v => v === null) ? null : a.reduce((t, v) => t + v, 0) / a.length;
+    const score = {
+      'The GOAT': x => legacy(x).total,
+      'The Champion': x => { const c = getNum(x.Champions); return c > 0 ? c + Math.max(0, getNum(x.FMVP)) / 100 : null; },
+      // Most skills at three stars, then their average
+      'One of a Kind': x => { const s = styleSignals(x); const t = s ? SKILLS.map(([, k]) => s.o[k]).filter(v => v >= 90) : []; return t.length ? t.length * 1000 + t.reduce((a, b) => a + b, 0) / t.length : null; },
+    };
+    const out = {}, taken = new Set();
+    TITLES.forEach(([name, q, t]) => {
+      const f = score[name] || (x => { if (name === 'The Machine' && !(quality('ppg', x) >= 70)) return null;
+        const a = mean(q.map(k => quality(k, x))), b = quantity(t, x); return a === null || b === null ? null : (a + b) / 2; });
+      const best = pool.map(x => ({ x, v: f(x) })).filter(r => r.v !== null && r.v !== undefined && !isNaN(r.v) && !taken.has(r.x.Player)).sort((a, b) => b.v - a.v)[0];
+      if (best) { taken.add(best.x.Player); out[best.x.Player] = name; }
+    });
+    return out;
+  });
+}
+const playerTitle = p => titleHolders()[ownRecord(p).Player] || null;
 function playerStyle(p) {
   const ranked = styleRanking(p);
   if (!ranked.length) return [];

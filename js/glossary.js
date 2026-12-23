@@ -74,13 +74,21 @@ function renderGlossary() {
     glRow('Double-doubles, triple-doubles', 'From the Current Player sheet', ''),
     glRow('Stats / Award box', 'The last season the sheet was brought up to date', ''),
   ]);
-  if (t === 'other') body = glCard('Other', 'star', [
+  if (t === 'other') body = [glCard('Titles', 'star', [
+    glRow('Titles', 'One holder each, all-time', 'Players with 500+ games | Half per-game numbers against his era, half career totals'),
+    glRow('The GOAT', 'Highest Legacy Score', ''), glRow('The Champion', 'Most championships', 'Finals MVPs break a tie'),
+    glRow('The Scorer', 'Points per game and per 36 | total points', ''), glRow('Point God', 'Assists per game and per turnover | total assists', ''),
+    glRow('Mr. Triple-Double', 'Triple-doubles per game | total triple-doubles', ''), glRow('The Sniper', '3P% | total threes made', ''),
+    glRow('King of the Glass', 'Rebounds per game and per 36 | total rebounds', ''), glRow('The Wall', 'Steals and blocks per 36 | total steals and blocks', ''),
+    glRow('The Machine', 'True shooting | total points', 'Volume scorers only'), glRow('One of a Kind', 'Most skills with three stars', ''),
+    glRow('Order', 'A player holds one title', 'Handed out from The GOAT down to One of a Kind'),
+  ]), glCard('Other', 'star', [
     glRow('GP/Season', 'Average games played per season', 'Career games ÷ seasons played, counted as 82-game seasons'),
     glRow('Glory Score', 'A decade\'s honors in one number', 'MVP 2 | All-NBA 1st Team 3 | 2nd Team 2 | 3rd Team 1'),
     glRow('Similar Players', 'Careers with the closest statistical shape', 'Per-game stats, shot mix, shooting and role compared stat by stat | Stats a player\'s era did not record are skipped'),
     glRow('Closest Match', 'The most similar player, side by side', 'Match % from the same comparison'),
     glRow('Milestones Ahead', 'Active players near a new all-time top-20 spot', 'Shown when his per-game pace gets there within 164 games'),
     glRow('Badge levels', 'Bronze | Silver | Gold | Legendary', 'Grand badges have no level: a player has them or not'),
-  ]);
+  ])].join('');
   el.innerHTML = `<div class="atr-tabs">${tabs.map(([k, l]) => `<button class="atr-tab${t === k ? ' active' : ''}" onclick="setGlossaryTab('${k}')">${l}</button>`).join('')}</div>${body}`;
 }

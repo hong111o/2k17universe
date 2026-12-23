@@ -413,7 +413,8 @@ function playerHeroHtml(p) {
     <div class="pl-top">
       <div class="tm-kicker pl-kicker">${kicker}</div>
       <h1 class="tm-name pl-name">${p.Player}</h1>
-      ${(() => { const st = playerTypeName(p), sk = playerSkills(p); return (st ? `<div class="pl-style">${st}</div>` : '') + (sk.length ? `<div class="pl-skills">${sk.map(x => `<span>${x.label} <b>${'★'.repeat(x.stars)}</b></span>`).join('<i>|</i>')}</div>` : ''); })()}
+      ${(() => { const st = playerTypeName(p), sk = playerSkills(p); const t = playerTitle(p);
+        return (st || t ? `<div class="pl-style">${st ? `<span class="pl-type">${st}</span>` : ''}${t ? `<button type="button" class="pl-title" aria-expanded="false" onclick="toggleTitleTip(this, event)">${icon('star')}${t}</button>` : ''}</div>` + (t ? `<div class="pl-tip" role="tooltip" hidden>${TITLE_MEANING[t]}</div>` : '') : '') + (sk.length ? `<div class="pl-skills">${sk.map(x => `<span>${x.label} <b>${'★'.repeat(x.stars)}</b></span>`).join('<i>|</i>')}</div>` : ''); })()}
       ${(() => { const eras = playerDecades(p).filter(x => x.era); return eras.length ? `<div class="pl-era">${icon('crown')} Face of an Era <span>| ${eras.map(x => x.decade).join(' & ')}</span></div>` : ''; })()}
       ${(() => { const h = hofStatus(p); return h.in ? `<div class="pl-era pl-hof">${icon('medal')} Hall of Fame <span>| ${h.cls ? `Class of ${h.cls}` : 'Inducted'}</span></div>`
         : h.active ? `<div class="pl-era pl-hof">${icon('medal')} Hall of Fame <span>| ${h.chance}%</span></div>` : ''; })()}
@@ -430,6 +431,16 @@ function playerHeroHtml(p) {
   </section>`;
 }
 // The name and the five stats each stay on one line: shrink the text until it fits
+// Tapping a title opens a small box with what it means; a tap anywhere else closes it
+function toggleTitleTip(btn, ev) {
+  if (ev) ev.stopPropagation();
+  const tip = btn.closest('.pl-top').querySelector('.pl-tip'); if (!tip) return;
+  const open = tip.hidden;
+  tip.hidden = !open; btn.setAttribute('aria-expanded', open);
+  if (open) { const top = btn.closest('.pl-top').getBoundingClientRect(), r = btn.getBoundingClientRect();
+    tip.style.top = (r.bottom - top.top + 8) + 'px'; tip.style.left = Math.max(0, Math.min(r.left - top.left, top.width - tip.offsetWidth)) + 'px'; }
+}
+document.addEventListener('click', () => document.querySelectorAll('.pl-tip:not([hidden])').forEach(t => { t.hidden = true; const b = t.closest('.pl-top').querySelector('.pl-title'); if (b) b.setAttribute('aria-expanded', 'false'); }));
 function fitStatRow(root) {
   // Team journey on one row: boxes shrink (30 px at most) so every team fits
   const stops = root.querySelector('.pl-stops');
@@ -442,7 +453,7 @@ function fitStatRow(root) {
       const r = document.createRange(); r.selectNodeContents(t); const pl = parseFloat(getComputedStyle(x).paddingLeft) || 0;
       return r.getBoundingClientRect().width > x.clientWidth - pl - 8; };
     for (let i = 0; i < 14 && spans.some(tooWide); i++) { size -= 0.5; sr.style.setProperty('--lbl', size + 'px'); } }
-  root.querySelectorAll('.pl-name, .pl-kicker').forEach(row => {
+  root.querySelectorAll('.pl-name, .pl-kicker, .pl-skills, .pl-style').forEach(row => {
     row.style.fontSize = '';
     let size = parseFloat(getComputedStyle(row).fontSize);
     for (let i = 0; i < 60 && row.scrollWidth > row.clientWidth + 1 && size > 9; i++) { size -= 0.5; row.style.fontSize = size + 'px'; }
