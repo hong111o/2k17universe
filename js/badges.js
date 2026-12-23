@@ -484,3 +484,18 @@ function renderStylesPage() {
         <b class="bd-name">${n}</b><span class="muted bd-group">${STYLE_DESC[n] || ''}</span><span class="bd-total">${h[0].length + h[1].length}</span><span class="bd-caret" aria-hidden="true">${open ? '▴' : '▾'}</span></div>
         ${open ? `<div class="bd-holders">${list(h[0], 'Main style')}${list(h[1], 'Second style')}${h[0].length + h[1].length ? '' : '<div class="muted">No one yet.</div>'}</div>` : ''}</div>`; }).join('')}</div>`;
 }
+
+// Pantheon: every title with its holder and the next four in line
+function renderPantheon() {
+  const el = document.getElementById('pantheonContent'); if (!el) return;
+  const held = titleHolders();
+  const nm = p => isActive(p) ? `<span class="st-active">${nameLink(p.Player)}</span>` : nameLink(p.Player);
+  const stats = (t, p) => `<span class="pt-stats">${TITLE_STATS[t](p).join('<i>|</i>')}</span>`;
+  const sc = v => `<span class="pt-score">${v.toFixed(1)}</span>`;
+  el.innerHTML = `<div class="st-key"><span class="st-active"><i></i>Active</span></div><div class="pt-list">${titleBoard().map(({ name, holder, score, contenders }) => `
+    <div class="pt-card">
+      <div class="pt-head"><span class="pt-pill">${icon('star')}${name}</span><span class="pt-mean">${TITLE_MEANING[name]}</span></div>
+      ${holder ? `<div class="pt-holder">${teamLogo(mainTeam(holder).team, 'pt-logo')}<div class="pt-who"><div class="pt-line"><b>${nm(holder)}</b>${sc(score)}</div>${stats(name, holder)}</div></div>` : ''}
+      <div class="pt-next">${contenders.map(({ p, score }, i) => `<div class="pt-row"><span class="pt-rank">${i + 2}</span><div class="pt-who"><div class="pt-line"><span class="pt-name">${nm(p)}${held[p.Player] ? `<span class="pt-other">${held[p.Player]}</span>` : ''}</span>${sc(score)}</div>${stats(name, p)}</div></div>`).join('')}</div>
+    </div>`).join('')}</div>`;
+}

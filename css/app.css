@@ -1762,3 +1762,27 @@ body.cg-open .bd-tip{z-index:700;}
 .pl-skills{display:flex;flex-wrap:nowrap;white-space:nowrap;overflow:hidden;gap:4px 8px;font-size:14px;color:rgba(255,255,255,.8);margin:-4px 0 12px;}
 .pl-skills b{color:#f5c451;letter-spacing:1px;font-weight:400;}
 .pl-skills i{font-style:normal;opacity:.5;}
+
+/* Pantheon */
+.pt-list{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));}
+.pt-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;}
+.pt-head{display:flex;align-items:center;gap:10px;white-space:nowrap;overflow:hidden;}
+.pt-pill{flex-shrink:0;display:inline-flex;align-items:center;gap:4px;padding:2px 9px 2px 7px;border:1px solid var(--champ);border-radius:999px;background:var(--champ-tint);color:var(--champ-ink);font-weight:700;font-size:11px;letter-spacing:.08em;text-transform:uppercase;}
+.pt-pill .ic{width:11px;height:11px;}
+.pt-mean{font-size:13px;color:var(--ink-3);overflow:hidden;text-overflow:ellipsis;}
+.pt-holder{display:flex;align-items:center;gap:12px;margin:12px 0 10px;}
+.pt-logo{width:40px;height:40px;flex-shrink:0;object-fit:contain;}
+.pt-who{flex:1;display:flex;flex-direction:column;min-width:0;}
+.pt-line{display:flex;align-items:baseline;justify-content:space-between;gap:10px;min-width:0;}
+.pt-holder b{font-family:var(--font-display);font-size:24px;line-height:1.1;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pt-score{flex-shrink:0;font-family:var(--font-display);font-weight:700;font-size:17px;color:var(--ink);font-variant-numeric:tabular-nums;}
+.pt-holder .pt-score{font-size:24px;color:var(--champ-ink);}
+.pt-stats{color:var(--ink-3);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;}
+.pt-holder .pt-stats{font-size:14px;color:var(--ink-2);}
+.pt-stats i{font-style:normal;opacity:.45;margin:0 6px;}
+.pt-next{border-top:1px solid var(--line);padding-top:4px;display:grid;}
+.pt-row{display:grid;grid-template-columns:18px minmax(0,1fr);align-items:start;gap:8px;padding:6px 0;font-size:14px;}
+.pt-rank{color:var(--ink-3);font-variant-numeric:tabular-nums;line-height:1.5;}
+.pt-name{display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;min-width:0;}
+.pt-name .player-link,.pt-name .name-plain{overflow:hidden;text-overflow:ellipsis;}
+.pt-other{flex-shrink:0;font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--champ-ink);border:1px solid var(--champ);border-radius:999px;padding:0 6px;line-height:15px;}

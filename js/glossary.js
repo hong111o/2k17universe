@@ -74,14 +74,17 @@ function renderGlossary() {
     glRow('Double-doubles, triple-doubles', 'From the Current Player sheet', ''),
     glRow('Stats / Award box', 'The last season the sheet was brought up to date', ''),
   ]);
-  if (t === 'other') body = [glCard('Titles', 'star', [
-    glRow('Titles', 'One holder each, all-time', 'Players with 500+ games | Half per-game numbers against his era, half career totals'),
-    glRow('The GOAT', 'Highest Legacy Score', ''), glRow('The Champion', 'Most championships', 'Finals MVPs break a tie'),
-    glRow('The Scorer', 'Points per game and per 36 | total points', ''), glRow('Point God', 'Assists per game and per turnover | total assists', ''),
-    glRow('Mr. Triple-Double', 'Triple-doubles per game | total triple-doubles', ''), glRow('The Sniper', '3P% | total threes made', ''),
-    glRow('King of the Glass', 'Rebounds per game and per 36 | total rebounds', ''), glRow('The Wall', 'Steals and blocks per 36 | total steals and blocks', ''),
-    glRow('The Machine', 'True shooting | total points', 'Volume scorers only'), glRow('One of a Kind', 'Most skills with three stars', ''),
-    glRow('Order', 'A player holds one title', 'Handed out from The GOAT down to One of a Kind'),
+  if (t === 'other') body = [glCard('Pantheon', 'star', [
+    glRow('Pantheon', 'All-time titles, one holder each', 'Players with 500+ games | A player holds one title: they are handed out from The GOAT down to One of a Kind'),
+    glRow('Score', 'His number ÷ the best number × 100', 'The best player scores 100'),
+    glRow('Stat titles', '(Quality + Quantity) ÷ 2', 'Quality: per-game numbers ÷ the average of every position in his era, as a share of the best | Quantity: career total as a share of the best'),
+    glRow('The GOAT', 'Legacy Score', ''), glRow('The Champion', 'Championships', 'Finals MVPs break a tie'),
+    glRow('Mr. MVP', 'MVPs', 'All-NBA 1st Teams break a tie'), glRow('The Scorer', 'Quality: PPG, points per 36 | Quantity: points', ''),
+    glRow('Mr. June', 'Finals MVPs', 'Championships break a tie'), glRow('Point God', 'Quality: APG, assists per turnover | Quantity: assists', ''),
+    glRow('Mr. Triple-Double', 'Quality: triple-doubles per game | Quantity: triple-doubles', ''), glRow('Mr. Double-Double', 'Quality: double-doubles per game | Quantity: double-doubles', ''),
+    glRow('The Sniper', 'Quality: 3P%, threes made per game | Quantity: threes made', '3P% needs 250+ threes made'),
+    glRow('King of the Glass', 'Quality: RPG, rebounds per 36 | Quantity: rebounds', ''), glRow('The Wall', 'Quality: steals and blocks per 36 | Quantity: steals + blocks', 'From 1973-74, when they were first recorded'),
+    glRow('The Machine', 'Quality: true shooting | Quantity: points', 'Only players whose PPG quality is 70+'), glRow('One of a Kind', 'Sum of his three-star skills', 'More three-star skills always ranks higher'),
   ]), glCard('Other', 'star', [
     glRow('GP/Season', 'Average games played per season', 'Career games ÷ seasons played, counted as 82-game seasons'),
     glRow('Glory Score', 'A decade\'s honors in one number', 'MVP 2 | All-NBA 1st Team 3 | 2nd Team 2 | 3rd Team 1'),

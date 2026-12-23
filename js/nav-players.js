@@ -4,7 +4,7 @@
 // =====================================================================
 // SECTION NAVIGATION
 // =====================================================================
-const SECTIONS = ['overview','players','top20','bypos','current','draft','compare','badges','styles','hof','player','legacy','settings','teams','team','awards','finals','eastwest','ring','season','statleaders','allnba','decades','records','leaders','glossary'];
+const SECTIONS = ['overview','players','top20','bypos','current','draft','compare','badges','styles','hof','player','legacy','settings','teams','team','awards','finals','eastwest','ring','season','statleaders','allnba','decades','records','leaders','glossary','pantheon'];
 function showSection(id) {
   queueBalance();
   if (id === 'history') id = 'season'; // League History and Season Hub are one page now
@@ -43,6 +43,7 @@ function showSection(id) {
   if (id === 'badges') renderBadges();
   if (id === 'styles') renderStylesPage();
   if (id === 'glossary') renderGlossary();
+  if (id === 'pantheon') renderPantheon();
   if (id === 'legacy') renderLegacy();
   if (id === 'hof') renderHof();
   if (id === 'settings') { renderSettings(); markDataProblemsSeen(); }
