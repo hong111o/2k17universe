@@ -10,7 +10,6 @@ they are still in the git history if ever needed.
 |---|---|---|
 | `v20.html` | v20: phone app, custom icon, locked table headers | player pages, compare v2, draft, legacy ranking, search, data check |
 | `v22.html` | v22: player pages, compare v2, draft, simple legacy formula, search, data check | points-system legacy formula |
-| `v56.3.html` | v56.3: active players' double-doubles and triple-doubles | Active players in the double-double and triple-double leaders |
 | `v56.4.html` | v56.4: active players in the double-double and triple-double leaders | Glossary page, player results always from the player's own record |
 | `v57.html` | v57: Glossary page, player results always from the player's own record | Role players' Finals on the timeline, games per season |
 | `v57.1.html` | v57.1: Role players' Finals on the timeline, games per season | GP/Season in the Career Stat Leaders |
@@ -20,6 +19,7 @@ they are still in the git history if ever needed.
 | `v58.2.html` | v58.2: Triple-Double Threat above All-Around Star, judged against every position, Finals checks in Data Check | Type minimums: Scoring Machine 20+ PPG, Pure Point 7+ APG, Glass Cleaner 9+ RPG, Sharpshooter 35%+ and Stretch Big 33%+ 3P% |
 | `v58.3.html` | v58.3: Type minimums: Scoring Machine 20+ PPG, Pure Point 7+ APG, Glass Cleaner 9+ RPG, Sharpshooter 35%+ and Stretch Big 33%+ 3P% | Titles: ten all-time titles, one holder each, tap for the meaning; skills on one line |
 | `v59.html` | v59: Titles next to the play type, tap for the meaning, skills on one line | Pantheon page: 13 all-time titles, top 5 with scores, formulas in the Glossary |
+| `v60.html` | v60: Pantheon page, 13 all-time titles with top 5 and scores | Career Stats: TOV, OREB, Turnovers, Off. Rebounds and Seasons added, shooting totals split into equal boxes |
 
 Numbering: from v53.3 on, a big release (new page, new feature, page rebuilt) gets the next whole number and a small one adds a decimal.
 v119 was renamed v53.2: v20 plus the 33 big releases since, and two small ones. Older backups keep their old names.

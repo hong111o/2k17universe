@@ -312,11 +312,12 @@ function renderPlayerPage() {
     const upTo = avgOnly ? (DB.currentUpdated || {}).stats : null, stale = upTo && DB.latestSeason && upTo < DB.latestSeason;
     C.stats = (`<div class="chart-card"><div class="card-head"><div class="chart-title">${icon('list')} Career Stats</div>${stale ? `<span class="muted">To ${seasonLabel(upTo)}</span>` : ''}</div>
       <div class="modal-section-title" style="border:0;margin:0 0 6px;padding:0;font-size:13px;color:var(--ink-3)">Per game</div>
-      <div class="stat-grid">${[['PPG',avg('PTS')],['RPG',avg('REB')],['APG',avg('AST')],['SPG',avg('STL')],['BPG',avg('BLK')],['MPG',avg('MIN')],['FG%',pctFmt(p['FG%'])],['3P%',pctFmt(p['3P%'])],['FT%',pctFmt(p['FT%'])],['TOV',avg('TO')],['GP/Season',gpSeason(p)]].map(([l,v])=>{ const k = { PPG: 'PTS', RPG: 'REB', APG: 'AST', SPG: 'STL', BPG: 'BLK', MPG: 'MIN' }[l], pk = { 'FG%': 'FG%', '3P%': '3P%', 'FT%': 'FT%' }[l];
-        const rk = l === 'GP/Season' ? careerRank(p, 'gpSeason', x => gpSeasonNum(x)) : k ? careerRank(p, 'pg' + k, x => perGame(x, k)) : pk ? careerRank(p, pk, x => { const v = getNum(x[pk]); return v === -Infinity ? null : v; }) : null;
+      <div class="stat-grid">${[['PPG',avg('PTS')],['RPG',avg('REB')],['APG',avg('AST')],['SPG',avg('STL')],['BPG',avg('BLK')],['TOV',avg('TO')],['OREB',orebFmt(p)],['MPG',avg('MIN')],['GP/Season',gpSeason(p)],['FG%',pctFmt(p['FG%'])],['3P%',pctFmt(p['3P%'])],['FT%',pctFmt(p['FT%'])]].map(([l,v])=>{ const k = { PPG: 'PTS', RPG: 'REB', APG: 'AST', SPG: 'STL', BPG: 'BLK', MPG: 'MIN' }[l], pk = { 'FG%': 'FG%', '3P%': '3P%', 'FT%': 'FT%' }[l];
+        const rk = l === 'GP/Season' ? careerRank(p, 'gpSeason', x => gpSeasonNum(x)) : l === 'OREB' ? careerRank(p, 'pgOREB', orebNum) : k ? careerRank(p, 'pg' + k, x => perGame(x, k)) : pk ? careerRank(p, pk, x => { const v = getNum(x[pk]); return v === -Infinity ? null : v; }) : null;
         return `<div class="stat-box avg-box"><div class="sv">${v}</div><div class="sl">${l}</div>${rankTag(rk)}</div>`; }).join('')}</div>
 ${avgOnly && getNum(p.PTS) === -Infinity ? '</div>' : `      <div class="modal-section-title" style="border:0;margin:16px 0 6px;padding:0;font-size:13px;color:var(--ink-3)">Totals</div>
-      <div class="stat-grid">${[['Points',numFmt(p.PTS),'PTS'],['Rebounds',numFmt(p.REB),'REB'],['Assists',numFmt(p.AST),'AST'],['Steals',numFmt(p.STL),'STL'],['Blocks',numFmt(p.BLK),'BLK'],['Minutes',numFmt(p.MIN),'MIN'],['Games',numFmt(p.GP),'GP'],['Double-Dbl',numFmt(p.DD2),'DD2'],['Triple-Dbl',numFmt(p.TD3),'TD3'],['FGM / FGA',`${numFmt(p.FGM)} / ${numFmt(p.FGA)}`,'FGM'],['3PM / 3PA',`${numFmt(p['3PM'])} / ${numFmt(p['3PA'])}`,'3PM'],['FTM / FTA',`${numFmt(p.FTM)} / ${numFmt(p.FTA)}`,'FTM']]
+      <div class="stat-grid">${[['Points',numFmt(p.PTS),'PTS'],['Rebounds',numFmt(p.REB),'REB'],['Assists',numFmt(p.AST),'AST'],['Steals',numFmt(p.STL),'STL'],['Blocks',numFmt(p.BLK),'BLK'],['Turnovers',numFmt(p.TO),'TO'],['Off. Rebounds',orebTotal(p),'OREB'],['Double-Dbl',numFmt(p.DD2),'DD2'],['Triple-Dbl',numFmt(p.TD3),'TD3'],['Minutes',numFmt(p.MIN),'MIN'],['Games',numFmt(p.GP),'GP'],['Seasons',numFmt(seasonsPlayed(p)),'Seasons'],
+        ['FGM',numFmt(p.FGM),'FGM'],['3PM',numFmt(p['3PM']),'3PM'],['FTM',numFmt(p.FTM),'FTM'],['FGA',numFmt(p.FGA),'FGA'],['3PA',numFmt(p['3PA']),'3PA'],['FTA',numFmt(p.FTA),'FTA']]
         // An older workbook without DD2/TD3 for active players
         .map(([l, v, k]) => avgOnly && (k === 'DD2' || k === 'TD3') && getNum(p[k]) === -Infinity ? [l, 'TBC', k] : [l, v, k]).map(([l,v,k])=>{
         const r = ranks.find(x => x.key === k);
@@ -393,7 +394,7 @@ function playerHeroHtml(p) {
   const statRowHtml = statRow !== null ? statRow : (() => {
     const shown = new Set(awards.map(([, l]) => l.replace(/s$/, '')));
     const statTitles = DB.statLeaders.filter(r => ['Pts', 'Reb', 'Ast', 'Stl', 'Blk'].some(k => r[k + 'Leader'] && resolvePlayer(r[k + 'Leader'], r.Season) === p)).length;
-    const sp = careerSpan(p.Season), seasons = Number(p.Exp) || (sp ? Math.max(1, (DB.latestSeason || sp[0]) - sp[0] + 1) : 0);
+    const seasons = seasonsPlayed(p);
     return [['Seasons', seasons], ['Teams', new Set(playerTeams(p)).size], ['Finals', n('Finals App')], ['Stat titles', statTitles], ['1st Team', n('1st Team')],
       ['All-D', n('1st D Team') + n('2nd D Team')], ['Badges', playerBadges(p).length]]
       .filter(([l, v]) => v > 0 && !shown.has(l)).slice(0, 5).map(([l, v]) => `<span><b>${v}</b> ${v === 1 && /s$/.test(l) && l !== 'Finals' && l !== 'Badges' ? l.slice(0, -1) : v === 1 && l === 'Badges' ? 'Badge' : l}</span>`).join('');

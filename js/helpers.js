@@ -407,3 +407,11 @@ let balanceTimer = 0;
 function queueBalance() { cancelAnimationFrame(balanceTimer); balanceTimer = requestAnimationFrame(() => requestAnimationFrame(() => balanceCards())); }
 addEventListener('resize', queueBalance);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(queueBalance);
+
+// Seasons played: the workbook's Exp, else counted from the first season
+const seasonsPlayed = p => { const sp = careerSpan(p.Season); return Number(p.Exp) || (sp ? Math.max(1, (DB.latestSeason || sp[0]) - sp[0] + 1) : 0); };
+// Offensive rebounds per game (the workbook has the average only)
+const orebNum = p => { const v = getNum(p['Avg OREB']); return v === -Infinity || isNaN(v) ? null : v; };
+const orebFmt = p => { const v = orebNum(p); return v === null ? '—' : v.toFixed(1); };
+// Career offensive rebounds: the average times games
+const orebTotal = p => { const v = orebNum(p), g = getNum(p.GP); return v === null || !(g > 0) ? '-' : numFmt(Math.round(v * g)); };
