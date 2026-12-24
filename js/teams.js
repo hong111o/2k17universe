@@ -225,7 +225,7 @@ function renderTeamPage() {
   if (startedHere.length) {
     const row = (p, i, attr = '') => {
       const span = careerSpan(p.Season), teams = [...new Set(playerTeams(p))];
-      const stay = teams.length === 1 ? 'One-team career' : `Then ${teams.slice(1).map(x => teamLink(x)).join(', ')}`;
+      const stay = teams.length === 1 ? 'One-team career' : `Then ${teamLink(teams[1])}`;
       return `<div class="rb-row"${attr}><span class="rb-rank">${posBadge(p.Position)}</span><span class="rb-main">${nameLink(p.Player)}${isActive(p) ? ' <span class="muted">active</span>' : ''}</span>
         <span class="rb-val rb-val-sm">${span ? seasonLabel(span[0]) : ''}</span><span class="rb-sub">${stay}</span></div>`;
     };
@@ -386,13 +386,14 @@ function teamEras(team) {
 // Players tab: Decade Team players who played here, newest decade first
 function teamDecadesHtml(team) {
   const rows = [...(DB.decades || [])].sort((a, b) => decadeStart(b) - decadeStart(a)).map(d => {
-    const here = list => (list || []).map(n => resolvePlayer(n)).filter(p => p && playerTeams(p).includes(team));
+    // Only players who could have been here during that decade (seasons starting in it)
+    const ds = decadeStart(d), here = list => (list || []).map(n => resolvePlayer(n)).filter(p => p && playerTeams(p).includes(team) && (ds === null || playedHereIn(p, team, ds + 1, ds + 10)));
     return { d, st: here(d.starter), be: here(d.subs) };
   }).filter(r => r.st.length || r.be.length);
   if (!rows.length) return '';
   const total = rows.reduce((a, r) => a + r.st.length + r.be.length, 0), starters = rows.reduce((a, r) => a + r.st.length, 0);
   return `<div class="chart-card rb-card"><div class="chart-title">${icon('star')} All-Decade Players <span class="muted">${total}</span></div>
-    <p class="muted fx-note" style="margin-top:-4px">${starters} in a decade's starting five | players who played here at any point of their career</p>
+    <p class="muted fx-note" style="margin-top:-4px">${starters} in a decade's starting five</p>
     ${rows.map(r => `<div class="rb-row"><span class="rb-rank"></span><span class="rb-main">${decadeStart(r.d)}s${eraName(r.d) ? ` <span class="muted">| ${eraName(r.d)} Era</span>` : ''}</span><span class="rb-val">${r.st.length + r.be.length}</span>
       <span class="rb-sub">${[...r.st.map(p => `<b>${nameLink(p.Player)}</b>`), ...r.be.map(p => nameLink(p.Player))].join(', ')}</span></div>`).join('')}
     <div class="muted" style="font-size:12px;margin-top:6px">Bold = starting five</div></div>`;

@@ -458,6 +458,38 @@ function playerTeams(p) {
   for (let i = 1; i <= 11; i++) { const v = p[i === 1 ? 'Team' : 'Team' + i]; if (v) out.push(fullTeamName(v)); }
   return out;
 }
+// Seasons he could have spent with each team (end years). Retired-number years are exact.
+// Otherwise the row's team order is used with the seasons the workbook pins to a team (award logos,
+// stat titles, Finals, an active player's current team, the first span of retired years):
+// a pin on a later team ends the teams before it, a pin on an earlier team starts the ones after.
+// When the pins disagree with the row's order, the order is not trusted and the whole career counts.
+function teamWindows(p) {
+  p = ownRecord(p);
+  return cached('teamWindows|' + p.Player, () => {
+    const teams = playerTeams(p), span = careerSpan(p.Season); if (!span || !teams.length) return [];
+    const end = Math.min(span[1], DB.latestSeason || span[1]), pins = [], exact = {};
+    const pin = (y, t) => { y = Number(y); if (y >= span[0] && y <= end && teams.includes(t)) pins.push([y, t]); };
+    const me = (raw, yr) => raw && raw !== '-' && resolvePlayer(String(raw).replace(/\s*\(\d+\)\s*$/, '').trim(), yr) === p;
+    (DB.retiredList || []).forEach(r => { if (!r.years || r.type !== 'Player' || resolveRetired(r) !== p) return;
+      const t = teamByCode(r.code)?.Team; if (!teams.includes(t)) return;
+      const rs = String(r.years).split(/\s*,\s*/).map(part => part.match(/(\d{4})\D+(\d{4})/)).filter(Boolean).map(m => [Number(m[1]) + 1, Number(m[2])]);
+      if (!rs.length) return; exact[t] = rs; pin(rs[0][0], t); pin(rs[0][1], t); });
+    (DB.history || []).forEach(h => ['MVP', 'FMVP', 'DPOY', 'ROTY'].forEach(k => { if (h[k + 'Team'] && me(h[k], h.Season)) pin(h.Season, h[k + 'Team']); }));
+    (DB.statLeaders || []).forEach(r => ['Pts', 'Reb', 'Ast', 'Stl', 'Blk', 'Min'].forEach(k => { if (r[k + 'Team'] && me(r[k + 'Leader'], r.Season)) pin(r.Season, fullTeamName(r[k + 'Team'])); }));
+    const fy = finalsYears(p); fy.won.forEach(y => pin(y, finalsTeams(y).champ)); fy.lost.forEach(y => pin(y, finalsTeams(y).ru));
+    if (DB.currentPlayers.some(c => ownRecord(c) === p)) pin(end, teams[teams.length - 1]);
+    const idx = t => teams.map((x, k) => x === t ? k : -1).filter(k => k >= 0);
+    const ordered = !pins.some(([y1, t1]) => pins.some(([y2, t2]) => { const a = idx(t1), b2 = idx(t2); return a.length === 1 && b2.length === 1 && a[0] < b2[0] && y2 < y1; }));
+    return teams.map((t, i) => {
+      if (exact[t]) return { team: t, ranges: exact[t] };
+      let lo = span[0], hi = end;
+      if (ordered) pins.forEach(([y, pt]) => { const ks = idx(pt); if (Math.max(...ks) < i) lo = Math.max(lo, y); if (Math.min(...ks) > i) hi = Math.min(hi, y); });
+      return { team: t, ranges: [lo <= hi ? [lo, hi] : [span[0], end]] };
+    });
+  });
+}
+// Could he have played for this team in these seasons (end years, inclusive)?
+const playedHereIn = (p, team, from, to) => teamWindows(p).some(w => w.team === team && w.ranges.some(([lo, hi]) => lo <= to && hi >= from));
 function retiredFor(p) {
   return retiredNums(p).map(r => { const [num, ...rest] = String(r).trim().split(/\s+/); return { num, team: fullTeamName(rest.join(' ')) }; }).filter(r => r.team);
 }
@@ -615,7 +647,7 @@ function honorsHereText(l) {
 function legendsHtml(team) {
   const list = franchiseLegends(team);
   if (!list.length) return '';
-  const row = (l, i) => `<div class="rb-row"><span class="rb-rank">${i + 1}</span><span class="rb-main">${nameLink(l.p.Player)} ${posBadge(l.p.Position)}
+  const row = (l, i) => `<div class="rb-row"><span class="rb-rank">${i + 1}</span><span class="rb-main">${nameLink(l.p.Player)}
       <span class="journey-tags">${l.ret.map(r => `<em class="tag-ret">#${r.num} retired</em>`).join('')}${l.titles ? `<em class="tag-gold">${icon('trophy')} ${l.titles} here</em>` : ''}${l.oneTeam ? '<em class="tag-plain">One-team career</em>' : ''}${isActive(l.p) ? '<em class="tag-plain">Active</em>' : ''}</span></span>
       <span class="rb-val" title="Points with this team">${Math.round(l.here * 10) / 10}</span><span class="rb-sub">Here: ${honorsHereText(l)}</span></div>`;
   return `<div class="modal-section"><div class="modal-section-title">${icon('star')} Franchise Legends</div>
