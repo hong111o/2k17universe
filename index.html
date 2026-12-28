@@ -418,40 +418,12 @@
 </div>
 <div id="sec-compare" class="section">
   <div class="section-title">Compare</div>
-  <div class="section-sub" id="cmpSub">Pick two or three players to compare side by side</div>
+  <div class="section-sub" id="cmpSub">Pick two or three players</div>
   <div class="seg cmp-kind"><button class="active" data-kind="players" onclick="setCmpKind('players')">Players</button><button data-kind="teams" onclick="setCmpKind('teams')">Teams</button></div>
   <div id="cmpPlayersUI">
-  <div class="cmp-pickers">
-    <div>
-      <div class="cmp-picker-label"><i class="cmp-swatch" style="background:var(--p1)"></i>Player 1</div>
-      <div style="display:flex;gap:8px;align-items:center;">
-        <div class="search-wrap" style="min-width:220px;"><span class="icon"><svg class="ic"><use href="#i-search"/></svg></span><input type="text" id="cmpSearch1" placeholder="Search player..." oninput="cmpSuggest(1)" autocomplete="off"></div>
-        <div id="cmpSelected1" class="cmp-selected"></div>
-      </div>
-      <div id="cmpDropdown1" style="position:relative;"></div>
-    </div>
-    <div>
-      <div class="cmp-picker-label"><i class="cmp-swatch" style="background:var(--p2)"></i>Player 2</div>
-      <div style="display:flex;gap:8px;align-items:center;">
-        <div class="search-wrap" style="min-width:220px;"><span class="icon"><svg class="ic"><use href="#i-search"/></svg></span><input type="text" id="cmpSearch2" placeholder="Search player..." oninput="cmpSuggest(2)" autocomplete="off"></div>
-        <div id="cmpSelected2" class="cmp-selected"></div>
-      </div>
-      <div id="cmpDropdown2" style="position:relative;"></div>
-    </div>
-    <div>
-      <div class="cmp-picker-label"><i class="cmp-swatch" style="background:var(--p3)"></i>Player 3 (optional)</div>
-      <div style="display:flex;gap:8px;align-items:center;">
-        <div class="search-wrap" style="min-width:220px;"><span class="icon"><svg class="ic"><use href="#i-search"/></svg></span><input type="text" id="cmpSearch3" placeholder="Search player..." oninput="cmpSuggest(3)" autocomplete="off"></div>
-        <div id="cmpSelected3" class="cmp-selected"></div>
-      </div>
-      <div id="cmpDropdown3" style="position:relative;"></div>
-    </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <button class="btn-primary" onclick="renderCompare()">Compare</button>
-      <button id="cmpModeBtn" onclick="toggleCmpMode()" class="icon-btn" title="Switch between per game, totals and per 36 minutes">PER GAME</button>
-      <button onclick="clearCompare()" class="icon-btn">Clear</button>
-    </div>
-  </div>
+  <div class="cmp-pick" id="cmpPick"></div>
+  <div class="cmp-controls"><div class="seg" id="cmpModeSeg"><button data-mode="avg" class="active" onclick="setCmpMode('avg')">Per game</button><button data-mode="total" onclick="setCmpMode('total')">Totals</button><button data-mode="per36" onclick="setCmpMode('per36')">Per 36</button></div>
+    <button type="button" class="cmp-era-btn" id="cmpEraBtn" aria-pressed="false" onclick="toggleCmpEra()">Era-adjusted</button></div>
   <div id="cmpResult"></div>
   </div>
   <div id="cmpTeamsUI" hidden>

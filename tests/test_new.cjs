@@ -14,7 +14,7 @@ const { chromium, devices } = require(process.argv[2] + '/node_modules/playwrigh
   await p.evaluate(() => compareWith('Michael Jordan', 'LeBron James')); await p.evaluate(() => cmpSelect(3, 'Kobe Bryant')); await p.evaluate(() => renderCompare());
   r.board = (await p.locator('.cmp-heads').innerText()).replace(/\s+/g, ' ');
   await shot('compare', true);
-  await p.click('#cmpModeBtn'); await p.click('#cmpModeBtn');
+  await p.click('#cmpModeSeg button[data-mode="per36"]'); await p.click('#cmpEraBtn');
   r.per36 = (await p.locator('.cmp-table tbody tr').nth(1).innerText()).replace(/\s+/g, ' ');
   // Draft
   await p.evaluate(() => showSection('draft'));

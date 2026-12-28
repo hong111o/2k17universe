@@ -44,6 +44,7 @@ function showSection(id) {
   if (id === 'styles') renderStylesPage();
   if (id === 'glossary') renderGlossary();
   if (id === 'pantheon') renderPantheon();
+  if (id === 'compare') { renderCmpPick(); renderCompare(); }
   if (id === 'legacy') renderLegacy();
   if (id === 'hof') renderHof();
   if (id === 'settings') { renderSettings(); markDataProblemsSeen(); }

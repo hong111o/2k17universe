@@ -33,7 +33,7 @@ const { chromium } = require(process.argv[2] + '/node_modules/playwright');
   r.detNote = await txt('#modalContent .title-note');
   // compare uses per-game columns too
   r.cmp = await p.evaluate(() => { closeModal(); showSection('compare'); cmpSelect(1,'Jerry West'); cmpSelect(2,'Michael Jordan'); renderCompare();
-    return [...document.querySelectorAll('#cmpResult tr')].find(tr => tr.children[0]?.textContent === 'Steals per game')?.innerText.replace(/\s+/g,' '); });
+    return [...document.querySelectorAll('#cmpResult tr')].find(tr => tr.children[0]?.textContent === 'SPG')?.innerText.replace(/\s+/g,' '); });
   r.errors = errs;
   console.log(JSON.stringify(r, null, 1));
   await b.close();

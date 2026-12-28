@@ -22,7 +22,7 @@ function fingerprintHtml(players, colors, opts) {
         <span class="fp-track"><i class="fp-tick" style="left:0"></i><i class="fp-tick" style="left:50%"></i><i class="fp-tick" style="left:100%"></i>
           <i class="fp-span" style="left:${lo}%;width:${hi - lo}%"></i>${[...r.pts].sort((a, b) => a.i - b.i).map(x => `<i class="fp-dot" style="left:${x.pct}%;background:${colors[x.i]}"></i>`).join('')}</span></div>`;
     }).join('')}
-    <p class="muted fx-note">Percentile among all retired players with career stats (100 = best). Tap or hover a row for the values.</p></div>`;
+    ${opts.noNote ? '' : '<p class="muted fx-note">Percentile among all retired players with career stats (100 = best). Tap or hover a row for the values.</p>'}</div>`;
 }
 
 // Franchise stat tiles: value, league rank and a bar for where that rank sits
