@@ -627,16 +627,22 @@ function compareMetrics() {
     { label: 'Titles', get: award('Champions'), fmt: v => v, awards: true },
     { label: 'MVP', get: award('MVP'), fmt: v => v, awards: true },
     { label: 'Finals MVP', get: award('FMVP'), fmt: v => v, awards: true },
-    { label: 'Finals', get: award('Finals App'), fmt: v => v, awards: true },
+    { label: 'Finals App.', get: award('Finals App'), fmt: v => v, awards: true },
     { label: 'All-NBA', get: award('All NBA Team'), fmt: v => v, awards: true },
     { label: 'All-NBA 1st', get: award('1st Team'), fmt: v => v, awards: true },
     { label: 'All-Star', get: award('All Stars'), fmt: v => v, awards: true },
     { label: 'DPOY', get: award('DPOY'), fmt: v => v, awards: true },
     { label: 'All-Defensive', get: p => award('1st D Team')(p) + award('2nd D Team')(p), fmt: v => v, awards: true },
-    { label: 'Legacy Score', get: p => legacy(p).total, fmt: int, awards: true },
     { label: 'Badges', get: p => playerBadges(p).length, fmt: v => v, awards: true },
     { label: 'Gold+ badges', get: p => playerBadges(p).filter(x => x.lv === 3 || x.lv === 4).length, fmt: v => v, awards: true },
     { label: 'Grand badges', get: p => playerBadges(p).filter(x => x.lv === 5).length, fmt: v => v, awards: true },
+    // Every part of the Legacy Score, in points (shown, not counted in categories led: Honors already counts them)
+    { header: 'Legacy Score', awards: true },
+    { label: 'Total', get: p => legacy(p).total, fmt: int, awards: true, noScore: true },
+    // Parts grouped: season awards | Finals | team selections | All-Star | stat titles | production
+    ...[[['mvp', 'dpoy', 'other'], 'Season awards'], [['fmvp', 'titles', 'finals'], 'Finals'], [['teams'], 'NBA Teams'], [['allStar'], 'All-Star'],
+      [['statTitles'], 'Stat titles'], [['production'], 'Production']]
+      .map(([ks, l]) => ({ label: l, get: p => ks.reduce((t, k) => t + (legacy(p).parts[k] || 0), 0), fmt: int, awards: true, noScore: true })),
     { header: 'Eras', awards: true },
     { label: 'All-Decade', get: p => playerDecades(p).length, fmt: v => v, awards: true },
     { label: 'Decade starter', get: p => playerDecades(p).filter(x => x.role === 'starter').length, fmt: v => v, awards: true },
@@ -796,7 +802,7 @@ function renderCompare() {
     const vals = players.map(p => { const v = m.get(p); return v === null || v === undefined || isNaN(v) ? null : Number(v); });
     const valid = vals.filter(v => v !== null), best = valid.length ? (m.low ? Math.min(...valid) : Math.max(...valid)) : null;
     const leaders = vals.map(v => v !== null && v === best && valid.filter(x => x === best).length === 1 && valid.length > 1);
-    leaders.forEach((l, i) => { if (l) wins[i]++; });
+    if (!m.noScore) leaders.forEach((l, i) => { if (l) wins[i]++; });
     return `<tr><td>${m.label}</td>${players.map((p, i) => {
       if (vals[i] === null) return '<td class="muted">—</td>';
       let pc = percentile({ get: m.get }, p, pool); if (pc !== null && m.low) pc = 100 - pc;
