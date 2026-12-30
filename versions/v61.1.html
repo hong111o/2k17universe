@@ -1393,6 +1393,15 @@ button.bd-chip:focus-visible{outline:2px solid var(--link);outline-offset:2px;}
   .hof-nav{display:grid;grid-template-columns:auto 1fr auto;} .hof-nav select{min-width:0;}
   .hof-grid{grid-template-columns:1fr 1fr;gap:8px;} .hof-plaque{min-height:118px;padding:10px 11px;} .hp-name{font-size:16px;} .hp-logo .tlogo{width:88px;height:88px;}}
 .pl-hof{margin-top:2px;}
+.pl-top{position:relative;}
+.pl-style{display:flex;align-items:center;gap:10px;}
+.pl-type{min-width:0;overflow:hidden;text-overflow:ellipsis;}
+.pl-style .pl-type{flex-shrink:0;}
+.pl-title{flex-shrink:0;display:inline-flex;align-items:center;gap:4px;padding:2px 9px 2px 7px;border:1px solid #ffe08a;border-radius:999px;background:rgba(255,224,138,.1);color:#ffe08a;font:inherit;font-weight:700;font-size:11px;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.pl-title[aria-expanded="true"]{background:rgba(255,224,138,.25);}
+.pl-title .ic{width:11px;height:11px;}
+.pl-tip{position:absolute;z-index:5;max-width:280px;padding:8px 12px;border-radius:10px;background:#fff;color:#14213d;font-size:14px;font-weight:600;line-height:1.3;box-shadow:0 6px 20px rgba(0,0,0,.3);white-space:nowrap;}
+.pl-tip[hidden]{display:none;}
 @media (max-width:640px){.hof-top{grid-template-columns:1fr;} .hof-tools{justify-content:stretch;} .hof-tools .search-wrap{flex:1 1 100%;}
   .hof-grid{grid-template-columns:1fr 1fr;gap:8px;} .hof-plaque{min-height:112px;padding:10px 11px;} .hp-name{font-size:16px;} .hp-logo .tlogo{width:84px;height:84px;}}
 .hof-tabs{border:1px solid rgba(255,255,255,.35);} .hof-tabs button{background:transparent;color:#fff;font-size:14px;padding:8px 16px;} .hof-tabs button.active{background:#fff;color:#2b2006;}
@@ -1772,6 +1781,69 @@ body.cg-open .bd-tip{z-index:700;}
 .gl-pts{margin:4px 0 2px;}
 .gl-pt{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--ink-2);padding:2px 0;}
 .gl-pt b{color:var(--ink);font-variant-numeric:tabular-nums;}
+.pl-skills{display:flex;flex-wrap:nowrap;white-space:nowrap;overflow:hidden;gap:4px 8px;font-size:14px;color:rgba(255,255,255,.8);margin:-4px 0 12px;}
+.pl-skills b{color:#f5c451;letter-spacing:1px;font-weight:400;}
+.pl-skills i{font-style:normal;opacity:.5;}
+
+/* Pantheon */
+.pt-list{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));}
+.pt-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;}
+.pt-head{display:flex;align-items:center;gap:10px;white-space:nowrap;overflow:hidden;}
+.pt-pill{flex-shrink:0;display:inline-flex;align-items:center;gap:4px;padding:2px 9px 2px 7px;border:1px solid var(--champ);border-radius:999px;background:var(--champ-tint);color:var(--champ-ink);font-weight:700;font-size:11px;letter-spacing:.08em;text-transform:uppercase;}
+.pt-pill .ic{width:11px;height:11px;}
+.pt-mean{font-size:13px;color:var(--ink-3);overflow:hidden;text-overflow:ellipsis;}
+.pt-holder{display:flex;align-items:center;gap:12px;margin:12px 0 10px;}
+.pt-logo{width:40px;height:40px;flex-shrink:0;object-fit:contain;}
+.pt-who{flex:1;display:flex;flex-direction:column;min-width:0;}
+.pt-line{display:flex;align-items:baseline;justify-content:space-between;gap:10px;min-width:0;}
+.pt-holder b{font-family:var(--font-display);font-size:24px;line-height:1.1;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pt-score{flex-shrink:0;font-family:var(--font-display);font-weight:700;font-size:17px;color:var(--ink);font-variant-numeric:tabular-nums;}
+.pt-holder .pt-score{font-size:24px;color:var(--champ-ink);}
+.pt-stats{color:var(--ink-3);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;}
+.pt-holder .pt-stats{font-size:14px;color:var(--ink-2);}
+.pt-stats i{font-style:normal;opacity:.45;margin:0 6px;}
+.pt-next{border-top:1px solid var(--line);padding-top:4px;display:grid;}
+.pt-row{display:grid;grid-template-columns:18px minmax(0,1fr);align-items:start;gap:8px;padding:6px 0;font-size:14px;}
+.pt-rank{color:var(--ink-3);font-variant-numeric:tabular-nums;line-height:1.5;}
+.pt-name{display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;min-width:0;}
+.pt-name .player-link,.pt-name .name-plain{overflow:hidden;text-overflow:ellipsis;}
+.pt-other{flex-shrink:0;font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--champ-ink);border:1px solid var(--champ);border-radius:999px;padding:0 6px;line-height:15px;}
+/* Compare: chips picker, mode tabs, header extras, head-to-head */
+.ch-short{display:none;}
+.cmp-pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;}
+.cmp-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 4px 4px 10px;border:1px solid var(--line-strong);border-radius:999px;background:var(--surface);font-weight:700;font-size:14px;white-space:nowrap;}
+.cmp-chip>i{width:9px;height:9px;border-radius:50%;background:var(--sw);flex-shrink:0;}
+.cmp-chip button{border:none;background:var(--surface-2);color:var(--ink-2);width:22px;height:22px;border-radius:50%;font-size:15px;line-height:1;cursor:pointer;padding:0;}
+.cmp-add{position:relative;flex:1 1 180px;min-width:180px;}
+.cmp-add .search-wrap{width:100%;}
+.cmp-add .cmp-dropdown{width:100%;}
+.cmp-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;}
+.cmp-controls .seg button{font-size:13px;padding:6px 14px;}
+.cmp-era-btn{border:1px solid var(--line-strong);background:var(--surface);color:var(--ink-2);border-radius:999px;font:inherit;font-size:13px;font-weight:600;padding:6px 14px;cursor:pointer;white-space:nowrap;}
+.cmp-era-btn.on{background:var(--champ-tint);border-color:var(--champ);color:var(--champ-ink);}
+.ch-style{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-height:20px;margin:-2px 0 6px;position:relative;}
+.ch-type{flex:1 1 100%;white-space:nowrap;font-size:14px;font-weight:600;color:rgba(255,255,255,.92);overflow:hidden;min-width:0;}
+.ch-type.ch-wrap{white-space:normal;line-height:1.2;}
+.ch-title{flex-shrink:0;display:inline-flex;align-items:center;gap:3px;padding:1px 7px 1px 5px;border:1px solid #ffe08a;border-radius:999px;background:rgba(255,224,138,.1);color:#ffe08a;font-weight:700;font-size:10px;letter-spacing:.06em;text-transform:uppercase;}
+.ch-title .ic{width:10px;height:10px;}
+.cmp-h2h{margin:12px 0;}
+.h2h-score{display:flex;align-items:baseline;gap:12px;margin:2px 0 8px;font-weight:600;color:var(--ink-2);}
+.h2h-score span{display:inline-flex;align-items:baseline;gap:6px;}
+.h2h-score b{font-family:var(--font-display);font-size:26px;color:var(--sw);}
+.h2h-score i{font-style:normal;opacity:.4;}
+.cmp-table td:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+@media (max-width:640px){.cmp-table td:first-child{white-space:nowrap;}}
+@media (max-width:640px){
+  .cmp-h3 .cmp-hero{padding:10px 10px 0;}
+  .cmp-h3 .ch-kicker{font-size:11px;white-space:nowrap;} .cmp-h3 .ch-kicker i{margin:0 3px;} .cmp-h3 .ch-lr{display:none;}
+  .cmp-h3 .ch-name{font-size:18px;}
+  .cmp-h3 .ch-type{font-size:12px;}
+  .cmp-h3 .ch-title{font-size:9px;padding:1px 5px 1px 4px;}
+  .cmp-h3 .ch-era{font-size:11px;white-space:nowrap;overflow:hidden;} .cmp-h3 .ch-long{display:none;} .cmp-h3 .ch-short{display:inline;}
+  .cmp-h3 .ch-chips{font-size:11px;gap:2px 8px;} .cmp-h3 .ch-chips b{font-size:13px;}
+  .cmp-h3 .ch-score{margin:auto -10px 0;padding:6px 10px;font-size:11px;white-space:nowrap;} .cmp-h3 .ch-score b{font-size:20px;}
+}
+.ch-name{white-space:nowrap;overflow:hidden;}
 </style>
 </head>
 <body>
@@ -1872,6 +1944,7 @@ body.cg-open .bd-tip{z-index:700;}
     <button data-sec="records" data-group="records" onclick="showSection('records')">Record Book</button>
     <button data-sec="leaders" data-group="records" onclick="showSection('leaders')">All-Time Leaders</button>
     <button data-sec="legacy" data-group="records" onclick="showSection('legacy')">Legacy Ranking</button>
+    <button data-sec="pantheon" data-group="records" onclick="showSection('pantheon')">Pantheon</button>
     <button data-sec="glossary" data-group="records" onclick="showSection('glossary')">Glossary</button>
     <button data-sec="settings" data-group="settings" class="nav-ghost" tabindex="-1" aria-hidden="true">Settings</button>
   </nav>
@@ -1984,7 +2057,7 @@ body.cg-open .bd-tip{z-index:700;}
   <div class="toolbar">
     <div class="search-wrap"><span class="icon"><svg class="ic"><use href="#i-search"/></svg></span><input type="text" id="playerSearch" placeholder="Search players..." oninput="filterPlayers()"></div>
     <select id="playerPosFilter" onchange="filterPlayers()"><option value="">All Positions</option><option>PG</option><option>SG</option><option>SF</option><option>PF</option><option>C</option></select>
-    <select id="playerStyleFilter" onchange="filterPlayers()" aria-label="Play style"><option value="">Any style</option><optgroup label="Guards"><option>Scoring Guard</option><option>Pass-First Guard</option><option>Combo Guard</option><option>Long-Range Guard</option><option>Defensive Guard</option></optgroup><optgroup label="Wings"><option>Scoring Wing</option><option>Long-Range Wing</option><option>Slashing Wing</option><option>Playmaking Wing</option><option>Two-Way Wing</option></optgroup><optgroup label="Bigs"><option>Interior Big</option><option>Stretch Big</option><option>Rebounding Big</option><option>Rim-Protecting Big</option><option>Playmaking Big</option></optgroup></select>
+    <select id="playerStyleFilter" onchange="filterPlayers()" aria-label="Play style"><option value="">Any style</option><option>All-Around Star</option><option>Scoring Machine</option><option>Playmaker</option><option>Pure Point</option><option>Sharpshooter</option><option>Slasher</option><option>3-and-D</option><option>Two-Way Star</option><option>Perimeter Stopper</option><option>Triple-Double Threat</option><option>Post Scorer</option><option>Stretch Big</option><option>Glass Cleaner</option><option>Rim Protector</option><option>Point Center</option><option>Two-Way Big</option></select>
     <select id="playerTeamFilter" onchange="filterPlayers()" aria-label="Played for"><option value="">Any team</option></select>
     <select id="playerDecadeFilter" onchange="filterPlayers()" aria-label="Played in"><option value="">Any decade</option></select>
     <select id="playerDraftFilter" onchange="filterPlayers()" aria-label="Draft"><option value="">Any draft</option></select>
@@ -2125,7 +2198,7 @@ body.cg-open .bd-tip{z-index:700;}
   <div class="toolbar">
     <div class="search-wrap"><span class="icon"><svg class="ic"><use href="#i-search"/></svg></span><input type="text" id="curSearch" placeholder="Search players..." oninput="filterCurrent()"></div>
     <select id="curPosFilter" onchange="filterCurrent()"><option value="">All Positions</option><option>PG</option><option>SG</option><option>SF</option><option>PF</option><option>C</option></select>
-    <select id="curStyleFilter" onchange="filterCurrent()" aria-label="Play style"><option value="">Any style</option><optgroup label="Guards"><option>Scoring Guard</option><option>Pass-First Guard</option><option>Combo Guard</option><option>Long-Range Guard</option><option>Defensive Guard</option></optgroup><optgroup label="Wings"><option>Scoring Wing</option><option>Long-Range Wing</option><option>Slashing Wing</option><option>Playmaking Wing</option><option>Two-Way Wing</option></optgroup><optgroup label="Bigs"><option>Interior Big</option><option>Stretch Big</option><option>Rebounding Big</option><option>Rim-Protecting Big</option><option>Playmaking Big</option></optgroup></select>
+    <select id="curStyleFilter" onchange="filterCurrent()" aria-label="Play style"><option value="">Any style</option><option>All-Around Star</option><option>Scoring Machine</option><option>Playmaker</option><option>Pure Point</option><option>Sharpshooter</option><option>Slasher</option><option>3-and-D</option><option>Two-Way Star</option><option>Perimeter Stopper</option><option>Triple-Double Threat</option><option>Post Scorer</option><option>Stretch Big</option><option>Glass Cleaner</option><option>Rim Protector</option><option>Point Center</option><option>Two-Way Big</option></select>
     <select class="m-sort" aria-label="Sort by" onchange="mobileSort('cur', this.value)"><option value="">Sort: newest</option><option value="Legacy">Legacy score</option><option value="Badges">Badges (Legendary first)</option><option value="Champions">Titles</option><option value="MVP">MVPs</option><option value="FMVP">Finals MVPs</option><option value="DPOY">DPOY</option><option value="All Stars">All-Stars</option><option value="All NBA Team">All-NBA</option><option value="Exp">Experience</option></select>
     <button class="icon-btn m-sort m-dir" id="curSortDir" type="button" onclick="flipSortDir('cur')" aria-label="Sort direction">↓ High first</button>
     <span class="results-count" id="curCount"></span>
@@ -2157,6 +2230,10 @@ body.cg-open .bd-tip{z-index:700;}
   <div class="section-title">Badges</div>
   <div id="badgesContent"></div>
 </div>
+<div id="sec-pantheon" class="section">
+  <div class="section-title">Pantheon</div>
+  <div id="pantheonContent"></div>
+</div>
 <div id="sec-glossary" class="section">
   <div class="section-title">Glossary</div>
   <div id="glossaryContent"></div>
@@ -2167,40 +2244,12 @@ body.cg-open .bd-tip{z-index:700;}
 </div>
 <div id="sec-compare" class="section">
   <div class="section-title">Compare</div>
-  <div class="section-sub" id="cmpSub">Pick two or three players to compare side by side</div>
+  <div class="section-sub" id="cmpSub">Pick two or three players</div>
   <div class="seg cmp-kind"><button class="active" data-kind="players" onclick="setCmpKind('players')">Players</button><button data-kind="teams" onclick="setCmpKind('teams')">Teams</button></div>
   <div id="cmpPlayersUI">
-  <div class="cmp-pickers">
-    <div>
-      <div class="cmp-picker-label"><i class="cmp-swatch" style="background:var(--p1)"></i>Player 1</div>
-      <div style="display:flex;gap:8px;align-items:center;">
-        <div class="search-wrap" style="min-width:220px;"><span class="icon"><svg class="ic"><use href="#i-search"/></svg></span><input type="text" id="cmpSearch1" placeholder="Search player..." oninput="cmpSuggest(1)" autocomplete="off"></div>
-        <div id="cmpSelected1" class="cmp-selected"></div>
-      </div>
-      <div id="cmpDropdown1" style="position:relative;"></div>
-    </div>
-    <div>
-      <div class="cmp-picker-label"><i class="cmp-swatch" style="background:var(--p2)"></i>Player 2</div>
-      <div style="display:flex;gap:8px;align-items:center;">
-        <div class="search-wrap" style="min-width:220px;"><span class="icon"><svg class="ic"><use href="#i-search"/></svg></span><input type="text" id="cmpSearch2" placeholder="Search player..." oninput="cmpSuggest(2)" autocomplete="off"></div>
-        <div id="cmpSelected2" class="cmp-selected"></div>
-      </div>
-      <div id="cmpDropdown2" style="position:relative;"></div>
-    </div>
-    <div>
-      <div class="cmp-picker-label"><i class="cmp-swatch" style="background:var(--p3)"></i>Player 3 (optional)</div>
-      <div style="display:flex;gap:8px;align-items:center;">
-        <div class="search-wrap" style="min-width:220px;"><span class="icon"><svg class="ic"><use href="#i-search"/></svg></span><input type="text" id="cmpSearch3" placeholder="Search player..." oninput="cmpSuggest(3)" autocomplete="off"></div>
-        <div id="cmpSelected3" class="cmp-selected"></div>
-      </div>
-      <div id="cmpDropdown3" style="position:relative;"></div>
-    </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <button class="btn-primary" onclick="renderCompare()">Compare</button>
-      <button id="cmpModeBtn" onclick="toggleCmpMode()" class="icon-btn" title="Switch between per game, totals and per 36 minutes">PER GAME</button>
-      <button onclick="clearCompare()" class="icon-btn">Clear</button>
-    </div>
-  </div>
+  <div class="cmp-pick" id="cmpPick"></div>
+  <div class="cmp-controls"><div class="seg" id="cmpModeSeg"><button data-mode="avg" class="active" onclick="setCmpMode('avg')">Per game</button><button data-mode="total" onclick="setCmpMode('total')">Totals</button><button data-mode="per36" onclick="setCmpMode('per36')">Per 36</button></div>
+    <button type="button" class="cmp-era-btn" id="cmpEraBtn" aria-pressed="false" onclick="toggleCmpEra()">Era-adjusted</button></div>
   <div id="cmpResult"></div>
   </div>
   <div id="cmpTeamsUI" hidden>
@@ -3125,6 +3174,11 @@ function finalsTeams(season) {
   const champAbbr = h ? extractChampTeam(h.Finals || '') : '', ruAbbr = h ? extractLoserTeam(h.Finals || '') : '';
   return { champ: champAbbr ? fullTeamName(champAbbr) : '', ru: ruAbbr ? fullTeamName(ruAbbr) : '' };
 }
+// The Finals MVP as a champion: none when he is also listed among the runner-up stars (Jerry West, 1969)
+function champFmvp(h) {
+  const nm = x => String(x || '').replace(/\s*\(\d+\)\s*$/, '').trim();
+  return h.FMVP && h.FMVP !== '-' && ![h.RU1, h.RU2, h.RU3].some(x => nm(x) && nm(x) === nm(h.FMVP)) ? h.FMVP : null;
+}
 function extractLoserTeam(finals) {
   if (!finals) return '';
   // Format: "WINNER 4-N LOSER" or "WINNER 4–N LOSER" (en-dash variant)
@@ -3484,6 +3538,14 @@ let balanceTimer = 0;
 function queueBalance() { cancelAnimationFrame(balanceTimer); balanceTimer = requestAnimationFrame(() => requestAnimationFrame(() => balanceCards())); }
 addEventListener('resize', queueBalance);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(queueBalance);
+
+// Seasons played: the workbook's Exp, else counted from the first season
+const seasonsPlayed = p => { const sp = careerSpan(p.Season); return Number(p.Exp) || (sp ? Math.max(1, (DB.latestSeason || sp[0]) - sp[0] + 1) : 0); };
+// Offensive rebounds per game (the workbook has the average only)
+const orebNum = p => { const v = getNum(p['Avg OREB']); return v === -Infinity || isNaN(v) ? null : v; };
+const orebFmt = p => { const v = orebNum(p); return v === null ? '—' : v.toFixed(1); };
+// Career offensive rebounds: the average times games
+const orebTotal = p => { const v = orebNum(p), g = getNum(p.GP); return v === null || !(g > 0) ? '-' : numFmt(Math.round(v * g)); };
 </script>
 <script>
 // 2K17 NBA Stats Database · Section navigation, sub-tabs, Home leaders, All Players, Top 20 and By Position.
@@ -3492,7 +3554,7 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(queueBalan
 // =====================================================================
 // SECTION NAVIGATION
 // =====================================================================
-const SECTIONS = ['overview','players','top20','bypos','current','draft','compare','badges','styles','hof','player','legacy','settings','teams','team','awards','finals','eastwest','ring','season','statleaders','allnba','decades','records','leaders','glossary'];
+const SECTIONS = ['overview','players','top20','bypos','current','draft','compare','badges','styles','hof','player','legacy','settings','teams','team','awards','finals','eastwest','ring','season','statleaders','allnba','decades','records','leaders','glossary','pantheon'];
 function showSection(id) {
   queueBalance();
   if (id === 'history') id = 'season'; // League History and Season Hub are one page now
@@ -3531,6 +3593,8 @@ function showSection(id) {
   if (id === 'badges') renderBadges();
   if (id === 'styles') renderStylesPage();
   if (id === 'glossary') renderGlossary();
+  if (id === 'pantheon') renderPantheon();
+  if (id === 'compare') { renderCmpPick(); renderCompare(); }
   if (id === 'legacy') renderLegacy();
   if (id === 'hof') renderHof();
   if (id === 'settings') { renderSettings(); markDataProblemsSeen(); }
@@ -4050,7 +4114,7 @@ function renderTeamPage() {
   if (startedHere.length) {
     const row = (p, i, attr = '') => {
       const span = careerSpan(p.Season), teams = [...new Set(playerTeams(p))];
-      const stay = teams.length === 1 ? 'One-team career' : `Then ${teams.slice(1).map(x => teamLink(x)).join(', ')}`;
+      const stay = teams.length === 1 ? 'One-team career' : `Then ${teamLink(teams[1])}`;
       return `<div class="rb-row"${attr}><span class="rb-rank">${posBadge(p.Position)}</span><span class="rb-main">${nameLink(p.Player)}${isActive(p) ? ' <span class="muted">active</span>' : ''}</span>
         <span class="rb-val rb-val-sm">${span ? seasonLabel(span[0]) : ''}</span><span class="rb-sub">${stay}</span></div>`;
     };
@@ -4211,13 +4275,14 @@ function teamEras(team) {
 // Players tab: Decade Team players who played here, newest decade first
 function teamDecadesHtml(team) {
   const rows = [...(DB.decades || [])].sort((a, b) => decadeStart(b) - decadeStart(a)).map(d => {
-    const here = list => (list || []).map(n => resolvePlayer(n)).filter(p => p && playerTeams(p).includes(team));
+    // Only players who could have been here during that decade (seasons starting in it)
+    const ds = decadeStart(d), here = list => (list || []).map(n => resolvePlayer(n)).filter(p => p && playerTeams(p).includes(team) && (ds === null || playedHereIn(p, team, ds + 1, ds + 10)));
     return { d, st: here(d.starter), be: here(d.subs) };
   }).filter(r => r.st.length || r.be.length);
   if (!rows.length) return '';
   const total = rows.reduce((a, r) => a + r.st.length + r.be.length, 0), starters = rows.reduce((a, r) => a + r.st.length, 0);
   return `<div class="chart-card rb-card"><div class="chart-title">${icon('star')} All-Decade Players <span class="muted">${total}</span></div>
-    <p class="muted fx-note" style="margin-top:-4px">${starters} in a decade's starting five | players who played here at any point of their career</p>
+    <p class="muted fx-note" style="margin-top:-4px">${starters} in a decade's starting five</p>
     ${rows.map(r => `<div class="rb-row"><span class="rb-rank"></span><span class="rb-main">${decadeStart(r.d)}s${eraName(r.d) ? ` <span class="muted">| ${eraName(r.d)} Era</span>` : ''}</span><span class="rb-val">${r.st.length + r.be.length}</span>
       <span class="rb-sub">${[...r.st.map(p => `<b>${nameLink(p.Player)}</b>`), ...r.be.map(p => nameLink(p.Player))].join(', ')}</span></div>`).join('')}
     <div class="muted" style="font-size:12px;margin-top:6px">Bold = starting five</div></div>`;
@@ -5581,7 +5646,7 @@ function careerEvents(name) {
   const isMe = (raw, yr) => raw && raw !== '-' && resolvePlayer(String(raw).replace(/\s*\(\d+\)\s*$/, '').trim(), yr)?.Player === name;
   DB.history.forEach(h => {
     const yr = Number(h.Season);
-    if ([h.Star1, h.Star2, h.Star3].some(x => isMe(x, yr)) || isMe(h.FMVP, yr)) {
+    if ([h.Star1, h.Star2, h.Star3].some(x => isMe(x, yr)) || isMe(champFmvp(h), yr)) {
       const role = (legacyContext().roles[name] || []).find(r => r.yr === yr);
       add(yr, 'Champion', 'ev-champ', role ? `Title as ${role.label}` : '');
     }
@@ -5878,11 +5943,12 @@ function renderPlayerPage() {
     const upTo = avgOnly ? (DB.currentUpdated || {}).stats : null, stale = upTo && DB.latestSeason && upTo < DB.latestSeason;
     C.stats = (`<div class="chart-card"><div class="card-head"><div class="chart-title">${icon('list')} Career Stats</div>${stale ? `<span class="muted">To ${seasonLabel(upTo)}</span>` : ''}</div>
       <div class="modal-section-title" style="border:0;margin:0 0 6px;padding:0;font-size:13px;color:var(--ink-3)">Per game</div>
-      <div class="stat-grid">${[['PPG',avg('PTS')],['RPG',avg('REB')],['APG',avg('AST')],['SPG',avg('STL')],['BPG',avg('BLK')],['MPG',avg('MIN')],['FG%',pctFmt(p['FG%'])],['3P%',pctFmt(p['3P%'])],['FT%',pctFmt(p['FT%'])],['TOV',avg('TO')],['GP/Season',gpSeason(p)]].map(([l,v])=>{ const k = { PPG: 'PTS', RPG: 'REB', APG: 'AST', SPG: 'STL', BPG: 'BLK', MPG: 'MIN' }[l], pk = { 'FG%': 'FG%', '3P%': '3P%', 'FT%': 'FT%' }[l];
-        const rk = l === 'GP/Season' ? careerRank(p, 'gpSeason', x => gpSeasonNum(x)) : k ? careerRank(p, 'pg' + k, x => perGame(x, k)) : pk ? careerRank(p, pk, x => { const v = getNum(x[pk]); return v === -Infinity ? null : v; }) : null;
+      <div class="stat-grid">${[['PPG',avg('PTS')],['RPG',avg('REB')],['APG',avg('AST')],['SPG',avg('STL')],['BPG',avg('BLK')],['TOV',avg('TO')],['OREB',orebFmt(p)],['MPG',avg('MIN')],['GP/Season',gpSeason(p)],['FG%',pctFmt(p['FG%'])],['3P%',pctFmt(p['3P%'])],['FT%',pctFmt(p['FT%'])]].map(([l,v])=>{ const k = { PPG: 'PTS', RPG: 'REB', APG: 'AST', SPG: 'STL', BPG: 'BLK', MPG: 'MIN' }[l], pk = { 'FG%': 'FG%', '3P%': '3P%', 'FT%': 'FT%' }[l];
+        const rk = l === 'GP/Season' ? careerRank(p, 'gpSeason', x => gpSeasonNum(x)) : l === 'OREB' ? careerRank(p, 'pgOREB', orebNum) : k ? careerRank(p, 'pg' + k, x => perGame(x, k)) : pk ? careerRank(p, pk, x => { const v = getNum(x[pk]); return v === -Infinity ? null : v; }) : null;
         return `<div class="stat-box avg-box"><div class="sv">${v}</div><div class="sl">${l}</div>${rankTag(rk)}</div>`; }).join('')}</div>
 ${avgOnly && getNum(p.PTS) === -Infinity ? '</div>' : `      <div class="modal-section-title" style="border:0;margin:16px 0 6px;padding:0;font-size:13px;color:var(--ink-3)">Totals</div>
-      <div class="stat-grid">${[['Points',numFmt(p.PTS),'PTS'],['Rebounds',numFmt(p.REB),'REB'],['Assists',numFmt(p.AST),'AST'],['Steals',numFmt(p.STL),'STL'],['Blocks',numFmt(p.BLK),'BLK'],['Minutes',numFmt(p.MIN),'MIN'],['Games',numFmt(p.GP),'GP'],['Double-Dbl',numFmt(p.DD2),'DD2'],['Triple-Dbl',numFmt(p.TD3),'TD3'],['FGM / FGA',`${numFmt(p.FGM)} / ${numFmt(p.FGA)}`,'FGM'],['3PM / 3PA',`${numFmt(p['3PM'])} / ${numFmt(p['3PA'])}`,'3PM'],['FTM / FTA',`${numFmt(p.FTM)} / ${numFmt(p.FTA)}`,'FTM']]
+      <div class="stat-grid">${[['Points',numFmt(p.PTS),'PTS'],['Rebounds',numFmt(p.REB),'REB'],['Assists',numFmt(p.AST),'AST'],['Steals',numFmt(p.STL),'STL'],['Blocks',numFmt(p.BLK),'BLK'],['Turnovers',numFmt(p.TO),'TO'],['Off. Rebounds',orebTotal(p),'OREB'],['Double-Dbl',numFmt(p.DD2),'DD2'],['Triple-Dbl',numFmt(p.TD3),'TD3'],['Minutes',numFmt(p.MIN),'MIN'],['Games',numFmt(p.GP),'GP'],['Seasons',numFmt(seasonsPlayed(p)),'Seasons'],
+        ['FGM',numFmt(p.FGM),'FGM'],['3PM',numFmt(p['3PM']),'3PM'],['FTM',numFmt(p.FTM),'FTM'],['FGA',numFmt(p.FGA),'FGA'],['3PA',numFmt(p['3PA']),'3PA'],['FTA',numFmt(p.FTA),'FTA']]
         // An older workbook without DD2/TD3 for active players
         .map(([l, v, k]) => avgOnly && (k === 'DD2' || k === 'TD3') && getNum(p[k]) === -Infinity ? [l, 'TBC', k] : [l, v, k]).map(([l,v,k])=>{
         const r = ranks.find(x => x.key === k);
@@ -5959,7 +6025,7 @@ function playerHeroHtml(p) {
   const statRowHtml = statRow !== null ? statRow : (() => {
     const shown = new Set(awards.map(([, l]) => l.replace(/s$/, '')));
     const statTitles = DB.statLeaders.filter(r => ['Pts', 'Reb', 'Ast', 'Stl', 'Blk'].some(k => r[k + 'Leader'] && resolvePlayer(r[k + 'Leader'], r.Season) === p)).length;
-    const sp = careerSpan(p.Season), seasons = Number(p.Exp) || (sp ? Math.max(1, (DB.latestSeason || sp[0]) - sp[0] + 1) : 0);
+    const seasons = seasonsPlayed(p);
     return [['Seasons', seasons], ['Teams', new Set(playerTeams(p)).size], ['Finals', n('Finals App')], ['Stat titles', statTitles], ['1st Team', n('1st Team')],
       ['All-D', n('1st D Team') + n('2nd D Team')], ['Badges', playerBadges(p).length]]
       .filter(([l, v]) => v > 0 && !shown.has(l)).slice(0, 5).map(([l, v]) => `<span><b>${v}</b> ${v === 1 && /s$/.test(l) && l !== 'Finals' && l !== 'Badges' ? l.slice(0, -1) : v === 1 && l === 'Badges' ? 'Badge' : l}</span>`).join('');
@@ -5979,7 +6045,8 @@ function playerHeroHtml(p) {
     <div class="pl-top">
       <div class="tm-kicker pl-kicker">${kicker}</div>
       <h1 class="tm-name pl-name">${p.Player}</h1>
-      ${(() => { const st = playerStyle(p); return st.length ? `<div class="pl-style">${st.join(' | ')}</div>` : ''; })()}
+      ${(() => { const st = playerTypeName(p), sk = playerSkills(p); const t = playerTitle(p);
+        return (st || t ? `<div class="pl-style">${st ? `<span class="pl-type">${st}</span>` : ''}${t ? `<button type="button" class="pl-title" aria-expanded="false" onclick="toggleTitleTip(this, event)">${icon('star')}${t}</button>` : ''}</div>` + (t ? `<div class="pl-tip" role="tooltip" hidden>${TITLE_MEANING[t]}</div>` : '') : '') + (sk.length ? `<div class="pl-skills">${sk.map(x => `<span>${x.label} <b>${'★'.repeat(x.stars)}</b></span>`).join('<i>|</i>')}</div>` : ''); })()}
       ${(() => { const eras = playerDecades(p).filter(x => x.era); return eras.length ? `<div class="pl-era">${icon('crown')} Face of an Era <span>| ${eras.map(x => x.decade).join(' & ')}</span></div>` : ''; })()}
       ${(() => { const h = hofStatus(p); return h.in ? `<div class="pl-era pl-hof">${icon('medal')} Hall of Fame <span>| ${h.cls ? `Class of ${h.cls}` : 'Inducted'}</span></div>`
         : h.active ? `<div class="pl-era pl-hof">${icon('medal')} Hall of Fame <span>| ${h.chance}%</span></div>` : ''; })()}
@@ -5996,6 +6063,16 @@ function playerHeroHtml(p) {
   </section>`;
 }
 // The name and the five stats each stay on one line: shrink the text until it fits
+// Tapping a title opens a small box with what it means; a tap anywhere else closes it
+function toggleTitleTip(btn, ev) {
+  if (ev) ev.stopPropagation();
+  const tip = btn.closest('.pl-top').querySelector('.pl-tip'); if (!tip) return;
+  const open = tip.hidden;
+  tip.hidden = !open; btn.setAttribute('aria-expanded', open);
+  if (open) { const top = btn.closest('.pl-top').getBoundingClientRect(), r = btn.getBoundingClientRect();
+    tip.style.top = (r.bottom - top.top + 8) + 'px'; tip.style.left = Math.max(0, Math.min(r.left - top.left, top.width - tip.offsetWidth)) + 'px'; }
+}
+document.addEventListener('click', () => document.querySelectorAll('.pl-tip:not([hidden])').forEach(t => { t.hidden = true; const b = t.closest('.pl-top').querySelector('.pl-title'); if (b) b.setAttribute('aria-expanded', 'false'); }));
 function fitStatRow(root) {
   // Team journey on one row: boxes shrink (30 px at most) so every team fits
   const stops = root.querySelector('.pl-stops');
@@ -6008,7 +6085,7 @@ function fitStatRow(root) {
       const r = document.createRange(); r.selectNodeContents(t); const pl = parseFloat(getComputedStyle(x).paddingLeft) || 0;
       return r.getBoundingClientRect().width > x.clientWidth - pl - 8; };
     for (let i = 0; i < 14 && spans.some(tooWide); i++) { size -= 0.5; sr.style.setProperty('--lbl', size + 'px'); } }
-  root.querySelectorAll('.pl-name, .pl-kicker').forEach(row => {
+  root.querySelectorAll('.pl-name, .pl-kicker, .pl-skills, .pl-style').forEach(row => {
     row.style.fontSize = '';
     let size = parseFloat(getComputedStyle(row).fontSize);
     for (let i = 0; i < 60 && row.scrollWidth > row.clientWidth + 1 && size > 9; i++) { size -= 0.5; row.style.fontSize = size + 'px'; }
@@ -6071,7 +6148,7 @@ function compareWith(a, b) {
   cmpSelect(1, a);
   if (b) cmpSelect(2, b);
   showSection('compare');
-  if (b) renderCompare();
+  renderCmpPick(); renderCompare();
   window.scrollTo(0, 0);
 }
 
@@ -6079,96 +6156,139 @@ function compareWith(a, b) {
 // COMPARE PLAYERS
 // =====================================================================
 let cmpPlayers = {1:null,2:null,3:null};
-let cmpMode = 'avg';
+let cmpMode = 'avg', cmpEra = false;
 const ALL_PLAYERS_LIST = () => [...DB.allPlayers,...DB.currentPlayers];
+const cmpList = () => [1, 2, 3].map(n => cmpPlayers[n]).filter(Boolean);
 
-// Cycles per game -> totals -> per 36 minutes
-function toggleCmpMode() {
-  cmpMode = { avg: 'total', total: 'per36', per36: 'avg' }[cmpMode];
-  document.getElementById('cmpModeBtn').textContent = { avg: 'PER GAME', total: 'TOTALS', per36: 'PER 36' }[cmpMode];
-  const players = [cmpPlayers[1],cmpPlayers[2],cmpPlayers[3]].filter(Boolean);
-  if (players.length >= 2) renderCompare();
+function setCmpMode(m) {
+  cmpMode = m;
+  document.querySelectorAll('#cmpModeSeg button').forEach(b => b.classList.toggle('active', b.dataset.mode === m));
+  renderCompare();
 }
-function cmpSuggest(n) {
-  const q = document.getElementById(`cmpSearch${n}`).value.toLowerCase().trim();
-  const dd = document.getElementById(`cmpDropdown${n}`);
-  if (!q) { dd.innerHTML=''; return; }
-  const matches = ALL_PLAYERS_LIST().filter(p => String(p.Player||'').toLowerCase().includes(q)).slice(0,8);
-  if (!matches.length) { dd.innerHTML=''; return; }
-  dd.innerHTML = `<div class="cmp-dropdown">${
-    matches.map(p=>`<div class="cmp-option" onmousedown="cmpSelect(${n},'${jsArg(p.Player||'')}');return false;">
-      ${p.Player} <span class="muted">${p.Position||''}</span>
-    </div>`).join('')
-  }</div>`;
+function toggleCmpEra() {
+  cmpEra = !cmpEra;
+  const b = document.getElementById('cmpEraBtn'); b.classList.toggle('on', cmpEra); b.setAttribute('aria-pressed', cmpEra);
+  renderCompare();
 }
+// Chosen players as chips, then one search box for the next empty spot
+function renderCmpPick() {
+  const el = document.getElementById('cmpPick'); if (!el) return;
+  const free = [1, 2, 3].find(n => !cmpPlayers[n]);
+  el.innerHTML = [1, 2, 3].filter(n => cmpPlayers[n]).map(n => `<span class="cmp-chip" style="--sw:var(--p${n})"><i></i>${cmpPlayers[n].Player}<button type="button" aria-label="Remove ${cmpPlayers[n].Player.replace(/"/g, '&quot;')}" onclick="cmpRemove(${n})">×</button></span>`).join('')
+    + (free ? `<div class="cmp-add"><div class="search-wrap"><span class="icon">${icon('search')}</span><input type="text" id="cmpSearch" placeholder="${cmpList().length ? 'Add player' : 'Search player'}" autocomplete="off" oninput="cmpSuggest()" onkeydown="if(event.key==='Enter'){const o=document.querySelector('#cmpDropdown .cmp-option');if(o)o.onmousedown();}"></div><div id="cmpDropdown"></div></div>` : '');
+}
+function cmpSuggest() {
+  const q = normName(document.getElementById('cmpSearch').value), dd = document.getElementById('cmpDropdown');
+  if (!q) { dd.innerHTML = ''; return; }
+  const chosen = cmpList(), score = n => { const nn = normName(n); return nn.startsWith(q) ? 0 : nn.split(' ').some(w => w.startsWith(q)) ? 1 : nn.includes(q) ? 2 : 9; };
+  const matches = ALL_PLAYERS_LIST().filter(p => !chosen.includes(p)).map(p => ({ p, sc: score(p.Player || '') })).filter(x => x.sc < 9)
+    .sort((a, b) => a.sc - b.sc || legacy(b.p).total - legacy(a.p).total).slice(0, 8).map(x => x.p);
+  dd.innerHTML = matches.length ? `<div class="cmp-dropdown">${matches.map(p => `<div class="cmp-option" onmousedown="cmpSelect(0,'${jsArg(p.Player || '')}');return false;">${p.Player} <span class="muted">${p.Position || ''}</span></div>`).join('')}</div>` : '';
+}
+// n = 0 fills the first empty spot
 function cmpSelect(n, name) {
   const p = ALL_PLAYERS_LIST().find(x => x.Player === name);
   if (!p) return;
+  if (!n) n = [1, 2, 3].find(k => !cmpPlayers[k]); if (!n) return;
   cmpPlayers[n] = p;
-  document.getElementById(`cmpSearch${n}`).value='';
-  document.getElementById(`cmpDropdown${n}`).innerHTML='';
-  document.getElementById(`cmpSelected${n}`).textContent = name;
+  renderCmpPick(); renderCompare();
+  const inp = document.getElementById('cmpSearch'); if (inp && cmpList().length < 2) inp.focus();
+}
+function cmpRemove(n) {
+  cmpPlayers[n] = null;
+  // Close the gap so colours stay in order
+  const rest = cmpList(); cmpPlayers = { 1: rest[0] || null, 2: rest[1] || null, 3: rest[2] || null };
+  renderCmpPick(); renderCompare();
 }
 function clearCompare() {
-  [1,2,3].forEach(n=>{
-    cmpPlayers[n]=null;
-    document.getElementById(`cmpSearch${n}`).value='';
-    document.getElementById(`cmpSelected${n}`).textContent='';
-    document.getElementById(`cmpDropdown${n}`).innerHTML='';
-  });
-  document.getElementById('cmpResult').innerHTML='';
+  cmpPlayers = { 1: null, 2: null, 3: null };
+  renderCmpPick();
+  const out = document.getElementById('cmpResult'); if (out) out.innerHTML = '';
+}
+// Era-adjusted: his number ÷ the average of players whose careers sat around his (every position,
+// as in eraRatio) × the all-time average, so every era is put on one scale
+function eraFactor(k, sig, p) {
+  const mid = careerMid(p); if (mid === null) return null;
+  const all = cached('cmpEraVals|' + k, () => everyPlayer().filter(hasAvg).map(x => ({ m: careerMid(x), v: sig(x) })).filter(x => x.m !== null && x.v !== null && x.v !== undefined && !isNaN(x.v)));
+  if (!all.length) return null;
+  const overall = cached('cmpEraAll|' + k, () => all.reduce((t, x) => t + x.v, 0) / all.length);
+  const mean = cached('cmpEraMean|' + k + '|' + Math.round(mid), () => { const c = Math.round(mid), d = all.map(x => ({ v: x.v, d: Math.abs(x.m - c) })).sort((x, y) => x.d - y.d);
+    let l = d.filter(x => x.d <= 10); if (l.length < 15) l = d.slice(0, 15); return l.reduce((t, x) => t + x.v, 0) / l.length; });
+  return mean > 1e-9 ? overall / mean : null;
 }
 // Each row: value per player plus a bar showing that value's percentile among all
-// players in the workbook; the leader of each row scores a point on the scoreboard
+// players in the workbook; the leader of each row scores a point. low: fewer is better
 function compareMetrics() {
-  const statVal = key => p => {
-    if (cmpMode === 'total') { const v = getNum(p[key]); return v === -Infinity ? null : v; }
-    const pg = perGame(p, key);
-    if (cmpMode === 'avg' || pg === null) return pg;
-    const mpg = perGame(p, 'MIN');
-    return mpg ? pg * 36 / mpg : null;
-  };
   const num = key => p => { const v = getNum(p[key]); return v === -Infinity ? null : v; };
   const award = key => p => { const v = getNum(p[key]); return v === -Infinity ? 0 : v; };
+  const era = (k, sig) => p => { const v = sig(p); if (v === null || v === undefined || isNaN(v) || !cmpEra) return v; const f = eraFactor(k, sig, p); return f === null ? null : v * f; };
+  // A box-score stat in the chosen mode; the era factor always comes from the per-game number
+  const stat = (key, pg) => p => {
+    const g = pg(p); if (g === null || g === undefined) return null;
+    const f = cmpEra && key !== 'MIN' ? eraFactor('pg' + key, pg, p) : 1; if (f === null) return null;
+    if (cmpMode === 'total') { const gp = getNum(p.GP); return gp > 0 ? g * gp * f : null; }
+    if (cmpMode === 'per36') { const m = perGame(p, 'MIN'); return m ? g * 36 / m * f : null; }
+    return g * f;
+  };
+  const pg = k => p => perGame(p, k);
   const fmtStat = v => cmpMode === 'total' ? Math.round(v).toLocaleString() : v.toFixed(1);
-  const pct = v => v.toFixed(1) + '%';
-  const unit = { avg: ' per game', total: '', per36: ' per 36' }[cmpMode];
-  const L = (cmpMode === 'total' ? ['Points','Rebounds','Assists','Steals','Blocks'] : ['Points','Rebounds','Assists','Steals','Blocks']).map(x => x + unit);
+  const int = v => Math.round(v).toLocaleString(), pc1 = v => v.toFixed(1) + '%', pc100 = v => (v * 100).toFixed(1) + '%';
+  const L = {
+    avg: ['PPG', 'RPG', 'APG', 'SPG', 'BPG', 'TOV', 'OREB', 'MPG'],
+    per36: ['PTS / 36', 'REB / 36', 'AST / 36', 'STL / 36', 'BLK / 36', 'TOV / 36', 'OREB / 36'],
+    total: ['Points', 'Rebounds', 'Assists', 'Steals', 'Blocks', 'Turnovers', 'Off. Rebounds', 'Minutes'],
+  }[cmpMode];
+  const keys = [['PTS', pg('PTS')], ['REB', pg('REB')], ['AST', pg('AST')], ['STL', pg('STL')], ['BLK', pg('BLK')], ['TO', pg('TO')], ['OREB', p => orebNum(p)], ['MIN', pg('MIN')]];
+  const tsSig = p => advStats(p).ts, efgSig = p => advStats(p).efg, pct = key => p => num(key)(p);
   return [
-    { header: 'Production' + ({ avg: ' | per game', total: ' | career totals', per36: ' | per 36 minutes' }[cmpMode]) },
-    { label: L[0], get: statVal('PTS'), fmt: fmtStat }, { label: L[1], get: statVal('REB'), fmt: fmtStat },
-    { label: L[2], get: statVal('AST'), fmt: fmtStat }, { label: L[3], get: statVal('STL'), fmt: fmtStat },
-    { label: L[4], get: statVal('BLK'), fmt: fmtStat },
-    ...(cmpMode === 'per36' ? [] : [{ label: cmpMode === 'total' ? 'Minutes' : 'Minutes per game', get: statVal('MIN'), fmt: fmtStat }]),
-    { label: 'Games played', get: num('GP'), fmt: v => Math.round(v).toLocaleString() },
-    { label: 'Double-doubles', get: num('DD2'), fmt: v => Math.round(v).toLocaleString() },
-    { label: 'Triple-doubles', get: num('TD3'), fmt: v => Math.round(v).toLocaleString() },
-    { header: 'Efficiency' },
-    { label: 'True shooting %', get: p => advStats(p).ts, fmt: v => (v * 100).toFixed(1) + '%' },
-    { label: 'Effective FG %', get: p => advStats(p).efg, fmt: v => (v * 100).toFixed(1) + '%' },
-    { label: 'FG%', get: num('FG%'), fmt: pct }, { label: '3P%', get: num('3P%'), fmt: pct }, { label: 'FT%', get: num('FT%'), fmt: pct },
-    { label: 'Game Score per game', get: p => advStats(p).gmsc, fmt: v => v.toFixed(1) },
-    { label: 'Efficiency per game', get: p => advStats(p).eff, fmt: v => v.toFixed(1) },
-    { label: 'Assist / turnover', get: p => advStats(p).astTo, fmt: v => v.toFixed(2) },
+    { header: { avg: 'Per game', total: 'Totals', per36: 'Per 36 minutes' }[cmpMode] + (cmpEra ? ' | era-adjusted' : '') },
+    ...L.map((l, i) => ({ label: l, get: stat(...keys[i]), fmt: fmtStat, low: keys[i][0] === 'TO' })),
+    { header: 'Career' },
+    { label: 'Games', get: num('GP'), fmt: int }, { label: 'Seasons', get: p => seasonsPlayed(p) || null, fmt: int },
+    { label: 'GP/Season', get: p => gpSeasonNum(p), fmt: v => v.toFixed(1) },
+    { label: 'Double-Dbl', get: num('DD2'), fmt: int }, { label: 'Triple-Dbl', get: num('TD3'), fmt: int },
+    { header: 'Shooting' + (cmpEra ? ' | era-adjusted' : '') },
+    { label: 'FG%', get: era('fgp', pct('FG%')), fmt: pc1 }, { label: '3P%', get: era('tpp', pct('3P%')), fmt: pc1 }, { label: 'FT%', get: era('ftp', pct('FT%')), fmt: pc1 },
+    { label: 'TS%', get: era('ts', tsSig), fmt: pc100 }, { label: 'eFG%', get: era('efg', efgSig), fmt: pc100 },
+    { header: 'Impact' },
+    { label: 'Game Score', get: p => advStats(p).gmsc, fmt: v => v.toFixed(1) },
+    { label: 'Efficiency', get: p => advStats(p).eff, fmt: v => v.toFixed(1) },
+    { label: 'Ast / TO', get: p => advStats(p).astTo, fmt: v => v.toFixed(2) },
     { header: 'Honors', awards: true },
-    { label: 'Championships', get: award('Champions'), fmt: v => v, awards: true },
+    { label: 'Titles', get: award('Champions'), fmt: v => v, awards: true },
     { label: 'MVP', get: award('MVP'), fmt: v => v, awards: true },
     { label: 'Finals MVP', get: award('FMVP'), fmt: v => v, awards: true },
-    { label: 'Finals appearances', get: award('Finals App'), fmt: v => v, awards: true },
-    { label: 'All-NBA selections', get: award('All NBA Team'), fmt: v => v, awards: true },
-    { label: 'All-NBA 1st Team', get: award('1st Team'), fmt: v => v, awards: true },
-    { label: 'All-Star selections', get: award('All Stars'), fmt: v => v, awards: true },
+    { label: 'Finals App.', get: award('Finals App'), fmt: v => v, awards: true },
+    { label: 'All-NBA', get: award('All NBA Team'), fmt: v => v, awards: true },
+    { label: 'All-NBA 1st', get: award('1st Team'), fmt: v => v, awards: true },
+    { label: 'All-Star', get: award('All Stars'), fmt: v => v, awards: true },
     { label: 'DPOY', get: award('DPOY'), fmt: v => v, awards: true },
-    { label: 'All-Defensive selections', get: p => award('1st D Team')(p) + award('2nd D Team')(p), fmt: v => v, awards: true },
-    { label: 'Legacy score', get: p => legacy(p).total, fmt: v => Math.round(v).toLocaleString(), awards: true },
+    { label: 'All-Defensive', get: p => award('1st D Team')(p) + award('2nd D Team')(p), fmt: v => v, awards: true },
     { label: 'Badges', get: p => playerBadges(p).length, fmt: v => v, awards: true },
-    { label: 'Gold + Legendary badges', get: p => playerBadges(p).filter(x => x.lv === 3 || x.lv === 4).length, fmt: v => v, awards: true },
+    { label: 'Gold+ badges', get: p => playerBadges(p).filter(x => x.lv === 3 || x.lv === 4).length, fmt: v => v, awards: true },
     { label: 'Grand badges', get: p => playerBadges(p).filter(x => x.lv === 5).length, fmt: v => v, awards: true },
+    // Every part of the Legacy Score, in points (shown, not counted in categories led: Honors already counts them)
+    { header: 'Legacy Score', awards: true },
+    { label: 'Total', get: p => legacy(p).total, fmt: int, awards: true, noScore: true },
+    // Parts grouped: season awards | Finals | team selections | All-Star | stat titles | production
+    ...[[['mvp', 'dpoy', 'other'], 'Season awards'], [['fmvp', 'titles', 'finals'], 'Finals'], [['teams'], 'NBA Teams'], [['allStar'], 'All-Star'],
+      [['statTitles'], 'Stat titles'], [['production'], 'Production']]
+      .map(([ks, l]) => ({ label: l, get: p => ks.reduce((t, k) => t + (legacy(p).parts[k] || 0), 0), fmt: int, awards: true, noScore: true })),
     { header: 'Eras', awards: true },
-    { label: 'All-Decade teams', get: p => playerDecades(p).length, fmt: v => v, awards: true },
-    { label: 'All-Decade starting five', get: p => playerDecades(p).filter(x => x.role === 'starter').length, fmt: v => v, awards: true },
+    { label: 'All-Decade', get: p => playerDecades(p).length, fmt: v => v, awards: true },
+    { label: 'Decade starter', get: p => playerDecades(p).filter(x => x.role === 'starter').length, fmt: v => v, awards: true },
     { label: 'Face of an Era', get: p => playerDecades(p).filter(x => x.era).length, fmt: v => v, awards: true },
   ];
+}
+// Finals where two of them met: who won
+function cmpHeadToHead(players) {
+  const out = [];
+  players.forEach((a, i) => players.forEach((b, j) => { if (i >= j) return;
+    const fa = finalsYears(a), fb = finalsYears(b);
+    fa.won.filter(y => fb.lost.includes(y)).forEach(y => out.push({ y, w: i, l: j }));
+    fb.won.filter(y => fa.lost.includes(y)).forEach(y => out.push({ y, w: j, l: i }));
+  }));
+  return out.sort((x, y) => x.y - y.y);
 }
 // =====================================================================
 // AWARDS: every MVP, Finals MVP, DPOY and Rookie of the Year, with counts
@@ -6301,44 +6421,56 @@ function renderTeamCompare() {
       ${h2h.length ? h2h.join('') : '<p class="muted">These teams have never met in the Finals.</p>'}</div>`;
 }
 function renderCompare() {
-  const players = [cmpPlayers[1],cmpPlayers[2],cmpPlayers[3]].filter(Boolean);
-  const out = document.getElementById('cmpResult');
-  if (players.length < 2) { out.innerHTML = '<p class="muted" style="padding:20px 0">Pick at least two players to compare.</p>'; return; }
+  const out = document.getElementById('cmpResult'); if (!out) return;
+  const players = cmpList();
+  if (players.length < 2) { out.innerHTML = ''; return; }
   const colors = [1,2,3].filter(n => cmpPlayers[n]).map(n => `var(--p${n})`);
   const wins = players.map(() => 0);
+  const yrs = p => { const sp = careerSpan(p.Season); return sp ? `${sp[0] - 1}–${sp[1] === Infinity || isActive(p) ? 'now' : sp[1]}` : (p.Season || ''); };
   const rows = compareMetrics().map(m => {
     if (m.header) return `<tr class="section-header"><td colspan="${players.length + 1}">${m.header}</td></tr>`;
     const pool = m.awards ? everyPlayer() : careerPlayers();
     const vals = players.map(p => { const v = m.get(p); return v === null || v === undefined || isNaN(v) ? null : Number(v); });
-    const valid = vals.filter(v => v !== null), best = valid.length ? Math.max(...valid) : null;
+    const valid = vals.filter(v => v !== null), best = valid.length ? (m.low ? Math.min(...valid) : Math.max(...valid)) : null;
     const leaders = vals.map(v => v !== null && v === best && valid.filter(x => x === best).length === 1 && valid.length > 1);
-    leaders.forEach((l, i) => { if (l) wins[i]++; });
+    if (!m.noScore) leaders.forEach((l, i) => { if (l) wins[i]++; });
     return `<tr><td>${m.label}</td>${players.map((p, i) => {
       if (vals[i] === null) return '<td class="muted">—</td>';
-      const pc = percentile({ get: m.get }, p, pool);
+      let pc = percentile({ get: m.get }, p, pool); if (pc !== null && m.low) pc = 100 - pc;
       return `<td class="${leaders[i] ? 'cmp-best' : ''}"><div class="cmp-cell"><span class="cmp-val">${m.fmt(vals[i])}</span>
-        <span class="cmp-bar" title="${pc === null ? '' : pc + 'th percentile among all players'}"><i style="width:${pc === null ? 0 : Math.max(pc, 2)}%;background:${colors[i]}"></i></span></div></td>`;
+        <span class="cmp-bar"><i style="width:${pc === null ? 0 : Math.max(pc, 2)}%;background:${colors[i]}"></i></span></div></td>`;
     }).join('')}</tr>`;
   }).join('');
   const top = Math.max(...wins);
   // One header per player, side by side, in his main team's colour (like the player page)
   const board = `<div class="cmp-heads cmp-h${players.length}">${players.map((p, i) => {
-    const team = mainTeam(p).team, c = team && TEAM_COLORS[team], sp = careerSpan(p.Season), n = k => { const v = getNum(p[k]); return v === -Infinity ? 0 : v; };
-    const yrs = sp ? `${sp[0] - 1}–${sp[1] === Infinity || isActive(p) ? 'now' : sp[1]}` : (p.Season || '');
+    const team = mainTeam(p).team, c = team && TEAM_COLORS[team], n = k => { const v = getNum(p[k]); return v === -Infinity ? 0 : v; };
     const dec = playerDecades(p), face = dec.filter(x => x.era), b = playerBadges(p), leg = b.filter(x => x.lv === 4).length;
-    const lead = wins[i] === top && wins.filter(w => w === top).length === 1;
+    const lead = wins[i] === top && wins.filter(w => w === top).length === 1, title = playerTitle(p), type = playerTypeName(p), lr = legacyRankOf(p);
     return `<div class="cmp-hero${lead ? ' lead' : ''}" style="${c ? `--tc:${c};` : ''}--sw:${colors[i]}">
       ${team ? `<div class="ch-logo${TEAM_LOGO_WHITE.has(team) ? ' tm-logo-white' : ''}">${teamLogo(team)}</div>` : ''}
-      <div class="ch-kicker">${p.Position || ''}<i>|</i>${yrs}</div>
+      <div class="ch-kicker">${p.Position || ''}<i>|</i>${yrs(p)}${lr ? `<span class="ch-lr"><i>|</i>#${lr} Legacy</span>` : ''}</div>
       <div class="ch-name">${nameLink(p.Player)}</div>
-      <div class="ch-era">${face.length ? `${icon('crown')}<b>Face of an Era</b> | ${face.map(x => x.decade).join(' & ')}` : dec.length ? `${icon('star')}<b>All-Decade</b> | ${dec.length}×` : '&nbsp;'}</div>
+      <div class="ch-style">${type ? `<span class="ch-type">${type.replace(/-/g, '\u2011')}</span>` : ''}${title ? `<span class="ch-title">${icon('star')}${title}</span>` : ''}</div>
+      <div class="ch-era">${face.length ? `${icon('crown')}<span class="ch-long"><b>Face of an Era</b> | ${face.map(x => x.decade).join(' & ')}</span><span class="ch-short">${face.map(x => x.decade).join(' & ')} Era</span>` : dec.length ? `${icon('star')}<span class="ch-long"><b>All-Decade</b> | ${dec.length}×</span><span class="ch-short">All-Decade ${dec.length}×</span>` : '&nbsp;'}</div>
       <div class="ch-chips"><span><b>${n('Champions')}</b> Titles</span><span><b>${n('MVP')}</b> MVP</span><span><b>${b.length}</b> Badges${leg ? ` | ${leg}★` : ''}</span></div>
-      <div class="ch-score"><b>${wins[i]}</b> categories led${lead ? ' | leads' : ''}</div></div>`;
+      <div class="ch-score"><b>${wins[i]}</b> categories led</div></div>`;
   }).join('')}</div>`;
-  const head = `<thead><tr><th>Stat</th>${players.map((p, i) => `<th><div class="cmp-name"><i class="cmp-swatch" style="background:${colors[i]}"></i><span class="cmp-full">${nameLink(p.Player)}</span><span class="cmp-short">${nameLink(p.Player, { label: p.Player.split(' ').slice(-1)[0] })}</span></div><div class="cmp-sub">${p.Position||''} | ${(() => { const sp = careerSpan(p.Season); return sp ? `${sp[0]}–${sp[1] === Infinity ? 'now' : sp[1]}` : (p.Season || ''); })()}${isActive(p) ? ' | Active' : ''}</div></th>`).join('')}</tr></thead>`;
-  out.innerHTML = `${board}
-    ${fingerprintHtml(players, colors, { title: 'Fingerprint' })}
+  const h2h = cmpHeadToHead(players), last = p => p.Player.split(' ').slice(-1)[0];
+  const h2hCard = h2h.length ? `<div class="chart-card rb-card cmp-h2h"><div class="chart-title">${icon('trophy', 'ic-champ')} Head-to-Head <span class="muted">Finals</span></div>
+    <div class="h2h-score">${players.map((p, i) => `<span style="--sw:${colors[i]}"><b>${h2h.filter(x => x.w === i).length}</b>${last(p)}</span>`).join('<i>|</i>')}</div>
+    ${h2h.map(x => `<div class="rb-row"><span class="rb-rank"><i class="cmp-swatch" style="background:${colors[x.w]}"></i></span><span class="rb-main">${seasonLink(x.y)}</span><span class="rb-val rb-val-sm">${last(players[x.w])} def. ${last(players[x.l])}</span></div>`).join('')}</div>` : '';
+  const head = `<thead><tr><th>Stat</th>${players.map((p, i) => `<th><div class="cmp-name"><i class="cmp-swatch" style="background:${colors[i]}"></i><span class="cmp-full">${nameLink(p.Player)}</span><span class="cmp-short">${nameLink(p.Player, { label: last(p) })}</span></div><div class="cmp-sub">${p.Position||''} | ${yrs(p)}</div></th>`).join('')}</tr></thead>`;
+  out.innerHTML = `${board}${h2hCard}
+    ${fingerprintHtml(players, colors, { title: 'Fingerprint', noNote: true })}
     <div style="overflow-x:auto;margin-top:8px"><table class="cmp-table cmp-n${players.length}">${head}<tbody>${rows}</tbody></table></div>`;
+  // Long names shrink to stay on one line
+  // (a play type shrinks to 10 px at most, then wraps rather than being cut)
+  const fit = () => out.querySelectorAll('.ch-name, .ch-type').forEach(el => { el.style.fontSize = ''; el.classList.remove('ch-wrap'); let size = parseFloat(getComputedStyle(el).fontSize);
+    const min = el.classList.contains('ch-type') ? (players.length === 3 ? 10 : 12) : 11;
+    for (let i = 0; i < 40 && el.scrollWidth > el.clientWidth + 1 && size > min; i++) { size -= 0.5; el.style.fontSize = size + 'px'; }
+    if (el.scrollWidth > el.clientWidth + 1) el.classList.add('ch-wrap'); });
+  fit(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
 }
 
 // =====================================================================
@@ -6819,7 +6951,7 @@ function finalsYears(p) {
     const won = Math.max(getNum(p.Champions), 0), lost = Math.max(getNum(p['Finals App']) - won, 0);
     const nW = [], nL = [], cW = [], cL = [];
     DB.history.forEach(h => { const y = Number(h.Season); if (!(y >= span[0] && y <= end)) return; const f = finalsTeams(y);
-      if ([h.Star1, h.Star2, h.Star3, h.FMVP].some(x => isMe(x, y))) nW.push(y); else if (red.includes(f.champ)) cW.push(y);
+      if ([h.Star1, h.Star2, h.Star3, champFmvp(h)].some(x => isMe(x, y))) nW.push(y); else if (red.includes(f.champ)) cW.push(y);
       if ([h.RU1, h.RU2, h.RU3].some(x => isMe(x, y))) nL.push(y); else if (teams.includes(f.ru)) cL.push(y); });
     out.won = cW.length && cW.length === won - nW.length ? [...nW, ...cW] : nW;
     out.lost = cL.length && cL.length === lost - nL.length ? [...nL, ...cL] : nL;
@@ -6838,7 +6970,7 @@ function titlesWithTeamHistory(p, team) {
   return cached('titlesWith|' + p.Player + '|' + team, () => DB.history.filter(h => {
     const champ = fullTeamName(extractChampTeam(h.Finals || ''));
     if (champ !== team) return false;
-    return [h.Star1, h.Star2, h.Star3, h.FMVP].some(x => x && x !== '-' && resolvePlayer(String(x).replace(/\s*\(\d+\)\s*$/, '').trim(), h.Season) === p);
+    return [h.Star1, h.Star2, h.Star3, champFmvp(h)].some(x => x && x !== '-' && resolvePlayer(String(x).replace(/\s*\(\d+\)\s*$/, '').trim(), h.Season) === p);
   }).length);
 }
 // Teams in the order recorded on the player's row (full names; repeats kept as separate stints)
@@ -6847,6 +6979,38 @@ function playerTeams(p) {
   for (let i = 1; i <= 11; i++) { const v = p[i === 1 ? 'Team' : 'Team' + i]; if (v) out.push(fullTeamName(v)); }
   return out;
 }
+// Seasons he could have spent with each team (end years). Retired-number years are exact.
+// Otherwise the row's team order is used with the seasons the workbook pins to a team (award logos,
+// stat titles, Finals, an active player's current team, the first span of retired years):
+// a pin on a later team ends the teams before it, a pin on an earlier team starts the ones after.
+// When the pins disagree with the row's order, the order is not trusted and the whole career counts.
+function teamWindows(p) {
+  p = ownRecord(p);
+  return cached('teamWindows|' + p.Player, () => {
+    const teams = playerTeams(p), span = careerSpan(p.Season); if (!span || !teams.length) return [];
+    const end = Math.min(span[1], DB.latestSeason || span[1]), pins = [], exact = {};
+    const pin = (y, t) => { y = Number(y); if (y >= span[0] && y <= end && teams.includes(t)) pins.push([y, t]); };
+    const me = (raw, yr) => raw && raw !== '-' && resolvePlayer(String(raw).replace(/\s*\(\d+\)\s*$/, '').trim(), yr) === p;
+    (DB.retiredList || []).forEach(r => { if (!r.years || r.type !== 'Player' || resolveRetired(r) !== p) return;
+      const t = teamByCode(r.code)?.Team; if (!teams.includes(t)) return;
+      const rs = String(r.years).split(/\s*,\s*/).map(part => part.match(/(\d{4})\D+(\d{4})/)).filter(Boolean).map(m => [Number(m[1]) + 1, Number(m[2])]);
+      if (!rs.length) return; exact[t] = rs; pin(rs[0][0], t); pin(rs[0][1], t); });
+    (DB.history || []).forEach(h => ['MVP', 'FMVP', 'DPOY', 'ROTY'].forEach(k => { if (h[k + 'Team'] && me(h[k], h.Season)) pin(h.Season, h[k + 'Team']); }));
+    (DB.statLeaders || []).forEach(r => ['Pts', 'Reb', 'Ast', 'Stl', 'Blk', 'Min'].forEach(k => { if (r[k + 'Team'] && me(r[k + 'Leader'], r.Season)) pin(r.Season, fullTeamName(r[k + 'Team'])); }));
+    const fy = finalsYears(p); fy.won.forEach(y => pin(y, finalsTeams(y).champ)); fy.lost.forEach(y => pin(y, finalsTeams(y).ru));
+    if (DB.currentPlayers.some(c => ownRecord(c) === p)) pin(end, teams[teams.length - 1]);
+    const idx = t => teams.map((x, k) => x === t ? k : -1).filter(k => k >= 0);
+    const ordered = !pins.some(([y1, t1]) => pins.some(([y2, t2]) => { const a = idx(t1), b2 = idx(t2); return a.length === 1 && b2.length === 1 && a[0] < b2[0] && y2 < y1; }));
+    return teams.map((t, i) => {
+      if (exact[t]) return { team: t, ranges: exact[t] };
+      let lo = span[0], hi = end;
+      if (ordered) pins.forEach(([y, pt]) => { const ks = idx(pt); if (Math.max(...ks) < i) lo = Math.max(lo, y); if (Math.min(...ks) > i) hi = Math.min(hi, y); });
+      return { team: t, ranges: [lo <= hi ? [lo, hi] : [span[0], end]] };
+    });
+  });
+}
+// Could he have played for this team in these seasons (end years, inclusive)?
+const playedHereIn = (p, team, from, to) => teamWindows(p).some(w => w.team === team && w.ranges.some(([lo, hi]) => lo <= to && hi >= from));
 function retiredFor(p) {
   return retiredNums(p).map(r => { const [num, ...rest] = String(r).trim().split(/\s+/); return { num, team: fullTeamName(rest.join(' ')) }; }).filter(r => r.team);
 }
@@ -7004,7 +7168,7 @@ function honorsHereText(l) {
 function legendsHtml(team) {
   const list = franchiseLegends(team);
   if (!list.length) return '';
-  const row = (l, i) => `<div class="rb-row"><span class="rb-rank">${i + 1}</span><span class="rb-main">${nameLink(l.p.Player)} ${posBadge(l.p.Position)}
+  const row = (l, i) => `<div class="rb-row"><span class="rb-rank">${i + 1}</span><span class="rb-main">${nameLink(l.p.Player)}
       <span class="journey-tags">${l.ret.map(r => `<em class="tag-ret">#${r.num} retired</em>`).join('')}${l.titles ? `<em class="tag-gold">${icon('trophy')} ${l.titles} here</em>` : ''}${l.oneTeam ? '<em class="tag-plain">One-team career</em>' : ''}${isActive(l.p) ? '<em class="tag-plain">Active</em>' : ''}</span></span>
       <span class="rb-val" title="Points with this team">${Math.round(l.here * 10) / 10}</span><span class="rb-sub">Here: ${honorsHereText(l)}</span></div>`;
   return `<div class="modal-section"><div class="modal-section-title">${icon('star')} Franchise Legends</div>
@@ -7111,52 +7275,206 @@ function autoStyleGroup(p) {
 }
 function styleGroup(p) { const o = styleGroupOverrides()[p.Player]; return STYLE_GROUP_NAME[o] ? o : autoStyleGroup(p); }
 const STYLE_SIG = {
-  usg: p => advStats(p).usg, pts: p => advStats(p).pts36, astr: p => advStats(p).astr, ast: p => advStats(p).ast36,
+  usg: p => advStats(p).usg, pts: p => advStats(p).pts36, ppg: p => perGame(p, 'PTS'), astr: p => advStats(p).astr, ast: p => advStats(p).ast36,
   three: p => advStats(p).par3, ftr: p => advStats(p).ftr, reb: p => advStats(p).reb36, oreb: p => advStats(p).orebp,
   blk: p => { const b = perGame(p, 'BLK'), m = perGame(p, 'MIN'), sp = careerSpan(p.Season); return b === null || !m || (sp && sp[0] < 1974) ? null : b * 36 / m; },
   stl: p => { const v = perGame(p, 'STL'), m = perGame(p, 'MIN'), sp = careerSpan(p.Season); return v === null || !m || (sp && sp[0] < 1974) ? null : v * 36 / m; },
+  // 3P% counts only with 250+ threes made (the NBA's own minimum for career leaders)
+  tpp: p => { const v = getNum(p['3P%']), m = getNum(p['3PM']); return v === -Infinity || !(m >= 250) ? null : v; },
+  td: p => { const t = getNum(p.TD3), g = getNum(p.GP); return t === -Infinity || !(g > 0) ? null : t / g; },
+  dd: p => { const t = getNum(p.DD2), g = getNum(p.GP); return t === -Infinity || !(g > 0) ? null : t / g; },
+  // Skills only: true shooting (2,000+ shots), FT% (500+ made), rebounds per 36 split into offense and defense (from 1973-74)
+  ts: p => getNum(p.FGA) >= 2000 ? advStats(p).ts : null,
+  ftp: p => { const v = getNum(p['FT%']), m = getNum(p.FTM); return v === -Infinity || !(m >= 500) ? null : v; },
+  oreb36: p => { const o = getNum(p['Avg OREB']), m = perGame(p, 'MIN'), sp = careerSpan(p.Season); return o === -Infinity || !m || (sp && sp[0] < 1974) ? null : o * 36 / m; },
+  dreb36: p => { const o = getNum(p['Avg OREB']), r = perGame(p, 'REB'), m = perGame(p, 'MIN'), sp = careerSpan(p.Season); return o === -Infinity || r === null || !m || (sp && sp[0] < 1974) ? null : (r - o) * 36 / m; },
 };
+// Era: the middle season of a career (an active career runs to the latest season)
+const careerMid = p => { const sp = careerSpan(p.Season); if (!sp || !sp[0]) return null; const e = sp[1] === Infinity || isActive(p) ? (DB.latestSeason || sp[0]) : sp[1]; return (sp[0] + e) / 2; };
+// A stat against its era: his number ÷ the average of his group (guards, wings or bigs) among players whose career
+// middle is within 10 years of his (the 15 nearest when fewer had it), so a 1985 three-point shooter and a 2020 one
+// are judged by their own times (g '*' compares every position)
+function eraRatio(k, p, g) {
+  const sig = STYLE_SIG[k] || TITLE_SIG[k], v = sig(p), mid = careerMid(p); if (v === null || v === undefined || isNaN(v) || mid === null) return null;
+  const all = cached('eraVals|' + k + g, () => everyPlayer().filter(x => hasAvg(x) && (g === '*' || styleGroup(x) === g)).map(x => ({ m: careerMid(x), v: sig(x) })).filter(x => x.m !== null && x.v !== null && x.v !== undefined && !isNaN(x.v)));
+  const mean = cached('eraMean|' + k + g + '|' + Math.round(mid), () => { const c = Math.round(mid), d = all.map(x => ({ v: x.v, d: Math.abs(x.m - c) })).sort((x, y) => x.d - y.d); let l = d.filter(x => x.d <= 10); if (l.length < 15) l = d.slice(0, 15); return l.length ? l.reduce((t, x) => t + x.v, 0) / l.length : null; });
+  return mean > 1e-9 ? v / mean : null;
+}
 function styleSignals(p) {
   p = ownRecord(p);
   return cached('style|' + p.Player, () => {
     const g = hasAvg(p) ? styleGroup(p) : null; if (!g) return null;
     const pool = cached('stylePool|' + g, () => careerPlayers().filter(x => styleGroup(x) === g));
-    const pct = k => { const v = STYLE_SIG[k](p); if (v === null || v === undefined || isNaN(v)) return null;
-      const vals = cached('styleVals|' + g + k, () => pool.map(STYLE_SIG[k]).filter(x => x !== null && x !== undefined && !isNaN(x)));
+    // Percentile of his era-adjusted number among retired players of his group, from every era
+    const pct = k => { const v = eraRatio(k, p, g); if (v === null) return null;
+      const vals = cached('styleVals|' + g + k, () => pool.map(x => eraRatio(k, x, g)).filter(x => x !== null));
       return vals.length < 10 ? null : (vals.filter(x => x < v).length + vals.filter(x => x === v).length / 2) / vals.length * 100; };
     const o = {}; Object.keys(STYLE_SIG).forEach(k => o[k] = pct(k));
+    // A triple-double is the same 10/10/10 at every position, so it is judged against every retired player of his era
+    o.tdAll = (() => { const v = eraRatio('td', p, '*'); if (v === null) return null;
+      const vals = cached('styleVals|*td', () => careerPlayers().map(x => eraRatio('td', x, '*')).filter(x => x !== null));
+      return vals.length < 10 ? null : (vals.filter(x => x < v).length + vals.filter(x => x === v).length / 2) / vals.length * 100; })();
     const both = (a, b) => a !== null && b !== null ? (a + b) / 2 : a ?? b;
-    o.scr = both(o.usg, o.pts); o.pass = both(o.astr, o.ast); o.def = o.stl !== null && o.blk !== null ? (o.stl + o.blk) / 2 : null;
+    // Types and the Scoring skill both count points only, so a Scoring Machine always has scoring stars
+    o.ptsk = both(o.pts, o.ppg); o.scr = o.ptsk; o.pass = both(o.astr, o.ast); o.def = o.stl !== null && o.blk !== null ? (o.stl + o.blk) / 2 : null;
+    o.shoot = o.three !== null ? both(o.three, o.tpp) : null;
     o.glass = o.reb !== null ? (o.oreb !== null ? (o.reb * 2 + o.oreb) / 3 : o.reb) : null;
+    o.drebk = o.dreb36 ?? o.reb; o.vers = o.td;
+    o.shootk = o.three !== null && o.tpp !== null ? both(o.three, o.tpp) : null;
     return { g, o };
   });
 }
-// Each style: its signals (averaged) and the conditions it needs
+// Triple-Double Threat: open to every group, for players who fill all three columns
+const TDT = ['Triple-Double Threat', o => [o.tdAll, o.pass, o.glass], (o, p) => o.tdAll >= 85 && STYLE_SIG.td(p) >= 0.05];
+// All-Around Star: picked in styleRanking (never by its own signals) from five areas, each his best skill in it:
+// Scoring (points, efficiency, threes, free throws, slashing) | Playmaking | Rebounding | Defense (steals, blocks) | Versatility
+const AROUND_AREAS = [['ptsk', 'ts', 'shootk', 'ftp', 'ftr'], ['pass'], ['drebk', 'oreb36'], ['stl', 'blk'], ['vers']];
+const AAS = ['All-Around Star', () => [null]];
+// Each type: its signals (averaged) and the conditions it needs. A type can belong to more than one group;
+// a player is only ever measured against his own group.
 const STYLES = {
-  G: [['Scoring Guard', o => [o.scr], o => o.pass < 65], ['Pass-First Guard', o => [o.pass], o => o.scr < 65],
-      ['Combo Guard', o => [o.scr, o.pass], o => o.scr >= 55 && o.pass >= 55], ['Long-Range Guard', o => [o.three]],
-      ['Defensive Guard', o => [o.stl], o => o.scr < 55]],
-  W: [['Scoring Wing', o => [o.scr]], ['Long-Range Wing', o => [o.three]], ['Slashing Wing', o => [o.ftr], o => o.three === null || o.three < 50],
-      ['Playmaking Wing', o => [o.pass]], ['Two-Way Wing', o => [o.def, o.scr], o => o.def >= 65 && o.scr >= 45]],
-  B: [['Interior Big', o => [o.scr, o.ftr], o => o.three === null || o.three < 45], ['Stretch Big', o => [o.three]],
-      ['Rebounding Big', o => [o.glass]], ['Rim-Protecting Big', o => [o.blk]], ['Playmaking Big', o => [o.pass]]],
+  G: [['Scoring Machine', o => [o.scr], o => o.scr >= 60 && o.pass < 50], ['Pure Point', o => [o.pass], o => o.scr < 50],
+      ['Playmaker', o => [o.scr, o.pass], o => o.scr >= 50 && o.pass >= 50], ['Sharpshooter', o => [o.three]],
+      ['Slasher', o => [o.ftr], o => o.three === null || o.three < 50], ['Perimeter Stopper', o => [o.stl], o => o.scr < 55], TDT, AAS],
+  W: [['Scoring Machine', o => [o.scr], o => o.scr >= 60 && (o.def === null || o.def < 60)], ['Sharpshooter', o => [o.three]], ['Slasher', o => [o.ftr], o => o.three === null || o.three < 50],
+      ['Playmaker', o => [o.pass]], ['Two-Way Star', o => [o.def, o.scr], o => o.def >= 60 && o.scr >= 55],
+      ['3-and-D', o => [o.three, o.def], o => o.scr < 55], TDT, AAS],
+  B: [['Post Scorer', o => [o.scr], o => (o.three === null || o.three < 50) && o.scr >= 55], ['Stretch Big', o => [o.three]],
+      ['Glass Cleaner', o => [o.glass]], ['Rim Protector', o => [o.blk], o => o.scr < 55], ['Point Center', o => [o.pass]],
+      ['Two-Way Big', o => [o.scr, o.blk], o => o.scr >= 60 && o.blk >= 60], TDT, AAS],
 };
 const STYLE_DESC = {
-  'Scoring Guard': 'Carries the scoring load', 'Pass-First Guard': 'Sets up others first', 'Combo Guard': 'Scores and creates in equal measure',
-  'Long-Range Guard': 'Shot diet built on threes', 'Defensive Guard': 'Steals and defense over scoring',
-  'Scoring Wing': 'Carries the scoring load', 'Long-Range Wing': 'Shot diet built on threes', 'Slashing Wing': 'Attacks the rim and draws fouls',
-  'Playmaking Wing': 'Creates for others', 'Two-Way Wing': 'Defends and scores',
-  'Interior Big': 'Scores inside and draws fouls', 'Stretch Big': 'Spaces the floor with threes', 'Rebounding Big': 'Owns the glass',
-  'Rim-Protecting Big': 'Blocks shots and guards the rim', 'Playmaking Big': 'Passes like a guard',
+  'Scoring Machine': 'Carries the scoring load', 'Pure Point': 'Sets up others first', 'Playmaker': 'Creates for himself and others',
+  'Sharpshooter': 'Shot diet built on threes', 'Slasher': 'Attacks the rim and draws fouls', 'Perimeter Stopper': 'Steals and defense over scoring',
+  'Two-Way Star': 'Defends and scores', '3-and-D': 'Spaces the floor and defends',
+  'Post Scorer': 'Scores inside', 'Stretch Big': 'Spaces the floor with threes', 'Glass Cleaner': 'Owns the glass',
+  'Rim Protector': 'Blocks shots and guards the rim', 'Point Center': 'Passes like a guard', 'Two-Way Big': 'Scores inside and protects the rim',
+  'Triple-Double Threat': 'Fills all three columns', 'All-Around Star': 'Outstanding in three different areas',
 };
-function playerStyle(p) {
+// One name, 2K style: his next best type as a word in front of his main type ("Slashing Playmaker")
+const STYLE_ADJ = { 'Scoring Machine': 'Scoring', 'Pure Point': 'Pass-First', 'Playmaker': 'Playmaking', 'Sharpshooter': 'Sharpshooting', 'Slasher': 'Slashing',
+  'Perimeter Stopper': 'Defensive', 'Two-Way Star': 'Two-Way', '3-and-D': '3-and-D', 'Post Scorer': 'Post', 'Stretch Big': 'Stretch', 'Glass Cleaner': 'Glass-Cleaning',
+  'Rim Protector': 'Rim-Protecting', 'Point Center': 'Passing', 'Two-Way Big': 'Two-Way', 'Triple-Double Threat': 'Triple-Double', 'All-Around Star': 'All-Around' };
+const STYLE_NOUN = { '3-and-D': '3-and-D Wing' };
+// Second types that would contradict or repeat the main type ("Scoring Pure Point", "Two-Way 3-and-D Wing") are skipped
+const STYLE_CLASH = [['Scoring Machine', 'Pure Point'], ['Scoring Machine', 'Perimeter Stopper'], ['Pure Point', 'Perimeter Stopper'],
+  ['Playmaker', 'Pure Point'], ['Playmaker', 'Scoring Machine'], ['Two-Way Star', '3-and-D'], ['Two-Way Big', 'Rim Protector'], ['Two-Way Big', 'Post Scorer'], ['Triple-Double Threat', 'All-Around Star']];
+const styleClash = (a, b) => STYLE_CLASH.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
+function playerTypeName(p) {
+  // The name always takes his next best type, so nearly everyone gets a two-part name
+  const r = styleRanking(p), main = r[0] && r[0].name; if (!main) return '';
+  const second = (r.slice(1).find(x => !styleClash(main, x.name)) || {}).name;
+  return (second ? STYLE_ADJ[second] + ' ' : '') + (STYLE_NOUN[main] || main);
+}
+// Top skills, 2K style: his three best signals within his group, with stars (90th percentile 3, 75th 2, 60th 1)
+const SKILLS = [['Scoring', 'ptsk'], ['Efficiency', 'ts'], ['Playmaking', 'pass'], ['Three-Point', 'shootk'], ['Free Throws', 'ftp'], ['Slashing', 'ftr'],
+  ['Rebounding', 'drebk'], ['Offensive Rebounding', 'oreb36'], ['Steals', 'stl'], ['Shot Blocking', 'blk'], ['Versatility', 'vers']];
+function playerSkills(p) {
   const s = styleSignals(p); if (!s) return [];
-  const ranked = STYLES[s.g].map(([name, sig, need]) => { const v = sig(s.o); if (v.some(x => x === null || x === undefined)) return null;
-    if (need && !need(s.o)) return null; return { name, score: v.reduce((a, b) => a + b, 0) / v.length }; })
+  const all = SKILLS.map(([label, k]) => ({ k, label: k === 'ftr' && s.g === 'B' ? 'Drawing Fouls' : label, v: s.o[k] })).filter(x => x.v !== null && x.v !== undefined && x.v >= 60)
+    .sort((a, b) => b.v - a.v);
+  return all.slice(0, 3).map(x => ({ label: x.label, stars: x.v >= 90 ? 3 : x.v >= 75 ? 2 : 1 }));
+}
+// Every type that fits him, best first
+// Shooting types need a real three-point diet: 1+ attempt per game
+const SHOOT_TYPES = ['Sharpshooter', 'Stretch Big', '3-and-D'];
+// Types whose name promises a real number also need it in his career averages
+const pct3 = p => { const v = getNum(p['3P%']); return v === -Infinity ? null : v > 1 ? v / 100 : v; };
+const TYPE_FLOOR = { 'Scoring Machine': p => perGame(p, 'PTS') >= 20, 'Glass Cleaner': p => perGame(p, 'REB') >= 9,
+  'Pure Point': p => perGame(p, 'AST') >= 7, 'Sharpshooter': p => pct3(p) >= 0.35, 'Stretch Big': p => pct3(p) >= 0.33 };
+const threesPerGame = p => { const a = getNum(p['3PA']), g = getNum(p.GP); return a > 0 && g > 0 ? a / g : 0; };
+function styleRanking(p) {
+  p = ownRecord(p); const s = styleSignals(p); if (!s) return [];
+  const r = STYLES[s.g].map(([name, sig, need]) => { const v = sig(s.o); if (v.some(x => x === null || x === undefined)) return null;
+    if (need && !need(s.o, p)) return null; if (SHOOT_TYPES.includes(name) && threesPerGame(p) < 1) return null; if (TYPE_FLOOR[name] && !TYPE_FLOOR[name](p)) return null; return { name, score: v.reduce((a, b) => a + b, 0) / v.length }; })
     .filter(Boolean).sort((a, b) => b.score - a.score);
+  // Triple-Double Threat is the top level: it leads his list, and All-Around Star is left out
+  const tdt = r.find(x => x.name === 'Triple-Double Threat');
+  if (tdt) return [tdt, ...r.filter(x => x !== tdt)];
+  // Top 15% of his group in three of five areas makes him an All-Around Star
+  const top = AROUND_AREAS.map(ks => Math.max(...ks.map(k => s.o[k] ?? -1))).filter(v => v >= 85).sort((a, b) => b - a);
+  return top.length >= 3 ? [{ name: 'All-Around Star', score: (top[0] + top[1] + top[2]) / 3 }, ...r] : r;
+}
+// Pantheon titles: one holder each, all-time. Half quality (per-game numbers against every position in his era),
+// half quantity (career totals), each as a share of the best in the database; 500+ games
+const careerTotal = (p, k) => { const v = getNum(p[k]); if (v !== -Infinity && v > 0) return v; const pg = perGame(p, k), g = getNum(p.GP); return pg !== null && g > 0 ? pg * g : null; };
+const TITLE_SIG = {
+  apg: p => perGame(p, 'AST'), rpg: p => perGame(p, 'REB'), tpmg: p => perGame(p, '3PM'), ddr: p => STYLE_SIG.dd(p),
+  astto: p => { const sp = careerSpan(p.Season); return sp && sp[0] >= 1978 ? advStats(p).astTo : null; },
+};
+const TITLE_TOTAL = {
+  pts: p => careerTotal(p, 'PTS'), ast: p => careerTotal(p, 'AST'), reb: p => careerTotal(p, 'REB'), tpm: p => careerTotal(p, '3PM'),
+  td: p => { const v = getNum(p.TD3); return v === -Infinity ? null : v; }, dd: p => { const v = getNum(p.DD2); return v === -Infinity ? null : v; },
+  stocks: p => { const sp = careerSpan(p.Season); if (sp && sp[0] < 1974) return null; const s = careerTotal(p, 'STL'), b = careerTotal(p, 'BLK'); return s === null || b === null ? null : s + b; },
+};
+// In the order they are handed out: each goes to the best player who has no title yet
+const TITLES = [
+  ['The GOAT', 'pool'], ['The Champion', 'pool'], ['Mr. MVP', 'pool'], ['The Scorer', ['ppg', 'pts'], 'pts'], ['Mr. June', 'pool'],
+  ['Point God', ['apg', 'astto'], 'ast'], ['Mr. Triple-Double', ['td'], 'td'], ['Mr. Double-Double', ['ddr'], 'dd'],
+  ['The Sniper', ['tpp', 'tpmg'], 'tpm'], ['King of the Glass', ['rpg', 'reb'], 'reb'],
+  ['The Wall', ['stl', 'blk'], 'stocks'], ['The Machine', ['ts'], 'pts'], ['One of a Kind', 'pool'],
+];
+const TITLE_MEANING = {
+  'The GOAT': 'The greatest player of all time', 'The Champion': 'The greatest winner of all time', 'Mr. MVP': 'The most valuable player of all time', 'Mr. June': 'The best Finals player of all time',
+  'Mr. Double-Double': 'The double-double king', 'The Scorer': 'The best scorer of all time',
+  'Point God': 'The best passer of all time', 'Mr. Triple-Double': 'The triple-double king', 'The Sniper': 'The best three-point shooter of all time',
+  'King of the Glass': 'The best rebounder of all time', 'The Wall': 'The best defender of all time', 'The Machine': 'The most efficient scorer of all time',
+  'One of a Kind': 'The rarest skill set ever',
+};
+function titleBoard() {
+  return cached('titles', () => {
+    const pool = everyPlayer().filter(x => hasAvg(x) && getNum(x.GP) >= 500);
+    const shares = {};
+    const share = (key, f, x) => { if (!shares[key]) { const m = new Map(); pool.forEach(y => { const v = f(y); if (v !== null && v !== undefined && !isNaN(v)) m.set(y.Player, v); });
+      const mx = Math.max(...m.values()); shares[key] = new Map([...m].map(([n, v]) => [n, mx > 0 ? v / mx * 100 : 0])); } return shares[key].get(x.Player) ?? null; };
+    const quality = (k, x) => share('q|' + k, y => eraRatio(k, y, '*'), x), quantity = (k, x) => share('t|' + k, TITLE_TOTAL[k], x);
+    const mean = a => a.some(v => v === null) ? null : a.reduce((t, v) => t + v, 0) / a.length;
+    const score = {
+      'The GOAT': x => legacy(x).total,
+      'The Champion': x => { const c = getNum(x.Champions); return c > 0 ? c + Math.max(0, getNum(x.FMVP)) / 100 : null; },
+      'Mr. MVP': x => { const c = getNum(x.MVP); return c > 0 ? c + Math.max(0, getNum(x['1st Team'])) / 100 : null; },
+      'Mr. June': x => { const c = getNum(x.FMVP); return c > 0 ? c + Math.max(0, getNum(x.Champions)) / 100 : null; },
+      // Every three-star skill counts 90 or more, so the sum ranks by how many first and how strong second
+      'One of a Kind': x => { const s = styleSignals(x); const t = s ? SKILLS.map(([, k]) => s.o[k]).filter(v => v >= 90) : []; return t.length ? t.reduce((a, b) => a + b, 0) : null; },
+    };
+    const taken = new Set();
+    // Each title: its holder and the next four in line (who may hold another title)
+    return TITLES.map(([name, q, t]) => {
+      const f = score[name] || (x => { if (name === 'The Machine' && !(quality('ppg', x) >= 70)) return null;
+        const a = mean(q.map(k => quality(k, x))), b = quantity(t, x); return a === null || b === null ? null : (a + b) / 2; });
+      const ranked = pool.map(x => ({ x, v: f(x) })).filter(r => r.v !== null && r.v !== undefined && !isNaN(r.v)).sort((a, b) => b.v - a.v);
+      // Score 0-100: his number as a share of the best one
+      const top = ranked.length ? ranked[0].v : 0; ranked.forEach(r => r.score = top > 0 ? r.v / top * 100 : 0);
+      const h = ranked.find(r => !taken.has(r.x.Player)) || null;
+      if (h) taken.add(h.x.Player);
+      return { name, holder: h && h.x, score: h && h.score, contenders: ranked.filter(r => r !== h).slice(0, 4).map(r => ({ p: r.x, score: r.score })) };
+    });
+  });
+}
+// The two numbers each Pantheon title shows
+const TITLE_STATS = {
+  'The GOAT': p => [`${Math.round(legacy(p).total).toLocaleString('en-US')} Legacy`, `${Math.max(0, getNum(p.MVP))} MVP`],
+  'The Champion': p => [`${Math.max(0, getNum(p.Champions))} titles`, `${Math.max(0, getNum(p['Finals App']))} Finals`],
+  'Mr. MVP': p => [`${Math.max(0, getNum(p.MVP))} MVP`, `${Math.max(0, getNum(p['1st Team']))} All-NBA 1st`],
+  'Mr. June': p => [`${Math.max(0, getNum(p.FMVP))} FMVP`, `${Math.max(0, getNum(p.Champions))} titles`],
+  'Mr. Double-Double': p => [`${Math.max(0, getNum(p.DD2))} DD`, `${((STYLE_SIG.dd(p) || 0) * 100).toFixed(1)}% of games`],
+  'The Scorer': p => [`${perGame(p, 'PTS')?.toFixed(1)} PPG`, `${Math.round(careerTotal(p, 'PTS')).toLocaleString('en-US')} PTS`],
+  'Point God': p => [`${perGame(p, 'AST')?.toFixed(1)} APG`, `${Math.round(careerTotal(p, 'AST')).toLocaleString('en-US')} AST`],
+  'Mr. Triple-Double': p => [`${Math.max(0, getNum(p.TD3))} TD`, `${((STYLE_SIG.td(p) || 0) * 100).toFixed(1)}% of games`],
+  'The Sniper': p => [`${((pct3(p) || 0) * 100).toFixed(1)} 3P%`, `${Math.round(careerTotal(p, '3PM') || 0).toLocaleString('en-US')} 3PM`],
+  'King of the Glass': p => [`${perGame(p, 'REB')?.toFixed(1)} RPG`, `${Math.round(careerTotal(p, 'REB')).toLocaleString('en-US')} REB`],
+  'The Wall': p => [`${perGame(p, 'STL')?.toFixed(1)} SPG`, `${perGame(p, 'BLK')?.toFixed(1)} BPG`],
+  'The Machine': p => [`${((advStats(p).ts || 0) * 100).toFixed(1)} TS%`, `${perGame(p, 'PTS')?.toFixed(1)} PPG`],
+  'One of a Kind': p => { const s = styleSignals(p), n = s ? SKILLS.filter(([, k]) => s.o[k] >= 90).length : 0; return [`${n} skills at ★★★`]; },
+};
+const titleHolders = () => cached('titleHolders', () => Object.fromEntries(titleBoard().filter(t => t.holder).map(t => [t.holder.Player, t.name])));
+const playerTitle = p => titleHolders()[ownRecord(p).Player] || null;
+function playerStyle(p) {
+  const ranked = styleRanking(p);
   if (!ranked.length) return [];
   // A second style only when it is clearly part of his game too
-  return [ranked[0].name, ...(ranked[1] && ranked[1].score >= 70 ? [ranked[1].name] : [])];
+  const next = ranked.slice(1).find(x => !styleClash(ranked[0].name, x.name));
+  return [ranked[0].name, ...(next && next.score >= 70 ? [next.name] : [])];
 }
 </script>
 <script>
@@ -7500,7 +7818,7 @@ function fingerprintHtml(players, colors, opts) {
         <span class="fp-track"><i class="fp-tick" style="left:0"></i><i class="fp-tick" style="left:50%"></i><i class="fp-tick" style="left:100%"></i>
           <i class="fp-span" style="left:${lo}%;width:${hi - lo}%"></i>${[...r.pts].sort((a, b) => a.i - b.i).map(x => `<i class="fp-dot" style="left:${x.pct}%;background:${colors[x.i]}"></i>`).join('')}</span></div>`;
     }).join('')}
-    <p class="muted fx-note">Percentile among all retired players with career stats (100 = best). Tap or hover a row for the values.</p></div>`;
+    ${opts.noNote ? '' : '<p class="muted fx-note">Percentile among all retired players with career stats (100 = best). Tap or hover a row for the values.</p>'}</div>`;
 }
 
 // Franchise stat tiles: value, league rank and a bar for where that rank sits
@@ -8119,13 +8437,29 @@ function renderStylesPage() {
   const byStyle = cached('styleHolders', () => { const m = {}; everyPlayer().forEach(p => playerStyle(p).forEach((s, i) => { (m[s] = m[s] || [[], []])[i].push(p); }));
     const lv = p => legacy(p).total; Object.values(m).forEach(h => h.forEach(a => a.sort((x, y) => lv(y) - lv(x)))); return m; });
   const names = STYLES[styleState.group].map(s => s[0]);
+  const inGroup = ps => ps.filter(p => styleGroup(p) === styleState.group);
   const list = (ps, label) => ps.length ? `<div><span class="muted">${label}</span> ${ps.map(p => isActive(p) ? `<span class="st-active">${nameLink(p.Player)}</span>` : nameLink(p.Player)).join(', ')}</div>` : '';
   el.innerHTML = `<div class="seg dr-tabs bd-groups st-tabs">${[['G', 'Guards'], ['W', 'Wings'], ['B', 'Bigs']].map(([g, l]) => `<button class="${styleState.group === g ? 'active' : ''}" onclick="styleState.group='${g}';styleState.open=null;renderStylesPage()">${l}</button>`).join('')}</div>
     <div class="st-key"><span class="st-active"><i></i>Active</span></div>
-    <div class="bd-list">${names.map(n => { const h = byStyle[n] || [[], []], open = styleState.open === n;
+    <div class="bd-list">${names.map(n => { const h = (byStyle[n] || [[], []]).map(inGroup), open = styleState.open === n;
       return `<div class="bd-row${open ? ' open' : ''}"><div class="bd-row-head" role="button" tabindex="0" aria-expanded="${open}" onclick="styleState.open=${open ? 'null' : `'${n}'`};renderStylesPage()" onkeydown="if(event.key==='Enter')this.click()">
         <b class="bd-name">${n}</b><span class="muted bd-group">${STYLE_DESC[n] || ''}</span><span class="bd-total">${h[0].length + h[1].length}</span><span class="bd-caret" aria-hidden="true">${open ? '▴' : '▾'}</span></div>
         ${open ? `<div class="bd-holders">${list(h[0], 'Main style')}${list(h[1], 'Second style')}${h[0].length + h[1].length ? '' : '<div class="muted">No one yet.</div>'}</div>` : ''}</div>`; }).join('')}</div>`;
+}
+
+// Pantheon: every title with its holder and the next four in line
+function renderPantheon() {
+  const el = document.getElementById('pantheonContent'); if (!el) return;
+  const held = titleHolders();
+  const nm = p => isActive(p) ? `<span class="st-active">${nameLink(p.Player)}</span>` : nameLink(p.Player);
+  const stats = (t, p) => `<span class="pt-stats">${TITLE_STATS[t](p).join('<i>|</i>')}</span>`;
+  const sc = v => `<span class="pt-score">${v.toFixed(1)}</span>`;
+  el.innerHTML = `<div class="st-key"><span class="st-active"><i></i>Active</span></div><div class="pt-list">${titleBoard().map(({ name, holder, score, contenders }) => `
+    <div class="pt-card">
+      <div class="pt-head"><span class="pt-pill">${icon('star')}${name}</span><span class="pt-mean">${TITLE_MEANING[name]}</span></div>
+      ${holder ? `<div class="pt-holder">${teamLogo(mainTeam(holder).team, 'pt-logo')}<div class="pt-who"><div class="pt-line"><b>${nm(holder)}</b>${sc(score)}</div>${stats(name, holder)}</div></div>` : ''}
+      <div class="pt-next">${contenders.map(({ p, score }, i) => `<div class="pt-row"><span class="pt-rank">${i + 2}</span><div class="pt-who"><div class="pt-line"><span class="pt-name">${nm(p)}${held[p.Player] ? `<span class="pt-other">${held[p.Player]}</span>` : ''}</span>${sc(score)}</div>${stats(name, p)}</div></div>`).join('')}</div>
+    </div>`).join('')}</div>`;
 }
 </script>
 <script>
@@ -8323,6 +8657,25 @@ function runDataCheck() {
     const n = k => { const v = getNum(p[k]); return v === -Infinity ? 0 : Math.round(v); }, losses = n('Finals App') - n('Champions');
     if (yrs.length > losses) add('warn', isActive(p) ? 'Current Player' : 'All Players', cellOf(p, 'Finals App'), `${p.Player}: listed in Runner-Up Stars for ${yrs.length} Finals (${yrs.sort((a, b) => a - b).map(seasonLabel).join(', ')}), but Finals App − Champions = ${losses}.`);
   });
+  // 14. Finals each player's numbers need must exist: named Champion Stars can't outnumber Champions, and his
+  //     teams (red ones for titles) must have won or lost enough Finals during his career to cover the counts
+  everyPlayer().forEach(p => {
+    const span = careerSpan(p.Season); if (!span || !p.Player) return;
+    const sheet = isActive(p) ? 'Current Player' : 'All Players', hd = isActive(p) ? DB.currentPlayers.headers : H;
+    const end = Math.min(span[1], DB.latestSeason || span[1]), teams = playerTeams(p), red = titleTeams(p) || teams;
+    const isMe = (raw, yr) => raw && raw !== '-' && resolvePlayer(String(raw).replace(/\s*\(\d+\)\s*$/, '').trim(), yr) === p;
+    const won = Math.max(getNum(p.Champions), 0), lost = Math.max(getNum(p['Finals App']) - won, 0);
+    const named = [], wins = [], losses = [];
+    DB.history.forEach(h => { const y = Number(h.Season), f = finalsTeams(y), me = [h.Star1, h.Star2, h.Star3, champFmvp(h)].some(x => isMe(x, y));
+      if (me) named.push(y);
+      if (!(y >= span[0] && y <= end)) return;
+      if (me || red.includes(f.champ)) wins.push(y);
+      if ([h.RU1, h.RU2, h.RU3].some(x => isMe(x, y)) || teams.includes(f.ru)) losses.push(y); });
+    const yrs = l => l.sort((a, b) => a - b).map(seasonLabel).join(', ');
+    if (named.length > won) add('warn', sheet, cellOf(p, 'Champions', hd), `${p.Player}: named in Champion Stars for ${named.length} titles (${yrs(named)}), but Champions is ${won}.`);
+    else if (won > wins.length) add('warn', sheet, cellOf(p, 'Champions', hd), `${p.Player}: ${won} titles, but his ${titleTeams(p) ? 'red ' : ''}teams won only ${wins.length} Finals during his career${wins.length ? ` (${yrs(wins)})` : ''}.`);
+    if (lost > losses.length) add('warn', sheet, cellOf(p, 'Finals App', hd), `${p.Player}: ${lost} Finals loss${lost > 1 ? 'es' : ''} (Finals App − Champions), but his teams lost only ${losses.length} Finals during his career${losses.length ? ` (${yrs(losses)})` : ''}.`);
+  });
   // 8. Gaps the user is still filling in
   const missingLeaders = DB.statLeaders.filter(r => !statRowEntered(r)).map(r => r.Season);
   if (missingLeaders.length) add('info', 'Season Stat Leader', '', `${missingLeaders.length} seasons have no leaders entered yet.`);
@@ -8502,7 +8855,7 @@ function stylesHtml() {
       <div class="seg st-pos">${[['', 'All'], ...['PG', 'SG', 'SF', 'PF', 'C'].map(x => [x, x])].map(([k, l]) => `<button class="${(settingsState.stylePos || '') === k ? 'active' : ''}" onclick="settingsState.stylePos='${k}';refreshStyles()">${l}</button>`).join('')}</div></div>
     <div class="mt-list">${rows.map(({ p, auto, size, close }) => { const pick = d[p.Player] || '';
       return `<div class="mt-row${close ? ' is-close' : ''}"><div class="mt-who"><span>${nameLink(p.Player)} ${posBadge(p.Position)}${close ? ' <span class="mt-close">Close call</span>' : ''}</span>
-        <small class="muted">${pick ? `Chosen by you | rule: ${nm(auto)}` : `${nm(auto)}${size !== null ? ` | size ${Math.round(size)}` : ''}`} | ${playerStyle(p).join(' | ') || '—'}</small></div>
+        <small class="muted">${pick ? `Chosen by you | rule: ${nm(auto)}` : `${nm(auto)}${size !== null ? ` | size ${Math.round(size)}` : ''}`} | ${playerTypeName(p) || '—'}</small></div>
         <select aria-label="Group for ${p.Player.replace(/"/g, '&quot;')}" onchange="setStyleDraft('${jsArg(p.Player)}',this.value)">
           <option value="">Rule: ${nm(auto)}</option>${['G', 'W', 'B'].map(g => `<option value="${g}"${pick === g ? ' selected' : ''}>${nm(g)}</option>`).join('')}</select></div>`; }).join('') || '<p class="muted">Nothing matches.</p>'}</div></div>`;
 }
@@ -8669,10 +9022,26 @@ function renderGlossary() {
   if (t === 'styles') body = [
     glCard('How styles work', 'people', [
       glRow('Group', 'Each player is compared with his own group', 'PG: Guard | SG: Guard, or Wing if he rebounds and blocks like a forward | SF: Wing | PF, C: Big'),
-      glRow('Main style', 'The style his numbers fit best within his group', 'Each style scores his percentiles in its stats'),
-      glRow('Second style', 'The next best fit, shown only when it is clearly part of his game too', 'Score of 70 or more'),
+      glRow('Era', 'Every stat is first compared with his era', 'His number ÷ the average of his group whose career middle is within 10 years of his'),
+      glRow('Main type', 'The type his numbers fit best within his group', 'Each type scores his percentiles in its stats'),
+      glRow('Triple-Double Threat', 'The top type: fills all three columns', '85th percentile in triple-doubles per game against every position in his era | 5%+ of games'),
+      glRow('All-Around Star', 'Outstanding in three different areas', '85th percentile in three of: Scoring | Playmaking | Rebounding | Defense | Versatility'),
+      glRow('Shooting types', 'Sharpshooter | Stretch Big | 3-and-D', '1+ three-point attempt per game'),
+      glRow('Minimums', 'Career averages some types also need', 'Scoring Machine 20+ PPG | Pure Point 7+ APG | Glass Cleaner 9+ RPG | Sharpshooter 35%+ 3P% | Stretch Big 33%+ 3P%'),
+      glRow('Second type', 'The next best fit, listed on the Play Styles page when it is clearly part of his game too', 'Score of 70 or more'),
+      glRow('Type name', 'His next best type in front of his main type', 'Slasher + Playmaker = Slashing Playmaker | Types that repeat or contradict it are skipped'),
     ]),
-    ...['Guard', 'Wing', 'Big'].map(g => glCard(g + 's', 'jersey', Object.entries(STYLE_DESC).filter(([n]) => n.endsWith(' ' + g)).map(([n, d]) => glRow(n, d, '')))),
+    ...[['G', 'Guards'], ['W', 'Wings'], ['B', 'Bigs']].map(([g, l]) => glCard(l, 'jersey', STYLES[g].map(([n]) => glRow(n, STYLE_DESC[n], '')))),
+    glCard('Top skills', 'star', [glRow('Stars', 'His three best skills within his group', '90th percentile ★★★ | 75th ★★ | 60th ★'), glRow('Scoring', 'Points per game and per 36 minutes', ''),
+      glRow('Efficiency', 'True shooting', 'Points ÷ (2 × (FGA + 0.44 × FTA)) | 2,000+ shots'),
+      glRow('Playmaking', 'Assists per 36 minutes and per turnover', ''),
+      glRow('Three-Point', 'How often he shoots threes and how well', 'Share of shots from three and 3P% (250+ threes made)'),
+      glRow('Free Throws', 'FT%', '500+ free throws made'),
+      glRow('Slashing', 'Free throws drawn per shot', 'Drawing Fouls for bigs'),
+      glRow('Rebounding', 'Defensive rebounds per 36 minutes', 'All rebounds before 1973-74'),
+      glRow('Offensive Rebounding', 'Offensive rebounds per 36 minutes', 'From 1973-74'),
+      glRow('Steals | Shot Blocking', 'Per 36 minutes', 'From 1973-74'),
+      glRow('Versatility', 'Triple-doubles per game', '')]),
   ].join('');
   if (t === 'active') body = glCard('Active Players', 'people', [
     glRow('Averages', 'Career per-game numbers from the Current Player sheet', ''),
@@ -8682,14 +9051,25 @@ function renderGlossary() {
     glRow('Double-doubles, triple-doubles', 'From the Current Player sheet', ''),
     glRow('Stats / Award box', 'The last season the sheet was brought up to date', ''),
   ]);
-  if (t === 'other') body = glCard('Other', 'star', [
+  if (t === 'other') body = [glCard('Pantheon', 'star', [
+    glRow('Pantheon', 'All-time titles, one holder each', 'Players with 500+ games | A player holds one title: they are handed out from The GOAT down to One of a Kind'),
+    glRow('Score', 'His number ÷ the best number × 100', 'The best player scores 100'),
+    glRow('Stat titles', '(Quality + Quantity) ÷ 2', 'Quality: per-game numbers ÷ the average of every position in his era, as a share of the best | Quantity: career total as a share of the best'),
+    glRow('The GOAT', 'Legacy Score', ''), glRow('The Champion', 'Championships', 'Finals MVPs break a tie'),
+    glRow('Mr. MVP', 'MVPs', 'All-NBA 1st Teams break a tie'), glRow('The Scorer', 'Quality: PPG, points per 36 | Quantity: points', ''),
+    glRow('Mr. June', 'Finals MVPs', 'Championships break a tie'), glRow('Point God', 'Quality: APG, assists per turnover | Quantity: assists', ''),
+    glRow('Mr. Triple-Double', 'Quality: triple-doubles per game | Quantity: triple-doubles', ''), glRow('Mr. Double-Double', 'Quality: double-doubles per game | Quantity: double-doubles', ''),
+    glRow('The Sniper', 'Quality: 3P%, threes made per game | Quantity: threes made', '3P% needs 250+ threes made'),
+    glRow('King of the Glass', 'Quality: RPG, rebounds per 36 | Quantity: rebounds', ''), glRow('The Wall', 'Quality: steals and blocks per 36 | Quantity: steals + blocks', 'From 1973-74, when they were first recorded'),
+    glRow('The Machine', 'Quality: true shooting | Quantity: points', 'Only players whose PPG quality is 70+'), glRow('One of a Kind', 'Sum of his three-star skills', 'More three-star skills always ranks higher'),
+  ]), glCard('Other', 'star', [
     glRow('GP/Season', 'Average games played per season', 'Career games ÷ seasons played, counted as 82-game seasons'),
     glRow('Glory Score', 'A decade\'s honors in one number', 'MVP 2 | All-NBA 1st Team 3 | 2nd Team 2 | 3rd Team 1'),
     glRow('Similar Players', 'Careers with the closest statistical shape', 'Per-game stats, shot mix, shooting and role compared stat by stat | Stats a player\'s era did not record are skipped'),
     glRow('Closest Match', 'The most similar player, side by side', 'Match % from the same comparison'),
     glRow('Milestones Ahead', 'Active players near a new all-time top-20 spot', 'Shown when his per-game pace gets there within 164 games'),
     glRow('Badge levels', 'Bronze | Silver | Gold | Legendary', 'Grand badges have no level: a player has them or not'),
-  ]);
+  ])].join('');
   el.innerHTML = `<div class="atr-tabs">${tabs.map(([k, l]) => `<button class="atr-tab${t === k ? ' active' : ''}" onclick="setGlossaryTab('${k}')">${l}</button>`).join('')}</div>${body}`;
 }
 </script>

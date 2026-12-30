@@ -822,7 +822,7 @@ function renderCompare() {
       <div class="ch-name">${nameLink(p.Player)}</div>
       <div class="ch-style">${type ? `<span class="ch-type">${type.replace(/-/g, '\u2011')}</span>` : ''}${title ? `<span class="ch-title">${icon('star')}${title}</span>` : ''}</div>
       <div class="ch-era">${face.length ? `${icon('crown')}<span class="ch-long"><b>Face of an Era</b> | ${face.map(x => x.decade).join(' & ')}</span><span class="ch-short">${face.map(x => x.decade).join(' & ')} Era</span>` : dec.length ? `${icon('star')}<span class="ch-long"><b>All-Decade</b> | ${dec.length}×</span><span class="ch-short">All-Decade ${dec.length}×</span>` : '&nbsp;'}</div>
-      <div class="ch-chips"><span><b>${n('Champions')}</b> Titles</span><span><b>${n('MVP')}</b> MVP</span><span><b>${b.length}</b> Badges${leg ? ` | ${leg}★` : ''}</span></div>
+      <div class="ch-chips"><span><i class="ch-ic">${icon('trophy')}</i><b>${n('Champions')}</b><em> Titles</em></span><span><b>${n('MVP')}</b> MVP</span><span><i class="ch-ic">${icon('medal')}</i><b>${b.length}</b><em> Badges${leg ? ` | ${leg}★` : ''}</em></span></div>
       <div class="ch-score"><b>${wins[i]}</b> categories led</div></div>`;
   }).join('')}</div>`;
   const h2h = cmpHeadToHead(players), last = p => p.Player.split(' ').slice(-1)[0];
@@ -835,10 +835,10 @@ function renderCompare() {
     <div style="overflow-x:auto;margin-top:8px"><table class="cmp-table cmp-n${players.length}">${head}<tbody>${rows}</tbody></table></div>`;
   // Long names shrink to stay on one line
   // (a play type shrinks to 10 px at most, then wraps rather than being cut)
-  const fit = () => out.querySelectorAll('.ch-name, .ch-type').forEach(el => { el.style.fontSize = ''; el.classList.remove('ch-wrap'); let size = parseFloat(getComputedStyle(el).fontSize);
-    const min = el.classList.contains('ch-type') ? (players.length === 3 ? 10 : 12) : 11;
+  const fit = () => out.querySelectorAll('.ch-name, .ch-type, .ch-kicker, .ch-chips').forEach(el => { el.style.fontSize = ''; el.classList.remove('ch-wrap'); let size = parseFloat(getComputedStyle(el).fontSize);
+    const min = el.classList.contains('ch-type') ? (players.length === 3 ? 10 : 12) : el.classList.contains('ch-name') ? 11 : 8;
     for (let i = 0; i < 40 && el.scrollWidth > el.clientWidth + 1 && size > min; i++) { size -= 0.5; el.style.fontSize = size + 'px'; }
-    if (el.scrollWidth > el.clientWidth + 1) el.classList.add('ch-wrap'); });
+    if (el.classList.contains('ch-type') && el.scrollWidth > el.clientWidth + 1) el.classList.add('ch-wrap'); });
   fit(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
 }
 

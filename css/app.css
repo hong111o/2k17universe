@@ -1187,7 +1187,7 @@ button.bd-chip:focus-visible{outline:2px solid var(--link);outline-offset:2px;}
 .ch-kicker{font-size:13px;color:rgba(255,255,255,.85);position:relative;} .ch-kicker i{font-style:normal;opacity:.5;margin:0 6px;}
 .ch-name{font-family:var(--font-display);font-weight:800;font-size:26px;line-height:1.02;margin:4px 0 6px;position:relative;text-wrap:balance;}
 .ch-era{font-size:13px;color:#ffe08a;display:flex;align-items:center;gap:5px;min-height:18px;} .ch-era .ic{width:14px;height:14px;flex:none;}
-.ch-chips{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:rgba(255,255,255,.8);margin:8px 0 10px;} .ch-chips b{color:#fff;font-size:15px;}
+.ch-chips{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:rgba(255,255,255,.8);margin:8px 0 10px;} .ch-chips b{color:#fff;font-size:1.15em;}
 .ch-score{margin:auto -16px 0;padding:8px 16px;background:rgba(0,0,0,.22);border-top:4px solid var(--sw);font-size:13px;color:rgba(255,255,255,.85);}
 .ch-score b{font-family:var(--font-display);font-size:24px;color:#fff;margin-right:4px;vertical-align:-2px;}
 .cmp-hero.lead{box-shadow:0 0 0 3px var(--champ,#e0b23c);}
@@ -1818,7 +1818,61 @@ body.cg-open .bd-tip{z-index:700;}
   .cmp-h3 .ch-type{font-size:12px;}
   .cmp-h3 .ch-title{font-size:9px;padding:1px 5px 1px 4px;}
   .cmp-h3 .ch-era{font-size:11px;white-space:nowrap;overflow:hidden;} .cmp-h3 .ch-long{display:none;} .cmp-h3 .ch-short{display:inline;}
-  .cmp-h3 .ch-chips{font-size:11px;gap:2px 8px;} .cmp-h3 .ch-chips b{font-size:13px;}
+  .cmp-h3 .ch-chips{font-size:11px;gap:2px 8px;}
   .cmp-h3 .ch-score{margin:auto -10px 0;padding:6px 10px;font-size:11px;white-space:nowrap;} .cmp-h3 .ch-score b{font-size:20px;}
 }
 .ch-name{white-space:nowrap;overflow:hidden;}
+/* Compare header: kicker and honors on one line each, honors pinned above the score bar */
+.ch-kicker{white-space:nowrap;overflow:hidden;}
+.ch-chips{flex-wrap:nowrap;white-space:nowrap;overflow:hidden;margin-top:auto;padding-top:8px;}
+.cmp-hero .ch-score{margin-top:0;}
+.ch-chips em{font-style:normal;}
+.ch-ic{display:none;margin-right:2px;} .ch-ic .ic{width:1.1em;height:1.1em;vertical-align:-2px;}
+@media (max-width:640px){.cmp-h3 .ch-chips em{display:none;} .cmp-h3 .ch-ic{display:inline-flex;}}
+/* Eras page: decade trends by position */
+.era-top,.era-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;}
+.era-top{padding:12px;}
+.era-seg{display:flex;width:100%;} .era-seg button{flex:1;padding:6px 4px;white-space:nowrap;}
+.era-chart{width:100%;height:auto;display:block;margin:10px 0 4px;}
+.era-grid{stroke:var(--line);stroke-width:1;} .era-ax{font-size:10px;fill:var(--ink-3);font-family:var(--font-body);}
+.era-legend{justify-content:center;font-size:12px;}
+.era-bal i{background:none!important;border-top:2px dashed var(--ink-3);border-radius:0!important;height:0!important;width:14px!important;}
+.era-few i{background:var(--surface)!important;border:1.6px solid var(--ink-3);box-sizing:border-box;}
+.era-list{display:grid;gap:12px;margin-top:12px;}
+.era-card{padding:12px;}
+.era-head{display:flex;align-items:center;gap:8px;white-space:nowrap;}
+.era-dec{font-family:var(--font-display);font-size:24px;font-weight:700;line-height:1;}
+.era-tag{font-size:12px;font-weight:700;color:var(--champ-ink);background:var(--champ-tint);border-radius:999px;padding:3px 9px;overflow:hidden;text-overflow:ellipsis;}
+.era-n{margin-left:auto;font-size:12px;color:var(--ink-3);}
+.era-face{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:14px;white-space:nowrap;overflow:hidden;} .era-face .ic{color:var(--champ);width:16px;height:16px;flex:none;} .era-face span{color:var(--ink-3);}
+.era-table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px;font-variant-numeric:tabular-nums;}
+.era-table th{font-size:11px;font-weight:600;color:var(--ink-3);text-align:right;padding:3px 4px;}
+.era-table td{text-align:right;padding:5px 4px;border-top:1px solid var(--line);white-space:nowrap;}
+.era-table td:first-child{text-align:left;font-weight:600;} .era-table td:first-child i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;}
+.era-table td:first-child span{font-weight:400;color:var(--ink-3);font-size:11px;}
+.era-thin td{color:var(--ink-3);}
+.era-types{display:flex;flex-wrap:wrap;gap:2px 6px;margin-top:8px;font-size:12px;color:var(--ink-2);} .era-types i{color:var(--ink-3);font-style:normal;}
+/* Eras: decade chips and compare */
+.era-band{fill:var(--link);opacity:.08;} .era-ax-on{fill:var(--ink);font-weight:700;}
+.era-chips{display:flex;gap:6px;overflow-x:auto;margin-top:12px;padding-bottom:2px;scrollbar-width:none;} .era-chips::-webkit-scrollbar{display:none;}
+.era-chips button{flex:none;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink-2);border-radius:999px;padding:6px 11px;font:600 13px var(--font-body);white-space:nowrap;cursor:pointer;}
+.era-chips button.on{background:var(--ink);color:var(--surface);border-color:var(--ink);}
+.era-cmp{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px;}
+.era-cmp-heads,.era-cmp-types{display:grid;grid-template-columns:72px repeat(var(--n),minmax(0,1fr));}
+.era-cmp-heads::before,.era-cmp-types::before{content:"";}
+.era-cmp-head,.era-cmp-types div{padding-left:8px;}
+.era-cmp2{--n:2;} .era-cmp3{--n:3;}
+.era-cmp-head{grid-column:auto;display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;}
+
+.era-cmp-head .era-tag{font-size:11px;padding:2px 7px;max-width:100%;white-space:nowrap;}
+.era-cmp-head .era-n{margin-left:0;}
+.era-cmp-face{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;} .era-cmp-face .ic{color:var(--champ);width:14px;height:14px;flex:none;}
+.era-cmp-sec{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin:14px 0 4px;}
+.era-cmp-table{width:100%;border-collapse:collapse;table-layout:fixed;font-variant-numeric:tabular-nums;font-size:14px;}
+.era-cmp-table td{padding:5px 0;border-top:1px solid var(--line);white-space:nowrap;}
+.era-cmp-table td:first-child{width:72px;font-size:13px;font-weight:600;} .era-cmp-table td:first-child i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;}
+.era-cmp-table td:not(:first-child){padding-left:8px;}
+.era-cmp-table .era-all td{font-weight:700;}
+.era-hi{color:var(--win);font-weight:700;} .era-few-v{color:var(--ink-3);}
+.era-cmp-types{font-size:12px;color:var(--ink-2);} .era-cmp-types div{display:flex;flex-direction:column;gap:2px;min-width:0;}
+.era-cmp-types span{line-height:1.25;}

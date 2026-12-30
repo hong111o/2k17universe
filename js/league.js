@@ -1088,3 +1088,107 @@ function initDecades() {
     </div>`;
   }).join('') + `</div>` + side;
 }
+
+// =====================================================================
+// ERAS: how the game was played in each decade, split by Guards | Wings | Bigs
+// =====================================================================
+// Each player counts in the decade of his career's middle season; 1950s–70s are one Early Era (few players)
+const ERA_POS = [['G', 'Guards', 'var(--p1)'], ['W', 'Wings', 'var(--p3)'], ['B', 'Bigs', 'var(--p2)']];
+const ERA_METRICS = [
+  ['par3', '3PT Share', p => { const v = advStats(p).par3; return v === null ? null : v * 100; }, v => v.toFixed(0) + '%'],
+  ['ts', 'TS%', p => { const v = advStats(p).ts; return v === null ? null : v * 100; }, v => v.toFixed(1)],
+  ['pts', 'PPG', p => perGame(p, 'PTS'), v => v.toFixed(1)],
+  ['reb', 'RPG', p => perGame(p, 'REB'), v => v.toFixed(1)],
+  ['ast', 'APG', p => perGame(p, 'AST'), v => v.toFixed(1)]];
+// Style tag: the stat furthest from the average decade (in spreads, Early Era left out of the average), when at least one spread away
+const ERA_TAGS = { par3: ['Three-Point Era', 'Inside Era'], ts: ['Efficiency Era', 'Grind-It-Out Era'], pts: ['Scoring Era', 'Low-Scoring Era'],
+  reb: ['Big Man Era', 'Perimeter Era'], ast: ['Passing Era', 'Isolation Era'] };
+let eraMetric = 'par3', eraPick = [];
+// Era chips: none = every decade card, one = that decade, two or three = side-by-side compare (a fourth replaces the oldest pick)
+function toggleEra(k) {
+  if (k === null) eraPick = [];
+  else if (eraPick.includes(k)) eraPick = eraPick.filter(x => x !== k);
+  else { eraPick.push(k); if (eraPick.length > 3) eraPick.shift(); }
+  renderEras();
+}
+function eraKey(p) { const m = careerMid(p); if (m === null) return null; const d = Math.floor((m - 1) / 10) * 10; return d < 1980 ? 'Early' : d + 's'; }
+function eraData() {
+  return cached('eraData', () => {
+    const by = {};
+    everyPlayer().filter(hasAvg).forEach(p => { const k = eraKey(p), g = styleGroup(p); if (!k || !g) return; (by[k] = by[k] || []).push(p); });
+    const keys = Object.keys(by).sort((a, b) => (a === 'Early' ? 0 : parseInt(a)) - (b === 'Early' ? 0 : parseInt(b)));
+    const avg = (xs, f) => { const v = xs.map(f).filter(v => v !== null && v !== undefined && !isNaN(v)); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+    const rows = keys.map(k => {
+      const players = by[k], pos = {}, bal = {};
+      ERA_POS.forEach(([g]) => { const xs = players.filter(p => styleGroup(p) === g); pos[g] = { n: xs.length, v: Object.fromEntries(ERA_METRICS.map(([m, , f]) => [m, xs.length ? avg(xs, f) : null])) }; });
+      // Balanced: the mean of the three position means, so the player mix does not move it
+      ERA_METRICS.forEach(([m]) => { const v = ERA_POS.map(([g]) => pos[g].v[m]).filter(v => v !== null); bal[m] = v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; });
+      const types = {}; players.forEach(p => { const t = (styleRanking(p)[0] || {}).name; if (t) types[t] = (types[t] || 0) + 1; });
+      const start = k === 'Early' ? null : parseInt(k), d = start === null ? null : (DB.decades || []).find(x => decadeStart(x) === start);
+      return { key: k, players, pos, bal, types: Object.entries(types).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 3),
+        face: d ? eraPlayer(d) : null, name: d ? eraName(d) : '' };
+    });
+    ERA_METRICS.forEach(([m]) => {
+      const v = rows.filter(r => r.key !== 'Early').map(r => r.bal[m]).filter(v => v !== null), mean = v.reduce((a, b) => a + b, 0) / v.length, sd = Math.sqrt(v.reduce((a, b) => a + (b - mean) ** 2, 0) / v.length) || 1;
+      rows.forEach(r => { r.z = r.z || {}; r.z[m] = r.bal[m] === null ? 0 : (r.bal[m] - mean) / sd; });
+    });
+    rows.forEach(r => { const [m, z] = Object.entries(r.z).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))[0]; r.tag = Math.abs(z) >= 1 ? ERA_TAGS[m][z >= 0 ? 0 : 1] : 'Balanced Era'; });
+    return rows;
+  });
+}
+function setEraMetric(m) { eraMetric = m; renderEras(); }
+function eraChartSvg(rows, m) {
+  const fmt = ERA_METRICS.find(x => x[0] === m)[3];
+  const W = 360, H = 190, L = 34, R = 8, T = 10, B = 24, n = rows.length;
+  const vals = rows.flatMap(r => [...ERA_POS.map(([g]) => r.pos[g].v[m]), r.bal[m]]).filter(v => v !== null);
+  let lo = Math.min(...vals), hi = Math.max(...vals); const pad = (hi - lo) * 0.08 || 1; lo = Math.max(0, lo - pad); hi += pad;
+  const x = i => L + (W - L - R) * (n === 1 ? 0.5 : i / (n - 1)), y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
+  const ticks = [0, 1, 2, 3].map(i => lo + (hi - lo) * i / 3);
+  const line = (get, color, dash) => { let d = '', open = false; rows.forEach((r, i) => { const v = get(r); if (v === null) { open = false; return; } d += (open ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1); open = true; });
+    return `<path d="${d}" fill="none" stroke="${color}" stroke-width="${dash ? 1.5 : 2.2}" ${dash ? 'stroke-dasharray="4 3"' : ''} stroke-linejoin="round"/>`; };
+  const dots = ([g, , color]) => rows.map((r, i) => { const c = r.pos[g], v = c.v[m]; if (v === null) return '';
+    return `<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="3.2" fill="${c.n < 3 ? 'var(--surface)' : color}" stroke="${color}" stroke-width="1.6"><title>${r.key} ${g === 'G' ? 'Guards' : g === 'W' ? 'Wings' : 'Bigs'}: ${fmt(v)} (${c.n})</title></circle>`; }).join('');
+  const step = (W - L - R) / Math.max(1, n - 1);
+  const bands = rows.map((r, i) => eraPick.includes(r.key) ? `<rect x="${(x(i) - step / 2).toFixed(1)}" y="${T}" width="${step.toFixed(1)}" height="${H - T - B}" class="era-band"/>` : '').join('');
+  return `<svg class="era-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${m} by decade">${bands}
+    ${ticks.map(t => `<line x1="${L}" x2="${W - R}" y1="${y(t).toFixed(1)}" y2="${y(t).toFixed(1)}" class="era-grid"/><text x="${L - 4}" y="${(y(t) + 3).toFixed(1)}" class="era-ax" text-anchor="end">${fmt(t)}</text>`).join('')}
+    ${rows.map((r, i) => `<text x="${x(i).toFixed(1)}" y="${H - 6}" class="era-ax${eraPick.includes(r.key) ? ' era-ax-on' : ''}" text-anchor="middle">${r.key === 'Early' ? 'Early' : "'" + r.key.slice(2, 4)}</text>`).join('')}
+    ${line(r => r.bal[m], 'var(--ink-3)', true)}
+    ${ERA_POS.map(([g, , color]) => line(r => r.pos[g].v[m], color)).join('')}
+    ${ERA_POS.map(dots).join('')}
+  </svg>`;
+}
+function renderEras() {
+  const el = document.getElementById('erasContent'); if (!el || !dataLoaded) return;
+  const rows = eraData(), cell = (m, v) => v === null ? '–' : ERA_METRICS.find(x => x[0] === m)[3](v);
+  el.innerHTML = `<div class="card era-top">
+      <div class="seg era-seg">${ERA_METRICS.map(([m, l]) => `<button class="${m === eraMetric ? 'active' : ''}" onclick="setEraMetric('${m}')">${l}</button>`).join('')}</div>
+      ${eraChartSvg(rows, eraMetric)}
+      <div class="fp-legend era-legend">${ERA_POS.map(([, l, c]) => `<span class="fp-key"><i style="background:${c}"></i>${l}</span>`).join('')}<span class="fp-key era-bal"><i></i>All</span><span class="fp-key era-few"><i></i>Under 3 players</span></div>
+    </div>
+    <div class="era-chips"><button class="${eraPick.length ? '' : 'on'}" onclick="toggleEra(null)">All</button>${rows.slice().reverse().map(r => `<button class="${eraPick.includes(r.key) ? 'on' : ''}" onclick="toggleEra('${r.key}')">${r.key === 'Early' ? 'Early' : "'" + r.key.slice(2)}</button>`).join('')}</div>
+    ${eraPick.length >= 2 ? eraCompareHtml(rows.filter(r => eraPick.includes(r.key)).reverse()) : ''}
+    <div class="era-list">${(eraPick.length === 1 ? rows.filter(r => r.key === eraPick[0]) : eraPick.length ? [] : rows.slice().reverse()).map(r => `
+      <div class="card era-card">
+        <div class="era-head"><span class="era-dec">${r.key === 'Early' ? 'Early Era' : r.key}</span><span class="era-tag">${r.tag}</span><span class="era-n">${r.players.length} players</span></div>
+        ${r.face ? `<div class="era-face">${icon('crown')}<b>${nameLink(r.face.Player)}</b><span>| ${r.name} Era</span></div>` : ''}
+        <table class="era-table"><thead><tr><th></th>${ERA_METRICS.map(([, l]) => `<th>${l === '3PT Share' ? '3PT' : l}</th>`).join('')}</tr></thead><tbody>
+          ${ERA_POS.map(([g, l, c]) => { const p = r.pos[g]; return `<tr class="${p.n < 3 ? 'era-thin' : ''}"><td><i style="background:${c}"></i>${l} <span>${p.n}</span></td>${ERA_METRICS.map(([m]) => `<td>${cell(m, p.v[m])}</td>`).join('')}</tr>`; }).join('')}
+        </tbody></table>
+        <div class="era-types">${r.types.map(([t, n]) => `<span>${STYLE_NOUN[t] || t} <b>${n}</b></span>`).join('<i>|</i>')}</div>
+      </div>`).join('')}</div>`;
+}
+// Two or three decades side by side: every stat for each position and the All average, the higher value marked
+function eraCompareHtml(sel) {
+  const fmtOf = m => ERA_METRICS.find(x => x[0] === m)[3];
+  const lines = [...ERA_POS.map(([g, l, c]) => ({ l, c, get: (r, m) => r.pos[g].v[m], n: r => r.pos[g].n })), { l: 'All', c: null, get: (r, m) => r.bal[m], n: r => r.players.length }];
+  return `<div class="era-cmp era-cmp${sel.length}">
+    <div class="era-cmp-heads">${sel.map(r => `<div class="era-cmp-head"><span class="era-dec">${r.key === 'Early' ? 'Early' : r.key}</span><span class="era-tag">${r.tag}</span>
+      <span class="era-cmp-face">${r.face ? `${icon('crown')}${nameLink(r.face.Player, sel.length === 3 ? { label: r.name } : {})}` : '&nbsp;'}</span><span class="era-n">${r.players.length} players</span></div>`).join('')}</div>
+    ${ERA_METRICS.map(([m, l]) => `<div class="era-cmp-sec">${l}</div>
+      <table class="era-cmp-table">${lines.map(ln => { const v = sel.map(r => ln.get(r, m)), best = Math.max(...v.filter(x => x !== null));
+        return `<tr class="${ln.c ? '' : 'era-all'}"><td>${ln.c ? `<i style="background:${ln.c}"></i>` : ''}${ln.l}</td>${sel.map((r, i) => `<td class="${v[i] === best && sel.length > 1 && v.filter(x => x === best).length === 1 ? 'era-hi' : ''}${ln.c && ln.n(r) < 3 ? ' era-few-v' : ''}">${v[i] === null ? '–' : fmtOf(m)(v[i])}</td>`).join('')}</tr>`; }).join('')}</table>`).join('')}
+    <div class="era-cmp-sec">Top play types</div>
+    <div class="era-cmp-types">${sel.map(r => `<div>${r.types.map(([t, n]) => `<span>${(STYLE_NOUN[t] || t).replace(/-/g, '\u2011')}&nbsp;<b>${n}</b></span>`).join('')}</div>`).join('')}</div>
+  </div>`;
+}
